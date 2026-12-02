@@ -203,7 +203,15 @@
     toastTimer = setTimeout(() => toast.classList.remove('visible'), 2600);
   }
 
-  function speakText(text) {
+  function speakText(text, recordedUrl = null) {
+    if (recordedUrl) {
+      playAudio(recordedUrl, text);
+      return;
+    }
+    if (letter === 'B') {
+      if (audioEnabled) showToast(text);
+      return;
+    }
     if (!audioEnabled || !('speechSynthesis' in window)) {
       if (audioEnabled) showToast('A narração não está disponível neste dispositivo.');
       return;
@@ -224,7 +232,8 @@
   function playAudio(url, phrase) {
     if (!audioEnabled) return;
     if (!url) {
-      speakText(phrase);
+      if (letter === 'B') showToast(phrase);
+      else speakText(phrase);
       return;
     }
 
@@ -234,8 +243,11 @@
     narrationAudio.currentTime = 0;
     narrationAudio.play().catch(error => {
       console.error(`Falha ao reproduzir o áudio "${url}".`, error);
-      showToast('Áudio gravado indisponível; tentando a narração do dispositivo.');
-      speakText(phrase);
+      if (letter === 'B') showToast('Áudio gravado indisponível.');
+      else {
+        showToast('Áudio gravado indisponível; tentando a narração do dispositivo.');
+        speakText(phrase);
+      }
     });
   }
 
@@ -348,13 +360,13 @@
             challengeComplete = true;
             document.getElementById('challengeFeedback').textContent =
               `Muito bem! Você encontrou as ${count} palavras com ${letter}!`;
-            speakText(`Muito bem! Você encontrou as palavras que começam com a letra ${letter}!`);
+            playAudio(config.letterAudio?.challenge, `Encontre palavras com ${letter}.`);
             earnStar('words');
             launchConfetti();
           } else {
             document.getElementById('challengeFeedback').textContent =
               `Isso! ${item.word} começa com ${letter}. Encontre mais ${count - challengeScore}.`;
-            speakText(`Isso! ${item.word} começa com a letra ${letter}.`);
+            playWord(item);
           }
         } else {
           card.disabled = true;
@@ -362,7 +374,7 @@
           document.getElementById('challengeFeedback').textContent =
             `${item.word} começa com ${item.initial}, não com ${letter}. Tente outra figura!`;
           playChime(false);
-          speakText(`${item.word} começa com a letra ${item.initial}. Procure outra palavra.`);
+          playAudio(config.letterAudio?.challenge, `Encontre palavras com ${letter}.`);
           setTimeout(() => {
             card.disabled = false;
             card.classList.remove('challenge-incorrect');
@@ -467,7 +479,7 @@
     upperButton.classList.toggle('selected', isUpper);
     lowerButton.classList.toggle('selected', !isUpper);
     drawGuide();
-    speakText(`Letra ${character} ${isUpper ? 'maiúscula' : 'minúscula'}!`);
+    playLetter(isUpper ? 'upper' : 'lower');
   }
 
   function initBalloonGame() {
@@ -498,7 +510,7 @@
           playChime(false);
           document.getElementById('gameFeedback').textContent =
             `Ops! Essa é a letra ${character}. Tente encontrar a letra ${letter}!`;
-          speakText(`Essa é a letra ${character}. Procure a letra ${letter}.`);
+          playLetter('upper');
           button.classList.add('missed');
           return;
         }
@@ -514,11 +526,11 @@
             `🎉 Parabéns! Você encontrou todas as letras ${letter}!`;
           earnStar('balloons');
           launchConfetti(45);
-          speakText(`Parabéns! Você encontrou todas as cinco letras ${letter}!`);
+          playLetter('upper');
         } else {
           document.getElementById('gameFeedback').textContent =
             `Muito bem! Faltam ${5 - gameScore} letras ${letter}!`;
-          speakText(`Acertou! Letra ${letter}!`);
+          playLetter('upper');
         }
       });
       arena.appendChild(button);
@@ -544,7 +556,7 @@
       narrationAudio.pause();
       narrationAudio.currentTime = 0;
     } else {
-      speakText('Voz ativada!');
+      playAudio(config.letterAudio?.intro, `Esta é a letra ${letter}.`);
     }
   });
 
@@ -554,7 +566,7 @@
   document.getElementById('upperLetterBtn').addEventListener('click', () => playLetter('upper'));
   document.getElementById('lowerLetterBtn').addEventListener('click', () => playLetter('lower'));
   document.getElementById('traceInstructionsBtn').addEventListener('click', () => {
-    speakText(`Vamos escrever a letra ${letter}! Passe o dedo ou o mouse sobre os pontinhos.`);
+    playAudio(config.letterAudio?.intro, `Esta é a letra ${letter}.`);
   });
   document.getElementById('traceUpperBtn').addEventListener('click', () => setTraceMode(letter));
   document.getElementById('traceLowerBtn').addEventListener('click', () => setTraceMode(lower));
@@ -571,7 +583,7 @@
   document.getElementById('finishTracingBtn').addEventListener('click', () => {
     playChime();
     launchConfetti(30);
-    speakText(`Muito bem! Você desenhou a letra ${letter}!`);
+    playLetter('upper');
     showToast('🌟 Incrível! Você desenhou muito bem!');
     setPage(0);
   });

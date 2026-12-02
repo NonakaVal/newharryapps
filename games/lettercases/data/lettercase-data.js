@@ -21,11 +21,25 @@ window.LETTERCASE_DATA = {
       audio: '../../assets/audios/lettercases/a/letter-A-story.mp3'
     }
   },
-  B: { words: [
-    { word: 'Banana', emoji: '🍌', image: '../../assets/Icons/webp/b-banana.webp', audio: '../../assets/audios/icons/b-banana.mp3' },
-    { word: 'Bola', emoji: '⚽', image: '../../assets/Icons/webp/b-bola.webp', audio: '../../assets/audios/icons/b-bola.mp3' },
-    { word: 'Borboleta', emoji: '🦋', image: '../../assets/Icons/webp/b-borboleta.webp', audio: '../../assets/audios/icons/b-borboleta.mp3' }
-  ] },
+  B: {
+    words: [
+      { word: 'Banana', emoji: '🍌', image: '../../assets/Icons/webp/b-banana.webp', audio: '../../assets/audios/lettercases/b/letter-B-banana.mp3', fallbackAudio: '../../assets/audios/icons/b-banana.mp3' },
+      { word: 'Bola', emoji: '⚽', image: '../../assets/Icons/webp/b-bola.webp', audio: '../../assets/audios/lettercases/b/letter-B-bola.mp3', fallbackAudio: '../../assets/audios/icons/b-bola.mp3' },
+      { word: 'Borboleta', emoji: '🦋', image: '../../assets/Icons/webp/b-borboleta.webp', audio: '../../assets/audios/lettercases/b/letter-B-borboleta.mp3', fallbackAudio: '../../assets/audios/icons/b-borboleta.mp3' }
+    ],
+    letterAudio: {
+      upper: '../../assets/audios/lettercases/b/letter-B-maior.mp3',
+      lower: '../../assets/audios/lettercases/b/letter-B-menor.mp3',
+      intro: '../../assets/audios/lettercases/b/letter-B-intro.mp3',
+      challenge: '../../assets/audios/lettercases/b/letter-B-3figures-challenger.mp3'
+    },
+    story: {
+      title: 'Bia no parque',
+      art: '🍌⚽🦋',
+      text: 'Bia levou uma banana para brincar no parque. Depois de comer, chutou a bola com cuidado e viu uma borboleta pousar bem tertinho. Ela ficou quietinha, observando as asas coloridas até a borboleta voar pelo jardim.',
+      audio: '../../assets/audios/lettercases/b/letter-B-story.mp3'
+    }
+  },
   C: { words: [
     { word: 'Cachorro', emoji: '🐶', image: '../../assets/Icons/webp/c-cachorro.webp', audio: '../../assets/audios/icons/c-cachorro.mp3' },
     { word: 'Casa', emoji: '🏠', image: '../../assets/Icons/webp/c-casa.webp', audio: '../../assets/audios/icons/c-casa.mp3' },
