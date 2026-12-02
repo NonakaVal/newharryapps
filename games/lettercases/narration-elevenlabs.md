@@ -18,7 +18,6 @@ Roteiro para gerar narrações em português do Brasil no ElevenLabs, seguindo o
 Ordem dos recortes: `letter-A-intro.mp3`, `letter-A-maior.mp3`, `letter-A-menor.mp3`, `letter-A-3figures-challenger.mp3`, `letter-A-abelha.mp3`, `letter-A-aviao.mp3`, `letter-A-arvore.mp3`, `letter-A-arcoiro.mp3`, `letter-A-aranha.mp3`, `letter-A-abacaxi.mp3`, `letter-A-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra A! [pause]
 [excited] Letra A maiúscula! [pause]
 [playful] Letra a minúscula! [pause]
@@ -37,7 +36,6 @@ Ordem dos recortes: `letter-A-intro.mp3`, `letter-A-maior.mp3`, `letter-A-menor.
 Ordem dos recortes: `letter-B-intro.mp3`, `letter-B-maior.mp3`, `letter-B-menor.mp3`, `letter-B-3figures-challenger.mp3`, `letter-B-banana.mp3`, `letter-B-bola.mp3`, `letter-B-borboleta.mp3`, `letter-B-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra B! [pause]
 [excited] Letra B maiúscula! [pause]
 [playful] Letra b minúscula! [pause]
@@ -53,7 +51,6 @@ Ordem dos recortes: `letter-B-intro.mp3`, `letter-B-maior.mp3`, `letter-B-menor.
 Ordem dos recortes: `letter-C-intro.mp3`, `letter-C-maior.mp3`, `letter-C-menor.mp3`, `letter-C-3figures-challenger.mp3`, `letter-C-cachorro.mp3`, `letter-C-casa.mp3`, `letter-C-coracao.mp3`, `letter-C-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra C! [pause]
 [excited] Letra C maiúscula! [pause]
 [playful] Letra c minúscula! [pause]
@@ -69,7 +66,6 @@ Ordem dos recortes: `letter-C-intro.mp3`, `letter-C-maior.mp3`, `letter-C-menor.
 Ordem dos recortes: `letter-D-intro.mp3`, `letter-D-maior.mp3`, `letter-D-menor.mp3`, `letter-D-3figures-challenger.mp3`, `letter-D-dado.mp3`, `letter-D-diamante.mp3`, `letter-D-dinossauro.mp3`, `letter-D-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra D! [pause]
 [excited] Letra D maiúscula! [pause]
 [playful] Letra d minúscula! [pause]
@@ -85,7 +81,6 @@ Ordem dos recortes: `letter-D-intro.mp3`, `letter-D-maior.mp3`, `letter-D-menor.
 Ordem dos recortes: `letter-E-intro.mp3`, `letter-E-maior.mp3`, `letter-E-menor.mp3`, `letter-E-3figures-challenger.mp3`, `letter-E-elefante.mp3`, `letter-E-escova.mp3`, `letter-E-estrela.mp3`, `letter-E-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra E! [pause]
 [excited] Letra E maiúscula! [pause]
 [playful] Letra e minúscula! [pause]
@@ -101,7 +96,6 @@ Ordem dos recortes: `letter-E-intro.mp3`, `letter-E-maior.mp3`, `letter-E-menor.
 Ordem dos recortes: `letter-F-intro.mp3`, `letter-F-maior.mp3`, `letter-F-menor.mp3`, `letter-F-3figures-challenger.mp3`, `letter-F-flor.mp3`, `letter-F-foca.mp3`, `letter-F-foguete.mp3`, `letter-F-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra F! [pause]
 [excited] Letra F maiúscula! [pause]
 [playful] Letra f minúscula! [pause]
@@ -117,7 +111,6 @@ Ordem dos recortes: `letter-F-intro.mp3`, `letter-F-maior.mp3`, `letter-F-menor.
 Ordem dos recortes: `letter-G-intro.mp3`, `letter-G-maior.mp3`, `letter-G-menor.mp3`, `letter-G-3figures-challenger.mp3`, `letter-G-gato.mp3`, `letter-G-girafa.mp3`, `letter-G-guitarra.mp3`, `letter-G-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra G! [pause]
 [excited] Letra G maiúscula! [pause]
 [playful] Letra g minúscula! [pause]
@@ -133,7 +126,6 @@ Ordem dos recortes: `letter-G-intro.mp3`, `letter-G-maior.mp3`, `letter-G-menor.
 Ordem dos recortes: `letter-H-intro.mp3`, `letter-H-maior.mp3`, `letter-H-menor.mp3`, `letter-H-3figures-challenger.mp3`, `letter-H-hamburguer.mp3`, `letter-H-helicoptero.mp3`, `letter-H-hospital.mp3`, `letter-H-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra H! [pause]
 [excited] Letra H maiúscula! [pause]
 [playful] Letra h minúscula! [pause]
@@ -149,7 +141,6 @@ Ordem dos recortes: `letter-H-intro.mp3`, `letter-H-maior.mp3`, `letter-H-menor.
 Ordem dos recortes: `letter-I-intro.mp3`, `letter-I-maior.mp3`, `letter-I-menor.mp3`, `letter-I-3figures-challenger.mp3`, `letter-I-iguana.mp3`, `letter-I-ilha.mp3`, `letter-I-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra I! [pause]
 [excited] Letra I maiúscula! [pause]
 [playful] Letra i minúscula! [pause]
@@ -164,7 +155,6 @@ Ordem dos recortes: `letter-I-intro.mp3`, `letter-I-maior.mp3`, `letter-I-menor.
 Ordem dos recortes: `letter-J-intro.mp3`, `letter-J-maior.mp3`, `letter-J-menor.mp3`, `letter-J-3figures-challenger.mp3`, `letter-J-jacare.mp3`, `letter-J-janela.mp3`, `letter-J-joaninha.mp3`, `letter-J-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra J! [pause]
 [excited] Letra J maiúscula! [pause]
 [playful] Letra j minúscula! [pause]
@@ -180,7 +170,6 @@ Ordem dos recortes: `letter-J-intro.mp3`, `letter-J-maior.mp3`, `letter-J-menor.
 Ordem dos recortes: `letter-K-intro.mp3`, `letter-K-maior.mp3`, `letter-K-menor.mp3`, `letter-K-3figures-challenger.mp3`, `letter-K-karaoke.mp3`, `letter-K-kart.mp3`, `letter-K-kiwi.mp3`, `letter-K-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra K! [pause]
 [excited] Letra K maiúscula! [pause]
 [playful] Letra k minúscula! [pause]
@@ -196,7 +185,6 @@ Ordem dos recortes: `letter-K-intro.mp3`, `letter-K-maior.mp3`, `letter-K-menor.
 Ordem dos recortes: `letter-L-intro.mp3`, `letter-L-maior.mp3`, `letter-L-menor.mp3`, `letter-L-3figures-challenger.mp3`, `letter-L-lapis.mp3`, `letter-L-leao.mp3`, `letter-L-lua.mp3`, `letter-L-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra L! [pause]
 [excited] Letra L maiúscula! [pause]
 [playful] Letra l minúscula! [pause]
@@ -212,7 +200,6 @@ Ordem dos recortes: `letter-L-intro.mp3`, `letter-L-maior.mp3`, `letter-L-menor.
 Ordem dos recortes: `letter-M-intro.mp3`, `letter-M-maior.mp3`, `letter-M-menor.mp3`, `letter-M-3figures-challenger.mp3`, `letter-M-maca.mp3`, `letter-M-macaco.mp3`, `letter-M-moto.mp3`, `letter-M-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra M! [pause]
 [excited] Letra M maiúscula! [pause]
 [playful] Letra m minúscula! [pause]
@@ -228,7 +215,6 @@ Ordem dos recortes: `letter-M-intro.mp3`, `letter-M-maior.mp3`, `letter-M-menor.
 Ordem dos recortes: `letter-N-intro.mp3`, `letter-N-maior.mp3`, `letter-N-menor.mp3`, `letter-N-3figures-challenger.mp3`, `letter-N-nariz.mp3`, `letter-N-navio.mp3`, `letter-N-nuvem.mp3`, `letter-N-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra N! [pause]
 [excited] Letra N maiúscula! [pause]
 [playful] Letra n minúscula! [pause]
@@ -244,7 +230,6 @@ Ordem dos recortes: `letter-N-intro.mp3`, `letter-N-maior.mp3`, `letter-N-menor.
 Ordem dos recortes: `letter-O-intro.mp3`, `letter-O-maior.mp3`, `letter-O-menor.mp3`, `letter-O-3figures-challenger.mp3`, `letter-O-oculos.mp3`, `letter-O-ovelha.mp3`, `letter-O-ovo.mp3`, `letter-O-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra O! [pause]
 [excited] Letra O maiúscula! [pause]
 [playful] Letra o minúscula! [pause]
@@ -260,7 +245,6 @@ Ordem dos recortes: `letter-O-intro.mp3`, `letter-O-maior.mp3`, `letter-O-menor.
 Ordem dos recortes: `letter-P-intro.mp3`, `letter-P-maior.mp3`, `letter-P-menor.mp3`, `letter-P-3figures-challenger.mp3`, `letter-P-pato.mp3`, `letter-P-peixe.mp3`, `letter-P-pipoca.mp3`, `letter-P-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra P! [pause]
 [excited] Letra P maiúscula! [pause]
 [playful] Letra p minúscula! [pause]
@@ -276,7 +260,6 @@ Ordem dos recortes: `letter-P-intro.mp3`, `letter-P-maior.mp3`, `letter-P-menor.
 Ordem dos recortes: `letter-Q-intro.mp3`, `letter-Q-maior.mp3`, `letter-Q-menor.mp3`, `letter-Q-3figures-challenger.mp3`, `letter-Q-quadro.mp3`, `letter-Q-quati.mp3`, `letter-Q-queijo.mp3`, `letter-Q-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra Q! [pause]
 [excited] Letra Q maiúscula! [pause]
 [playful] Letra q minúscula! [pause]
@@ -292,7 +275,6 @@ Ordem dos recortes: `letter-Q-intro.mp3`, `letter-Q-maior.mp3`, `letter-Q-menor.
 Ordem dos recortes: `letter-R-intro.mp3`, `letter-R-maior.mp3`, `letter-R-menor.mp3`, `letter-R-3figures-challenger.mp3`, `letter-R-rato.mp3`, `letter-R-relogio.mp3`, `letter-R-robo.mp3`, `letter-R-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra R! [pause]
 [excited] Letra R maiúscula! [pause]
 [playful] Letra r minúscula! [pause]
@@ -308,7 +290,6 @@ Ordem dos recortes: `letter-R-intro.mp3`, `letter-R-maior.mp3`, `letter-R-menor.
 Ordem dos recortes: `letter-S-intro.mp3`, `letter-S-maior.mp3`, `letter-S-menor.mp3`, `letter-S-3figures-challenger.mp3`, `letter-S-sapo.mp3`, `letter-S-sol.mp3`, `letter-S-sorvete.mp3`, `letter-S-sundae.mp3`, `letter-S-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra S! [pause]
 [excited] Letra S maiúscula! [pause]
 [playful] Letra s minúscula! [pause]
@@ -325,7 +306,6 @@ Ordem dos recortes: `letter-S-intro.mp3`, `letter-S-maior.mp3`, `letter-S-menor.
 Ordem dos recortes: `letter-T-intro.mp3`, `letter-T-maior.mp3`, `letter-T-menor.mp3`, `letter-T-3figures-challenger.mp3`, `letter-T-telefone.mp3`, `letter-T-tigre.mp3`, `letter-T-trem.mp3`, `letter-T-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra T! [pause]
 [excited] Letra T maiúscula! [pause]
 [playful] Letra t minúscula! [pause]
@@ -341,7 +321,6 @@ Ordem dos recortes: `letter-T-intro.mp3`, `letter-T-maior.mp3`, `letter-T-menor.
 Ordem dos recortes: `letter-U-intro.mp3`, `letter-U-maior.mp3`, `letter-U-menor.mp3`, `letter-U-3figures-challenger.mp3`, `letter-U-unicornio.mp3`, `letter-U-urso.mp3`, `letter-U-uva.mp3`, `letter-U-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra U! [pause]
 [excited] Letra U maiúscula! [pause]
 [playful] Letra u minúscula! [pause]
@@ -357,7 +336,6 @@ Ordem dos recortes: `letter-U-intro.mp3`, `letter-U-maior.mp3`, `letter-U-menor.
 Ordem dos recortes: `letter-V-intro.mp3`, `letter-V-maior.mp3`, `letter-V-menor.mp3`, `letter-V-3figures-challenger.mp3`, `letter-V-vaca.mp3`, `letter-V-vela.mp3`, `letter-V-violao.mp3`, `letter-V-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra V! [pause]
 [excited] Letra V maiúscula! [pause]
 [playful] Letra v minúscula! [pause]
@@ -373,7 +351,6 @@ Ordem dos recortes: `letter-V-intro.mp3`, `letter-V-maior.mp3`, `letter-V-menor.
 Ordem dos recortes: `letter-W-intro.mp3`, `letter-W-maior.mp3`, `letter-W-menor.mp3`, `letter-W-3figures-challenger.mp3`, `letter-W-wafer.mp3`, `letter-W-walkie-talkie.mp3`, `letter-W-web.mp3`, `letter-W-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra W, dáblio! [pause]
 [excited] Letra W, dáblio, maiúscula! [pause]
 [playful] Letra w, dáblio, minúscula! [pause]
@@ -389,7 +366,6 @@ Ordem dos recortes: `letter-W-intro.mp3`, `letter-W-maior.mp3`, `letter-W-menor.
 Ordem dos recortes: `letter-X-intro.mp3`, `letter-X-maior.mp3`, `letter-X-menor.mp3`, `letter-X-3figures-challenger.mp3`, `letter-X-xadrez.mp3`, `letter-X-xicara.mp3`, `letter-X-xilofone.mp3`, `letter-X-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra X, xis! [pause]
 [excited] Letra X, xis, maiúscula! [pause]
 [playful] Letra x, xis, minúscula! [pause]
@@ -405,7 +381,6 @@ Ordem dos recortes: `letter-X-intro.mp3`, `letter-X-maior.mp3`, `letter-X-menor.
 Ordem dos recortes: `letter-Y-intro.mp3`, `letter-Y-maior.mp3`, `letter-Y-menor.mp3`, `letter-Y-3figures-challenger.mp3`, `letter-Y-yakult.mp3`, `letter-Y-yin-yang.mp3`, `letter-Y-yoga.mp3`, `letter-Y-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra Y, ípsilon! [pause]
 [excited] Letra Y, ípsilon, maiúscula! [pause]
 [playful] Letra y, ípsilon, minúscula! [pause]
@@ -421,7 +396,6 @@ Ordem dos recortes: `letter-Y-intro.mp3`, `letter-Y-maior.mp3`, `letter-Y-menor.
 Ordem dos recortes: `letter-Z-intro.mp3`, `letter-Z-maior.mp3`, `letter-Z-menor.mp3`, `letter-Z-3figures-challenger.mp3`, `letter-Z-zangao.mp3`, `letter-Z-zebra.mp3`, `letter-Z-ziper.mp3`, `letter-Z-story.mp3`.
 
 ```text
-[Voz brasileira calorosa e expressiva, para crianças. Diga cada item apenas uma vez, com dicção clara e ritmo natural. Não fale esta orientação.]
 [cheerfully] Esta é a letra Z! [pause]
 [excited] Letra Z maiúscula! [pause]
 [playful] Letra z minúscula! [pause]
