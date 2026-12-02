@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KANlike shoppee</title>
+<title>KhanLike — Jogos educativos</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/index-style.css?v=20261201-2">
+<link rel="stylesheet" href="assets/css/index-style.css?v=20261202-1">
 </head>
 <body>
-<div class="stars-bg" id="starsBg"></div>
+<div class="stars-bg" id="starsBg" aria-hidden="true"></div>
 
 <div class="container">
   <header>
@@ -18,7 +18,7 @@
 
   <div class="activities-grid">
     <a href="games/letterscase.html" class="activity-card" style="animation-delay:0.1s">
-      <div class="card-thumb theme-pink">🍎</div>
+      <div class="card-thumb theme-pink" aria-hidden="true">🍎</div>
       <div class="card-body">
         <div class="card-title">Alfabeto</div>
         <div class="card-chips">
@@ -28,7 +28,7 @@
     </a>
 
     <a href="games/iniciais.html" class="activity-card" style="animation-delay:0.3s">
-      <div class="card-thumb theme-orange">🔗</div>
+      <div class="card-thumb theme-orange" aria-hidden="true">🔗</div>
       <div class="card-body">
         <div class="card-title">Jogo das Iniciais</div>
         <div class="card-chips">
@@ -39,7 +39,7 @@
 
 
     <a href="games/contarnumeros.html" class="activity-card" style="animation-delay:0.15s">
-      <div class="card-thumb theme-green">🔢</div>
+      <div class="card-thumb theme-green" aria-hidden="true">🔢</div>
       <div class="card-body">
         <div class="card-title">Conta Números</div>
         <div class="card-chips">
@@ -49,7 +49,9 @@
     </a>
 
     <a href="games/memory-game.html" class="activity-card" style="animation-delay:0.2s">
-      <div class="card-thumb theme-blue">🧩</div>
+      <div class="card-thumb theme-blue" aria-hidden="true">
+        <img class="card-thumb-icon" src="assets/cards/chase.svg" alt="">
+      </div>
       <div class="card-body">
         <div class="card-title">Encontre os Pares</div>
         <div class="card-chips">
@@ -60,9 +62,11 @@
 
 
     <a href="games/turma.html" class="activity-card" style="animation-delay:0.3s">
-      <div class="card-thumb theme-orange">🐶</div>
+      <div class="card-thumb theme-orange" aria-hidden="true">
+        <img class="card-thumb-icon" src="assets/pcanina/1.png" alt="">
+      </div>
       <div class="card-body">
-        <div class="card-title">Widget Sem Nome</div>
+        <div class="card-title">Turma Animada</div>
         <div class="card-chips">
           <span class="chip">✨ Divertido</span>
         </div>
@@ -70,7 +74,7 @@
     </a>
 
     <a href="games/matematica.html" class="activity-card" style="animation-delay:0.4s">
-      <div class="card-thumb theme-green">➕</div>
+      <div class="card-thumb theme-green" aria-hidden="true">➕</div>
       <div class="card-body">
         <div class="card-title">Matemática Simples</div>
         <div class="card-chips">

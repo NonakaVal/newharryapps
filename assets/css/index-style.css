@@ -120,6 +120,12 @@ font-size: clamp(3rem, 8vw, 4.2rem);
 position: relative;
 }
 
+.card-thumb-icon {
+width: min(76%, 96px);
+height: min(86%, 96px);
+object-fit: contain;
+}
+
 .theme-green  { background: var(--theme-green); }
 .theme-blue   { background: var(--theme-blue); }
 .theme-purple { background: var(--theme-purple); }

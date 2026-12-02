@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turma Animada — KanAcademy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sakana-widget@2.7.1/lib/sakana.min.css" />
+
+<link rel="stylesheet" href="../assets/css/games-style.css?v=20261202-1">
+</head>
+
+<body class="page-turma">
+
+<div class="topbar">
+  <a href="../index.html" class="back-link">⬅ Voltar</a>
+  <div class="topbar-spacer"></div>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-label="Desligar narração" title="Desligar narração" onclick="toggleVoice()">🔊</button>
+</div>
+
+<main class="board-wrap">
+  <section class="widget-area">
+    <div id="sakana-widget" aria-label="Personagem animado"></div>
+    <div class="pet-fallback" id="petFallback" hidden>
+      <img id="fallbackPetImage" alt="">
+      <p id="fallbackPetName"></p>
+    </div>
+    <p class="widget-status" id="widgetStatus" role="status">Carregando personagem...</p>
+  </section>
+
+  <div class="controls-row">
+    <button class="action-btn" type="button" onclick="trocarPersonagem()">
+      🎲 Trocar
+    </button>
+  </div>
+</main>
+
+<script>
+let currentPetIndex = 1;
+let voiceEnabled = true;
+let widgetUnavailable = false;
+const TOTAL_IMAGENS = 5;
+const CHARACTERS = [
+  { name: 'Rubble', image: '../assets/pcanina/1.png' },
+  { name: 'Rocky', image: '../assets/pcanina/2.png' },
+  { name: 'Skye', image: '../assets/pcanina/3.png' },
+  { name: 'Everest', image: '../assets/pcanina/4.png' },
+  { name: 'Marshall', image: '../assets/pcanina/5.png' }
+];
+
+function speak(text) {
+  if (!voiceEnabled || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'pt-BR';
+  utterance.rate = 0.95;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance);
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const button = document.getElementById('soundToggle');
+  const label = voiceEnabled ? 'Desligar narração' : 'Ligar narração';
+  button.textContent = voiceEnabled ? '🔊' : '🔇';
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.classList.toggle('muted', !voiceEnabled);
+  if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (voiceEnabled) speak(`Esta é a Turma Animada. ${CHARACTERS[currentPetIndex - 1].name}.`);
+}
+
+function showFallback(error) {
+  if (error) console.error('O widget animado não pôde ser carregado; usando personagem local.', error);
+  widgetUnavailable = true;
+  const character = CHARACTERS[currentPetIndex - 1];
+  const container = document.getElementById('sakana-widget');
+  container.hidden = true;
+  document.getElementById('fallbackPetImage').src = character.image;
+  document.getElementById('fallbackPetImage').alt = character.name;
+  document.getElementById('fallbackPetName').textContent = character.name;
+  document.getElementById('petFallback').hidden = false;
+  document.getElementById('widgetStatus').hidden = true;
+}
+
+function criarImagemComPadding(src, padding = 110) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      canvas.width = img.width + padding * 2;
+      canvas.height = img.height + padding * 2;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, padding, padding);
+
+      resolve(canvas.toDataURL("image/png"));
+    };
+
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+async function initSakanaWidget() {
+  await carregarPersonagem(currentPetIndex);
+}
+
+async function carregarPersonagem(index) {
+  currentPetIndex = index;
+  const character = CHARACTERS[currentPetIndex - 1];
+  const status = document.getElementById('widgetStatus');
+  status.hidden = false;
+  status.textContent = `Carregando ${character.name}...`;
+
+  if (widgetUnavailable) {
+    showFallback();
+    speak(`Esta é a Turma Animada. ${character.name}. Toque em Trocar para ver outro personagem.`);
+    return;
+  }
+
+  try {
+    if (!window.SakanaWidget) throw new Error('Sakana Widget indisponível.');
+    const charName = `local-pet-${currentPetIndex}`;
+    const paddedImage = await criarImagemComPadding(character.image, 110);
+    const baseChar = SakanaWidget.getCharacter('chisato');
+    const customChar = {
+      ...baseChar,
+      image: paddedImage,
+      initialState: { ...baseChar.initialState, x: 0, y: 0, r: 0 }
+    };
+    SakanaWidget.registerCharacter(charName, customChar);
+
+    const container = document.getElementById('sakana-widget');
+    container.innerHTML = '';
+    container.hidden = false;
+    document.getElementById('petFallback').hidden = true;
+    new SakanaWidget({
+      character: charName,
+      autoFit: true,
+      controls: false,
+      rod: true,
+      draggable: true,
+      stroke: { color: '#ffffff', width: 4 }
+    }).mount('#sakana-widget');
+    status.hidden = true;
+  } catch (error) {
+    showFallback(error);
+  }
+
+  speak(`Esta é a Turma Animada. ${character.name}. Arraste o personagem ou toque em Trocar para ver outro.`);
+}
+
+async function trocarPersonagem() {
+  let nextIndex;
+  do {
+    nextIndex = Math.floor(Math.random() * TOTAL_IMAGENS) + 1;
+  } while (nextIndex === currentPetIndex && TOTAL_IMAGENS > 1);
+  await carregarPersonagem(nextIndex);
+}
+</script>
+
+<script
+  async
+  onload="initSakanaWidget()"
+  onerror="showFallback(new Error('Não foi possível carregar o widget externo.'))"
+  src="https://cdn.jsdelivr.net/npm/sakana-widget@2.7.1/lib/sakana.min.js">
+</script>
+
+</body>
+</html>

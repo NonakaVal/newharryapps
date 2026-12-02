@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo das Iniciais — HarryApps</title>
+<link rel="stylesheet" href="../assets/css/games-style.css?v=20261201-6">
+</head>
+<body class="page-iniciais">
+
+<header class="topbar">
+  <a href="../index.html" class="back-link" aria-label="Início">⬅</a>
+  <div class="mode-switch" role="group" aria-label="Modo de jogo">
+    <button class="diff-btn" id="vowelsToggle" type="button" aria-pressed="true">Vogais</button>
+    <button class="diff-btn" id="alphabetToggle" type="button" aria-pressed="false">A-Z</button>
+  </div>
+  <div class="topbar-spacer"></div>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-label="Desligar narração" title="Desligar narração">🔊</button>
+</header>
+
+<main class="initials-board-wrap">
+  <h1 class="initials-heading" id="gameTitle">Trace a letra até o objeto que começa com ela.</h1>
+
+  <section class="initials-board" id="gameBoard" aria-label="Tabuleiro do jogo">
+    <div class="initials-column letters-column" id="lettersColumn" aria-label="Letras"></div>
+    <svg class="connections-layer" id="connectionsSvg" aria-hidden="true">
+      <path id="activePath" class="connection-path active-path"></path>
+    </svg>
+    <div class="initials-column objects-column" id="objectsColumn" aria-label="Objetos"></div>
+  </section>
+
+  <p class="game-status sr-only" id="gameStatus" aria-live="polite"></p>
+  <div class="progress-wrap">
+    <span class="progress-label sr-only" id="progressLabel" aria-live="polite"></span>
+    <div class="progress-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="Progresso da rodada">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="stars-display" id="starsDisplay" role="status" aria-live="polite" aria-label="Estrelas conquistadas: 0">
+      <span id="starsIcons" aria-hidden="true"></span>
+    </div>
+    <button class="restart-inline" id="restartButton" type="button" aria-label="Recomeçar sessão">🔄 Recomeçar</button>
+  </div>
+</main>
+
+<div class="star-reward" id="starReward" role="status" aria-live="polite" aria-hidden="true">
+  <div class="star-reward-box">
+    <span class="star-reward-icon" aria-hidden="true">⭐</span>
+    <h2>Parabéns! Você ganhou uma estrela!</h2>
+  </div>
+</div>
+
+<script>
+const VOWELS = ['A', 'E', 'I', 'O', 'U'];
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const PAIRS_PER_ROUND = 5;
+const DEFAULT_TITLE = 'Trace a letra até o objeto que começa com ela.';
+const ICON_ASSET_PATH = '../assets/Icons/webp/';
+const SPOKEN_LETTER_NAMES = { E: 'é', O: 'ó' };
+
+function getSpokenLetter(letter) {
+  return SPOKEN_LETTER_NAMES[letter] || letter;
+}
+
+const ALPHABET_DATA = [
+  { letter: 'A', examples: [
+    { word: 'Abelha', emoji: '🐝' },
+    { word: 'Avião', emoji: '✈️' },
+    { word: 'Aranha', emoji: '🕷️' }
+  ]},
+  { letter: 'B', examples: [
+    { word: 'Bola', emoji: '⚽' },
+    { word: 'Banana', emoji: '🍌' },
+    { word: 'Borboleta', emoji: '🦋' }
+  ]},
+  { letter: 'C', examples: [
+    { word: 'Cachorro', emoji: '🐶' },
+    { word: 'Casa', emoji: '🏠' },
+    { word: 'Coração', emoji: '❤️' }
+  ]},
+  { letter: 'D', examples: [
+    { word: 'Dado', emoji: '🎲' },
+    { word: 'Dinossauro', emoji: '🦖' },
+    { word: 'Diamante', emoji: '💎' }
+  ]},
+  { letter: 'E', examples: [
+    { word: 'Elefante', emoji: '🐘' },
+    { word: 'Estrela', emoji: '⭐' },
+    { word: 'Escova', emoji: '🪥' }
+  ]},
+  { letter: 'F', examples: [
+    { word: 'Foguete', emoji: '🚀' },
+    { word: 'Flor', emoji: '🌸' },
+    { word: 'Foca', emoji: '🦭' }
+  ]},
+  { letter: 'G', examples: [
+    { word: 'Gato', emoji: '🐱' },
+    { word: 'Girafa', emoji: '🦒' },
+    { word: 'Guitarra', emoji: '🎸' }
+  ]},
+  { letter: 'H', examples: [
+    { word: 'Helicóptero', emoji: '🚁' },
+    { word: 'Hospital', emoji: '🏥' },
+    { word: 'Hambúrguer', emoji: '🍔' }
+  ]},
+  { letter: 'I', examples: [
+    { word: 'Ilha', emoji: '🏝️' },
+    { word: 'Iguana', emoji: '🦎' }
+  ]},
+  { letter: 'J', examples: [
+    { word: 'Jacaré', emoji: '🐊' },
+    { word: 'Janela', emoji: '🪟' },
+    { word: 'Joaninha', emoji: '🐞' }
+  ]},
+  { letter: 'K', examples: [
+    { word: 'Kiwi', emoji: '🥝' },
+    { word: 'Karaokê', emoji: '🎤' },
+    { word: 'Kart', emoji: '🏎️' }
+  ]},
+  { letter: 'L', examples: [
+    { word: 'Leão', emoji: '🦁' },
+    { word: 'Lua', emoji: '🌙' },
+    { word: 'Lápis', emoji: '✏️' }
+  ]},
+  { letter: 'M', examples: [
+    { word: 'Macaco', emoji: '🐵' },
+    { word: 'Maçã', emoji: '🍎' },
+    { word: 'Moto', emoji: '🏍️' }
+  ]},
+  { letter: 'N', examples: [
+    { word: 'Nuvem', emoji: '☁️' },
+    { word: 'Navio', emoji: '🚢' },
+    { word: 'Nariz', emoji: '👃' }
+  ]},
+  { letter: 'O', examples: [
+    { word: 'Ovelha', emoji: '🐑' },
+    { word: 'Ovo', emoji: '🥚' },
+    { word: 'Óculos', emoji: '👓' }
+  ]},
+  { letter: 'P', examples: [
+    { word: 'Pato', emoji: '🦆' },
+    { word: 'Pipoca', emoji: '🍿' },
+    { word: 'Peixe', emoji: '🐟' }
+  ]},
+  { letter: 'Q', examples: [
+    { word: 'Queijo', emoji: '🧀' },
+    { word: 'Quadro', emoji: '🖼️' },
+    { word: 'Quati', emoji: '🦝' }
+  ]},
+  { letter: 'R', examples: [
+    { word: 'Robô', emoji: '🤖' },
+    { word: 'Rato', emoji: '🐭' },
+    { word: 'Relógio', emoji: '⏰' }
+  ]},
+  { letter: 'S', examples: [
+    { word: 'Sapo', emoji: '🐸' },
+    { word: 'Sol', emoji: '☀️' },
+    { word: 'Sundae', emoji: '🍨' },
+    { word: 'Sorvete', emoji: '🍦' }
+  ]},
+  { letter: 'T', examples: [
+    { word: 'Trem', emoji: '🚆' },
+    { word: 'Tigre', emoji: '🐯' },
+    { word: 'Telefone', emoji: '📞' }
+  ]},
+  { letter: 'U', examples: [
+    { word: 'Uva', emoji: '🍇' },
+    { word: 'Urso', emoji: '🐻' },
+    { word: 'Unicórnio', emoji: '🦄' }
+  ]},
+  { letter: 'V', examples: [
+    { word: 'Vaca', emoji: '🐮' },
+    { word: 'Violão', emoji: '🎸' },
+    { word: 'Vela', emoji: '🕯️' }
+  ]},
+  { letter: 'W', examples: [
+    { word: 'Wafer', emoji: '🧇' },
+    { word: 'Web', emoji: '🌐' },
+    { word: 'Walkie-talkie', emoji: '📻' }
+  ]},
+  { letter: 'X', examples: [
+    { word: 'Xícara', emoji: '☕' },
+    { word: 'Xadrez', emoji: '♟️' },
+    { word: 'Xilofone', emoji: '🎼' }
+  ]},
+  { letter: 'Y', examples: [
+    { word: 'Yin Yang', emoji: '☯️' },
+    { word: 'Yoga', emoji: '🧘' },
+    { word: 'Yakult', emoji: '🥤' }
+  ]},
+  { letter: 'Z', examples: [
+    { word: 'Zebra', emoji: '🦓' },
+    { word: 'Zíper', emoji: '🤐' },
+    { word: 'Zangão', emoji: '🐝' }
+  ]}
+];
+
+const EXAMPLES_BY_LETTER = new Map(
+  ALPHABET_DATA.map(entry => [entry.letter, entry.examples])
+);
+
+const THEMES = [
+  { light: '#dff3ff', main: '#8ed8f8', dark: '#1a6fc4' },
+  { light: '#f0d4ff', main: '#c77dff', dark: '#7b2cbf' },
+  { light: '#8ef0a4', main: '#5de87a', dark: '#1daa50' },
+  { light: '#ffd270', main: '#ffb03a', dark: '#b36b00' },
+  { light: '#ffd6e7', main: '#ff9fc4', dark: '#c2185b' },
+  { light: '#8de0ff', main: '#5bc8f5', dark: '#1a6fa8' }
+];
+
+const PRAISES = [
+  'Muito bem!',
+  'Isso aí!',
+  'Show!',
+  'Perfeito!',
+  'Uau!',
+  'Incrível!',
+  'Mandou bem!'
+];
+
+const ENCOURAGEMENTS = [
+  'Quase! Tente ligar à figura que começa com essa letra.',
+  'Ops! Olha a primeira letra da figura.',
+  'Tente de novo! Você consegue.',
+  'Quase lá! Procure a figura com a mesma letra.'
+];
+
+const ROUND_COMPLETIONS = [
+  'Rodada completa! Muito bem!',
+  'Mandou bem! Vamos para a próxima rodada!',
+  'Que show! Nova rodada!',
+  'Rodada concluída! Você é demais!'
+];
+
+const MATCH_PHRASES = [
+  '{letter} de {label}',
+  '{label} começa com {letter}',
+  'Muito bem! {letter} de {label}'
+];
+
+const ITEM_PHRASES = [
+  '{initial} de {label}.',
+  '{label} começa com {initial}.',
+  'Olha só: {label} começa com {initial}!'
+];
+
+const PARTICLE_EMOJIS = ['✨', '⭐', '🌟', '🎉', '🎈', '💫', '🌈', '🎊'];
+
+let letterBag = [];
+const exampleBags = new Map();
+let lastThemeIndex = -1;
+let lastPraise = '';
+let lastEncouragement = '';
+
+function pickRandom(items, random = Math.random) {
+  return items[Math.floor(random() * items.length)];
+}
+
+function pickWithoutRepeat(items, previous, random = Math.random) {
+  if (items.length < 2) return items[0];
+  return pickRandom(items.filter(item => item !== previous), random);
+}
+
+function fillPhrase(template, values) {
+  return Object.entries(values).reduce(
+    (text, [key, value]) => text.replace(`{${key}}`, value),
+    template
+  );
+}
+
+function shuffleArray(values, random = Math.random) {
+  const result = [...values];
+
+  for (let index = result.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+  }
+
+  return result;
+}
+
+function getAllowedInitials(level) {
+  return level === 'vowels' ? VOWELS : ALPHABET;
+}
+
+function drawInitials(level, count, random = Math.random) {
+  const allowed = getAllowedInitials(level);
+  const picked = [];
+
+  while (picked.length < count) {
+    if (letterBag.length === 0) {
+      const remaining = allowed.filter(initial => !picked.includes(initial));
+      letterBag = shuffleArray(remaining, random);
+    }
+    picked.push(letterBag.pop());
+  }
+
+  return picked;
+}
+
+function takeExample(initial, random = Math.random) {
+  const examples = EXAMPLES_BY_LETTER.get(initial);
+  if (!examples?.length) return null;
+
+  let bag = exampleBags.get(initial);
+  if (!bag?.length) {
+    bag = shuffleArray(examples, random);
+    exampleBags.set(initial, bag);
+  }
+
+  return bag.pop();
+}
+
+function getLetterIconPath(initial) {
+  return `${ICON_ASSET_PATH}letra-${initial.toLowerCase()}.webp`;
+}
+
+function getObjectIconPath(initial, example) {
+  const iconName = example.word
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `${ICON_ASSET_PATH}${initial.toLowerCase()}-${iconName}.webp`;
+}
+
+function createRoundData(level, random = Math.random) {
+  const initials = drawInitials(level, PAIRS_PER_ROUND, random);
+  const items = initials
+    .map(initial => {
+      const example = takeExample(initial, random);
+      return example
+        ? {
+            initial,
+            label: example.word,
+            icon: getObjectIconPath(initial, example)
+          }
+        : null;
+    })
+    .filter(Boolean);
+
+  return {
+    letters: shuffleArray(initials.map(initial => ({ initial })), random),
+    items: shuffleArray(items, random)
+  };
+}
+
+function randomPraise(random = Math.random) {
+  lastPraise = pickWithoutRepeat(PRAISES, lastPraise, random);
+  return lastPraise;
+}
+
+function randomEncouragement(random = Math.random) {
+  lastEncouragement = pickWithoutRepeat(ENCOURAGEMENTS, lastEncouragement, random);
+  return lastEncouragement;
+}
+
+function getMatchPhrase(letter, label, random = Math.random) {
+  return fillPhrase(pickRandom(MATCH_PHRASES, random), {
+    letter: getSpokenLetter(letter),
+    label
+  });
+}
+
+function getItemPhrase(item, random = Math.random) {
+  return fillPhrase(pickRandom(ITEM_PHRASES, random), {
+    label: item.label,
+    initial: getSpokenLetter(item.initial)
+  });
+}
+
+function applyRandomTheme(random = Math.random) {
+  const candidates = THEMES.length > 1
+    ? THEMES.filter((_, index) => index !== lastThemeIndex)
+    : THEMES;
+  const theme = pickRandom(candidates, random);
+
+  lastThemeIndex = THEMES.indexOf(theme);
+  document.body.style.setProperty('--theme-light', theme.light);
+  document.body.style.setProperty('--theme-main', theme.main);
+  document.body.style.setProperty('--theme-dark', theme.dark);
+}
+
+function isCorrectMatch(letter, item) {
+  return String(letter).toUpperCase() === String(item?.initial || '').toUpperCase();
+}
+
+function getDropTarget(point, itemElements) {
+  return itemElements.find(element => {
+    const rect = element.getBoundingClientRect();
+    return point.x >= rect.left &&
+      point.x <= rect.right &&
+      point.y >= rect.top &&
+      point.y <= rect.bottom;
+  }) || null;
+}
+
+function buildPath(points) {
+  if (!points.length) return '';
+  return points.map((point, index) =>
+    `${index === 0 ? 'M' : 'L'} ${Math.round(point.x * 10) / 10} ${Math.round(point.y * 10) / 10}`
+  ).join(' ');
+}
+
+function isCurrentGeneration(scheduleGeneration, activeGeneration) {
+  return scheduleGeneration === activeGeneration;
+}
+
+function getOverlayVisibilityState(isVisible) {
+  return isVisible
+    ? { ariaHidden: 'false', inert: false, tabIndex: 0 }
+    : { ariaHidden: 'true', inert: true, tabIndex: -1 };
+}
+
+const Sounds = {
+  voiceEnabled: true,
+  effectsEnabled: true,
+  context: null,
+
+  speak(text) {
+    if (!this.voiceEnabled || !('speechSynthesis' in window)) return;
+    const synthesis = window.speechSynthesis;
+    synthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'pt-BR';
+    utterance.rate = 0.9;
+    utterance.pitch = 1.03;
+
+    const voices = synthesis.getVoices();
+    const portugueseVoice = voices.find(voice => voice.lang.toLowerCase() === 'pt-br') ||
+      voices.find(voice => voice.lang.toLowerCase().startsWith('pt-'));
+    if (portugueseVoice) utterance.voice = portugueseVoice;
+
+    synthesis.speak(utterance);
+  },
+
+  tone(frequency, duration, type = 'sine') {
+    if (!this.effectsEnabled) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    if (!this.context) this.context = new AudioContext();
+
+    const oscillator = this.context.createOscillator();
+    const gain = this.context.createGain();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    oscillator.connect(gain);
+    gain.connect(this.context.destination);
+    gain.gain.setValueAtTime(0.18, this.context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.context.currentTime + duration);
+    oscillator.start();
+    oscillator.stop(this.context.currentTime + duration);
+  },
+
+  correct() {
+    this.tone(620, 0.12);
+    setTimeout(() => this.tone(880, 0.18), 100);
+  },
+
+  wrong() {
+    this.tone(220, 0.2, 'triangle');
+    setTimeout(() => this.tone(160, 0.22, 'triangle'), 120);
+  },
+
+  win() {
+    [523, 659, 784, 1046].forEach((frequency, index) => {
+      setTimeout(() => this.tone(frequency, 0.2), index * 120);
+    });
+  }
+};
+
+let currentLevel = 'vowels';
+let currentRound = 0;
+let completedConnections = 0;
+let starsEarned = 0;
+let activeGesture = null;
+let roundLocked = false;
+let roundTransitionTimer = null;
+let starRewardTimer = null;
+let gameGeneration = 0;
+
+let board;
+let lettersColumn;
+let objectsColumn;
+let connectionsSvg;
+let activePath;
+let gameTitle;
+let gameStatus;
+let progressFill;
+let progressLabel;
+let progressTrack;
+let starsDisplay;
+let starsIcons;
+let starReward;
+let vowelsToggle;
+let alphabetToggle;
+let soundToggle;
+let restartButton;
+
+function getBoardPoint(event) {
+  const rect = board.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+
+function getClientPoint(event) {
+  return { x: event.clientX, y: event.clientY };
+}
+
+function updateProgress() {
+  const completedInRound = roundLocked
+    ? PAIRS_PER_ROUND
+    : completedConnections % PAIRS_PER_ROUND;
+  const percentage = (completedInRound / PAIRS_PER_ROUND) * 100;
+  progressFill.style.width = `${percentage}%`;
+  progressLabel.textContent = `Rodada ${currentRound + 1} · ${completedInRound} / ${PAIRS_PER_ROUND} conexões · ${completedConnections} no total · ${starsEarned} estrelas`;
+  progressTrack.setAttribute('aria-valuenow', String(completedInRound));
+}
+
+function createStarIcon(starNumber) {
+  const star = document.createElement('span');
+  star.className = 'earned-star';
+  star.textContent = '⭐';
+  star.dataset.starNumber = String(starNumber);
+  star.setAttribute('aria-hidden', 'true');
+  return star;
+}
+
+function updateStars() {
+  while (starsIcons.childElementCount > starsEarned) {
+    starsIcons.lastElementChild.remove();
+  }
+
+  while (starsIcons.childElementCount < starsEarned) {
+    starsIcons.appendChild(createStarIcon(starsIcons.childElementCount + 1));
+  }
+
+  starsDisplay.setAttribute('aria-label', `Estrelas conquistadas: ${starsEarned}`);
+}
+
+function showStarReward() {
+  clearTimeout(starRewardTimer);
+  starReward.classList.remove('show');
+  void starReward.offsetWidth;
+  starReward.setAttribute('aria-hidden', 'false');
+  starReward.classList.add('show');
+  starRewardTimer = setTimeout(() => {
+    starReward.classList.remove('show');
+    starReward.setAttribute('aria-hidden', 'true');
+    starRewardTimer = null;
+  }, 1500);
+}
+
+function hideStarReward() {
+  clearTimeout(starRewardTimer);
+  starRewardTimer = null;
+  starReward.classList.remove('show');
+  starReward.setAttribute('aria-hidden', 'true');
+}
+
+function updateStatus(message) {
+  gameStatus.textContent = message;
+}
+
+function clearConnections() {
+  connectionsSvg.querySelectorAll('.permanent-path').forEach(path => path.remove());
+  activePath.setAttribute('d', '');
+}
+
+function createLetterCard(letter) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'initial-card letter-card';
+  button.dataset.initial = letter.initial;
+  button.setAttribute('aria-label', `Letra ${letter.initial}`);
+  button.innerHTML = `
+    <img class="letter-icon" src="${getLetterIconPath(letter.initial)}" alt="" aria-hidden="true">
+    <span class="card-sound" aria-hidden="true">🔊</span>
+  `;
+  button.addEventListener('pointerdown', event => startGesture(event, button));
+  button.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      const spokenLetter = getSpokenLetter(letter.initial);
+      Sounds.speak(pickRandom([spokenLetter, `Letra ${spokenLetter}`]));
+    }
+  });
+  return button;
+}
+
+function createObjectCard(item) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'initial-card object-card';
+  button.dataset.initial = item.initial;
+  button.dataset.label = item.label;
+  button.setAttribute('aria-label', `${item.label}, começa com ${item.initial}`);
+  button.innerHTML = `
+    <img
+      class="object-icon"
+      src="${item.icon}"
+      alt=""
+      aria-hidden="true"
+    >
+  `;
+  button.addEventListener('pointerdown', event => startGesture(event, button));
+  button.addEventListener('pointerdown', () => Sounds.speak(getItemPhrase(item)));
+  button.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') Sounds.speak(getItemPhrase(item));
+  });
+  return button;
+}
+
+function renderRound() {
+  roundLocked = false;
+  activeGesture = null;
+  clearConnections();
+  lettersColumn.innerHTML = '';
+  objectsColumn.innerHTML = '';
+  applyRandomTheme();
+  gameTitle.textContent = DEFAULT_TITLE;
+
+  const round = createRoundData(currentLevel);
+  round.letters.forEach(letter => lettersColumn.appendChild(createLetterCard(letter)));
+  round.items.forEach(item => objectsColumn.appendChild(createObjectCard(item)));
+  updateProgress();
+  updateStatus('Trace entre a letra e o objeto correspondente.');
+}
+
+function startGesture(event, sourceElement) {
+  if (roundLocked || sourceElement.classList.contains('connected')) return;
+  event.preventDefault();
+  sourceElement.setPointerCapture(event.pointerId);
+  const start = getBoardPoint(event);
+  activeGesture = {
+    pointerId: event.pointerId,
+    sourceElement,
+    points: [start],
+    moved: false
+  };
+  sourceElement.classList.add('tracing');
+  activePath.setAttribute('d', buildPath(activeGesture.points));
+  sourceElement.addEventListener('pointermove', handleGestureMove);
+  sourceElement.addEventListener('pointerup', handleGestureEnd, { once: true });
+  sourceElement.addEventListener('pointercancel', cancelGesture, { once: true });
+}
+
+function handleGestureMove(event) {
+  if (!activeGesture || event.pointerId !== activeGesture.pointerId) return;
+  const point = getBoardPoint(event);
+  const previous = activeGesture.points.at(-1);
+  if (Math.hypot(point.x - previous.x, point.y - previous.y) < 3) return;
+  activeGesture.points.push(point);
+  activeGesture.moved = activeGesture.moved || activeGesture.points.length > 2;
+  activePath.setAttribute('d', buildPath(activeGesture.points));
+}
+
+function handleGestureEnd(event) {
+  if (!activeGesture || event.pointerId !== activeGesture.pointerId) return;
+  const gesture = activeGesture;
+  const sourceElement = gesture.sourceElement;
+  const sourceIsLetter = sourceElement.classList.contains('letter-card');
+  const clientPoint = getClientPoint(event);
+  const targets = sourceIsLetter
+    ? objectsColumn.querySelectorAll('.object-card:not(.connected)')
+    : lettersColumn.querySelectorAll('.letter-card:not(.connected)');
+  const target = getDropTarget(clientPoint, [...targets]);
+  const letterElement = sourceIsLetter ? sourceElement : target;
+  const objectElement = sourceIsLetter ? target : sourceElement;
+  const isMatch = gesture.moved &&
+    letterElement &&
+    objectElement &&
+    isCorrectMatch(letterElement.dataset.initial, { initial: objectElement.dataset.initial });
+
+  sourceElement.releasePointerCapture(event.pointerId);
+  sourceElement.removeEventListener('pointermove', handleGestureMove);
+  sourceElement.removeEventListener('pointercancel', cancelGesture);
+  sourceElement.classList.remove('tracing');
+
+  if (isMatch) {
+    connectPair(letterElement, objectElement, gesture.points);
+  } else if (gesture.moved) {
+    rejectGesture(sourceElement, target);
+  } else {
+    if (sourceIsLetter) {
+      const spokenLetter = getSpokenLetter(sourceElement.dataset.initial);
+      Sounds.speak(pickRandom([spokenLetter, `Letra ${spokenLetter}`]));
+    }
+    activePath.setAttribute('d', '');
+  }
+
+  activeGesture = null;
+}
+
+function cancelGesture() {
+  if (!activeGesture) return;
+  activeGesture.sourceElement.removeEventListener('pointermove', handleGestureMove);
+  activeGesture.sourceElement.removeEventListener('pointerup', handleGestureEnd);
+  activeGesture.sourceElement.classList.remove('tracing');
+  activePath.setAttribute('d', '');
+  activeGesture = null;
+}
+
+function connectPair(letterElement, objectElement, points) {
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', buildPath(points));
+  path.classList.add('connection-path', 'permanent-path');
+  connectionsSvg.insertBefore(path, activePath);
+  letterElement.classList.add('connected');
+  objectElement.classList.add('connected');
+  activePath.setAttribute('d', '');
+  completedConnections++;
+
+  const letter = letterElement.dataset.initial;
+  const label = objectElement.dataset.label;
+  const connectedThisRound = objectsColumn.querySelectorAll('.object-card.connected').length;
+  const roundComplete = connectedThisRound === PAIRS_PER_ROUND;
+
+  if (roundComplete) {
+    roundLocked = true;
+    starsEarned++;
+    updateStars();
+    showStarReward();
+  }
+
+  updateProgress();
+  if (roundComplete) currentRound++;
+  Sounds.correct();
+  setTimeout(() => Sounds.speak(getMatchPhrase(letter, label)), 140);
+  updateStatus(`${randomPraise()} ${label} começa com ${letter}.`);
+  spawnParticles(objectElement);
+
+  if (roundComplete) {
+    const completionMessage = pickRandom(ROUND_COMPLETIONS);
+    gameTitle.textContent = completionMessage;
+    updateStatus(completionMessage);
+    scheduleNextRound();
+  }
+}
+
+function scheduleNextRound() {
+  clearTimeout(roundTransitionTimer);
+  const scheduledGeneration = gameGeneration;
+  roundTransitionTimer = setTimeout(() => {
+    if (!isCurrentGeneration(scheduledGeneration, gameGeneration)) return;
+    roundTransitionTimer = null;
+    renderRound();
+  }, 900);
+}
+
+function rejectGesture(sourceElement, target) {
+  Sounds.wrong();
+  activePath.classList.add('error-path');
+  sourceElement.classList.add('wrong-choice');
+  target?.classList.add('wrong-choice');
+  updateStatus(randomEncouragement());
+  setTimeout(() => {
+    activePath.setAttribute('d', '');
+    activePath.classList.remove('error-path');
+    sourceElement.classList.remove('wrong-choice');
+    target?.classList.remove('wrong-choice');
+  }, 420);
+}
+
+function spawnParticles(element) {
+  const rect = element.getBoundingClientRect();
+  const total = 6 + Math.floor(Math.random() * 5);
+
+  for (let index = 0; index < total; index++) {
+    const particle = document.createElement('span');
+    particle.className = 'particle';
+    particle.textContent = pickRandom(PARTICLE_EMOJIS);
+    particle.style.left = `${rect.left + rect.width / 2}px`;
+    particle.style.top = `${rect.top + rect.height / 2}px`;
+    particle.style.setProperty('--x', `${(Math.random() - 0.5) * 180}px`);
+    particle.style.setProperty('--y', `${(Math.random() - 0.5) * 180}px`);
+    particle.style.animationDelay = `${Math.floor(Math.random() * 100)}ms`;
+    document.body.appendChild(particle);
+    setTimeout(() => particle.remove(), 950);
+  }
+}
+
+function resetGame() {
+  clearTimeout(roundTransitionTimer);
+  roundTransitionTimer = null;
+  hideStarReward();
+  gameGeneration++;
+  currentRound = 0;
+  completedConnections = 0;
+  starsEarned = 0;
+  roundLocked = false;
+  letterBag = [];
+  exampleBags.clear();
+  lastPraise = '';
+  lastEncouragement = '';
+  updateStars();
+  renderRound();
+}
+
+function setLevel(level) {
+  if (level === currentLevel) return;
+  currentLevel = level;
+  syncLevelControls();
+  resetGame();
+}
+
+function syncLevelControls() {
+  const vowelsActive = currentLevel === 'vowels';
+  vowelsToggle.setAttribute('aria-pressed', String(vowelsActive));
+  alphabetToggle.setAttribute('aria-pressed', String(!vowelsActive));
+}
+
+function toggleSound() {
+  Sounds.voiceEnabled = !Sounds.voiceEnabled;
+  if (!Sounds.voiceEnabled && window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+  soundToggle.textContent = Sounds.voiceEnabled ? '🔊' : '🔇';
+  soundToggle.setAttribute('aria-label', Sounds.voiceEnabled ? 'Desligar narração' : 'Ligar narração');
+  soundToggle.setAttribute('title', Sounds.voiceEnabled ? 'Desligar narração' : 'Ligar narração');
+  soundToggle.classList.toggle('muted', !Sounds.voiceEnabled);
+}
+
+function init() {
+  board = document.getElementById('gameBoard');
+  lettersColumn = document.getElementById('lettersColumn');
+  objectsColumn = document.getElementById('objectsColumn');
+  connectionsSvg = document.getElementById('connectionsSvg');
+  activePath = document.getElementById('activePath');
+  gameTitle = document.getElementById('gameTitle');
+  gameStatus = document.getElementById('gameStatus');
+  progressFill = document.getElementById('progressFill');
+  progressLabel = document.getElementById('progressLabel');
+  progressTrack = document.getElementById('progressTrack');
+  starsDisplay = document.getElementById('starsDisplay');
+  starsIcons = document.getElementById('starsIcons');
+  starReward = document.getElementById('starReward');
+  vowelsToggle = document.getElementById('vowelsToggle');
+  alphabetToggle = document.getElementById('alphabetToggle');
+  soundToggle = document.getElementById('soundToggle');
+  restartButton = document.getElementById('restartButton');
+  vowelsToggle.addEventListener('click', () => setLevel('vowels'));
+  alphabetToggle.addEventListener('click', () => setLevel('alphabet'));
+  soundToggle.addEventListener('click', toggleSound);
+  restartButton.addEventListener('click', resetGame);
+  syncLevelControls();
+  updateProgress();
+  updateStars();
+  renderRound();
+}
+
+if (typeof document !== 'undefined') init();
+</script>
+</body>
+</html>
