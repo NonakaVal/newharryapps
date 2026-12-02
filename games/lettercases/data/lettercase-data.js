@@ -40,11 +40,25 @@ window.LETTERCASE_DATA = {
       audio: '../../assets/audios/lettercases/b/letter-B-story.mp3'
     }
   },
-  C: { words: [
-    { word: 'Cachorro', emoji: '🐶', image: '../../assets/Icons/webp/c-cachorro.webp', audio: '../../assets/audios/icons/c-cachorro.mp3' },
-    { word: 'Casa', emoji: '🏠', image: '../../assets/Icons/webp/c-casa.webp', audio: '../../assets/audios/icons/c-casa.mp3' },
-    { word: 'Coração', emoji: '❤️', image: '../../assets/Icons/webp/c-coracao.webp', audio: '../../assets/audios/icons/c-coracao.mp3' }
-  ] },
+  C: {
+    words: [
+      { word: 'Cachorro', emoji: '🐶', image: '../../assets/Icons/webp/c-cachorro.webp', audio: '../../assets/audios/lettercases/c/letter-C-cachorro.mp3', fallbackAudio: '../../assets/audios/icons/c-cachorro.mp3' },
+      { word: 'Casa', emoji: '🏠', image: '../../assets/Icons/webp/c-casa.webp', audio: '../../assets/audios/lettercases/c/letter-C-casa.mp3', fallbackAudio: '../../assets/audios/icons/c-casa.mp3' },
+      { word: 'Coração', emoji: '❤️', image: '../../assets/Icons/webp/c-coracao.webp', audio: '../../assets/audios/lettercases/c/letter-C-coracao.mp3', fallbackAudio: '../../assets/audios/icons/c-coracao.mp3' }
+    ],
+    letterAudio: {
+      upper: '../../assets/audios/lettercases/c/letter-C-maior.mp3',
+      lower: '../../assets/audios/lettercases/c/letter-C-menor.mp3',
+      intro: '../../assets/audios/lettercases/c/letter-C-intro.mp3',
+      challenge: '../../assets/audios/lettercases/c/letter-C-3figures-challenger.mp3'
+    },
+    story: {
+      title: 'Caio pintou sua casa',
+      art: '🏠🐶❤️',
+      text: 'Caio pintou sua casa com muitas cores. Seu cachorro correu pelo quintal abanando o rabo. Quando Caio terminou, desenhou um coração na porta para mostrar quanto gostava daquele lar.',
+      audio: '../../assets/audios/lettercases/c/letter-C-story.mp3'
+    }
+  },
   D: { words: [
     { word: 'Dado', emoji: '🎲', image: '../../assets/Icons/webp/d-dado.webp', audio: '../../assets/audios/icons/d-dado.mp3' },
     { word: 'Diamante', emoji: '💎', image: '../../assets/Icons/webp/d-diamante.webp', audio: '../../assets/audios/icons/d-diamante.mp3' },

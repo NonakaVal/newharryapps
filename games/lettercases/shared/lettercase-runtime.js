@@ -208,7 +208,7 @@
       playAudio(recordedUrl, text);
       return;
     }
-    if (letter === 'B') {
+    if (config.letterAudio) {
       if (audioEnabled) showToast(text);
       return;
     }
@@ -232,7 +232,7 @@
   function playAudio(url, phrase) {
     if (!audioEnabled) return;
     if (!url) {
-      if (letter === 'B') showToast(phrase);
+      if (config.letterAudio) showToast(phrase);
       else speakText(phrase);
       return;
     }
@@ -243,7 +243,7 @@
     narrationAudio.currentTime = 0;
     narrationAudio.play().catch(error => {
       console.error(`Falha ao reproduzir o áudio "${url}".`, error);
-      if (letter === 'B') showToast('Áudio gravado indisponível.');
+      if (config.letterAudio) showToast('Áudio gravado indisponível.');
       else {
         showToast('Áudio gravado indisponível; tentando a narração do dispositivo.');
         speakText(phrase);
