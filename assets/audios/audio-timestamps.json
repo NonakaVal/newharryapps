@@ -1,0 +1,519 @@
+{
+  "source": "assets/audios/all.mp3",
+  "provider": "Deepgram",
+  "model": "nova-3",
+  "language": "pt",
+  "transcript": "Olá, vamos brincar com o alfabeto? A abelha, aranha. Avião. D, banana. Bola, borboleta. C, cachorro. Casa. Coração. D, dado. Diamante. Dinossauro. E, elefante. Escova. Estrela. F? Flor. Foca. Foguete. G, gato. Girafa. Guitarra. H, hambúrguer. Helicóptero, hospital. I, iguana, ilha. J, jacaré. Janela, joaninha. K, karaoke, kart, kiwi, l, lápis, leão. Lua. M, maçã, macaco, moto, n, nariz. Navio, nuvem. O, óculos, ovelha, ovo. T, pato. Peixe. Pipoca. Q, quadro. Quati. Queijo. R? Rato. Relógio. Robô? S? Sapo. Sol. Sorvete. Sandy. T, telefone. Tigre. Trem. U, unicórnio, urso. Uva. V, vaca, vela. Violão. W, wafer. Wack-tok web. Xadrez. Xícara. Xilofone. Y. Yacult. Yoga. Z, zangão, zebra, zíper.",
+  "words": [
+    {
+      "text": "A",
+      "start": 3.84,
+      "end": 4.48
+    },
+    {
+      "text": "abelha,",
+      "start": 5.12,
+      "end": 5.92
+    },
+    {
+      "text": "aranha.",
+      "start": 6.4,
+      "end": 7.52
+    },
+    {
+      "text": "Avião.",
+      "start": 7.92,
+      "end": 8.88
+    },
+    {
+      "text": "B,",
+      "start": 9.84,
+      "end": 10.48
+    },
+    {
+      "text": "banana.",
+      "start": 11.12,
+      "end": 11.76
+    },
+    {
+      "text": "Bola,",
+      "start": 12.24,
+      "end": 12.96
+    },
+    {
+      "text": "borboleta.",
+      "start": 13.68,
+      "end": 14.16
+    },
+    {
+      "text": "C,",
+      "start": 15.435,
+      "end": 16.155
+    },
+    {
+      "text": "cachorro.",
+      "start": 16.555,
+      "end": 17.355
+    },
+    {
+      "text": "Casa.",
+      "start": 17.835,
+      "end": 18.555
+    },
+    {
+      "text": "Coração.",
+      "start": 18.795,
+      "end": 19.515
+    },
+    {
+      "text": "D,",
+      "start": 20.555,
+      "end": 21.195
+    },
+    {
+      "text": "dado.",
+      "start": 21.435,
+      "end": 22.155
+    },
+    {
+      "text": "Diamante.",
+      "start": 22.395,
+      "end": 23.595
+    },
+    {
+      "text": "Dinossauro.",
+      "start": 24.235,
+      "end": 25.755
+    },
+    {
+      "text": "E,",
+      "start": 26.715,
+      "end": 27.355
+    },
+    {
+      "text": "elefante.",
+      "start": 27.755,
+      "end": 28.235
+    },
+    {
+      "text": "Escova.",
+      "start": 29.06,
+      "end": 30.02
+    },
+    {
+      "text": "Estrela.",
+      "start": 30.58,
+      "end": 31.3
+    },
+    {
+      "text": "F?",
+      "start": 32.18,
+      "end": 32.82
+    },
+    {
+      "text": "Flor.",
+      "start": 33.38,
+      "end": 34.02
+    },
+    {
+      "text": "Foca.",
+      "start": 34.26,
+      "end": 35.22
+    },
+    {
+      "text": "Foguete.",
+      "start": 35.46,
+      "end": 36.42
+    },
+    {
+      "text": "G,",
+      "start": 37.22,
+      "end": 37.86
+    },
+    {
+      "text": "gato.",
+      "start": 38.34,
+      "end": 38.98
+    },
+    {
+      "text": "Girafa.",
+      "start": 39.46,
+      "end": 40.58
+    },
+    {
+      "text": "Guitarra.",
+      "start": 41.06,
+      "end": 41.94
+    },
+    {
+      "text": "H,",
+      "start": 42.58,
+      "end": 42.9
+    },
+    {
+      "text": "hambúrguer.",
+      "start": 43.795,
+      "end": 44.675
+    },
+    {
+      "text": "Helicóptero,",
+      "start": 45.155,
+      "end": 46.835
+    },
+    {
+      "text": "hospital.",
+      "start": 47.395,
+      "end": 48.195
+    },
+    {
+      "text": "I,",
+      "start": 48.915,
+      "end": 49.555
+    },
+    {
+      "text": "iguana,",
+      "start": 49.715,
+      "end": 50.675
+    },
+    {
+      "text": "ilha.",
+      "start": 50.995,
+      "end": 51.635
+    },
+    {
+      "text": "J,",
+      "start": 52.435,
+      "end": 53.075
+    },
+    {
+      "text": "jacaré.",
+      "start": 53.395,
+      "end": 54.435
+    },
+    {
+      "text": "Janela,",
+      "start": 54.515,
+      "end": 55.475
+    },
+    {
+      "text": "joaninha.",
+      "start": 55.715,
+      "end": 56.595
+    },
+    {
+      "text": "K,",
+      "start": 57.315,
+      "end": 57.955
+    },
+    {
+      "text": "karaoke,",
+      "start": 58.115,
+      "end": 58.755
+    },
+    {
+      "text": "kart,",
+      "start": 59.31,
+      "end": 60.03
+    },
+    {
+      "text": "kiwi,",
+      "start": 60.19,
+      "end": 61.07
+    },
+    {
+      "text": "l,",
+      "start": 61.47,
+      "end": 62.19
+    },
+    {
+      "text": "lápis,",
+      "start": 62.75,
+      "end": 63.31
+    },
+    {
+      "text": "leão.",
+      "start": 63.71,
+      "end": 64.43
+    },
+    {
+      "text": "Lua.",
+      "start": 64.99,
+      "end": 65.55
+    },
+    {
+      "text": "M,",
+      "start": 66.27,
+      "end": 66.83
+    },
+    {
+      "text": "maçã,",
+      "start": 67.23,
+      "end": 67.95
+    },
+    {
+      "text": "macaco,",
+      "start": 68.11,
+      "end": 69.07
+    },
+    {
+      "text": "moto,",
+      "start": 69.55,
+      "end": 70.19
+    },
+    {
+      "text": "n,",
+      "start": 70.67,
+      "end": 71.31
+    },
+    {
+      "text": "nariz.",
+      "start": 71.79,
+      "end": 72.43
+    },
+    {
+      "text": "Navio,",
+      "start": 72.67,
+      "end": 73.63
+    },
+    {
+      "text": "nuvem.",
+      "start": 74.03,
+      "end": 74.35
+    },
+    {
+      "text": "O,",
+      "start": 75.205,
+      "end": 75.845
+    },
+    {
+      "text": "óculos,",
+      "start": 76.245,
+      "end": 76.965
+    },
+    {
+      "text": "ovelha,",
+      "start": 77.365,
+      "end": 78.085
+    },
+    {
+      "text": "ovo.",
+      "start": 78.565,
+      "end": 79.125
+    },
+    {
+      "text": "P,",
+      "start": 79.765,
+      "end": 80.405
+    },
+    {
+      "text": "pato.",
+      "start": 80.805,
+      "end": 81.445
+    },
+    {
+      "text": "Peixe.",
+      "start": 81.605,
+      "end": 82.405
+    },
+    {
+      "text": "Pipoca.",
+      "start": 82.645,
+      "end": 83.605
+    },
+    {
+      "text": "Q,",
+      "start": 84.245,
+      "end": 84.885
+    },
+    {
+      "text": "quadro.",
+      "start": 85.205,
+      "end": 85.925
+    },
+    {
+      "text": "Quati.",
+      "start": 86.005,
+      "end": 86.885
+    },
+    {
+      "text": "Queijo.",
+      "start": 87.045,
+      "end": 87.605
+    },
+    {
+      "text": "R?",
+      "start": 88.48,
+      "end": 89.12
+    },
+    {
+      "text": "Rato.",
+      "start": 89.44,
+      "end": 90.16
+    },
+    {
+      "text": "Relógio.",
+      "start": 90.4,
+      "end": 91.36
+    },
+    {
+      "text": "Robô?",
+      "start": 91.44,
+      "end": 92.4
+    },
+    {
+      "text": "S?",
+      "start": 93.04,
+      "end": 93.68
+    },
+    {
+      "text": "Sapo.",
+      "start": 94.0,
+      "end": 94.8
+    },
+    {
+      "text": "Sol.",
+      "start": 95.04,
+      "end": 95.68
+    },
+    {
+      "text": "Sorvete.",
+      "start": 96.0,
+      "end": 96.88
+    },
+    {
+      "text": "Sandy.",
+      "start": 97.36,
+      "end": 98.24
+    },
+    {
+      "text": "T,",
+      "start": 98.72,
+      "end": 99.28
+    },
+    {
+      "text": "telefone.",
+      "start": 99.68,
+      "end": 100.08
+    },
+    {
+      "text": "Tigre.",
+      "start": 100.805,
+      "end": 101.525
+    },
+    {
+      "text": "Trem.",
+      "start": 101.685,
+      "end": 102.405
+    },
+    {
+      "text": "U,",
+      "start": 103.125,
+      "end": 103.685
+    },
+    {
+      "text": "unicórnio,",
+      "start": 104.165,
+      "end": 104.965
+    },
+    {
+      "text": "urso.",
+      "start": 105.685,
+      "end": 106.325
+    },
+    {
+      "text": "Uva.",
+      "start": 106.725,
+      "end": 107.445
+    },
+    {
+      "text": "V,",
+      "start": 108.005,
+      "end": 108.645
+    },
+    {
+      "text": "vaca,",
+      "start": 109.045,
+      "end": 109.685
+    },
+    {
+      "text": "vela.",
+      "start": 110.005,
+      "end": 110.645
+    },
+    {
+      "text": "Violão.",
+      "start": 110.965,
+      "end": 111.845
+    },
+    {
+      "text": "W,",
+      "start": 112.245,
+      "end": 112.965
+    },
+    {
+      "text": "wafer.",
+      "start": 113.125,
+      "end": 114.005
+    },
+    {
+      "text": "Wack-tok",
+      "start": 114.245,
+      "end": 116.165
+    },
+    {
+      "text": "web.",
+      "start": 116.29,
+      "end": 117.01
+    },
+    {
+      "text": "Xadrez.",
+      "start": 117.49,
+      "end": 119.49
+    },
+    {
+      "text": "Xícara.",
+      "start": 119.97,
+      "end": 120.85
+    },
+    {
+      "text": "Xilofone.",
+      "start": 120.93,
+      "end": 121.97
+    },
+    {
+      "text": "Y.",
+      "start": 122.93,
+      "end": 123.65
+    },
+    {
+      "text": "Yacult.",
+      "start": 123.89,
+      "end": 125.01
+    },
+    {
+      "text": "Yoga.",
+      "start": 126.53,
+      "end": 127.17
+    },
+    {
+      "text": "Z,",
+      "start": 128.13,
+      "end": 128.69
+    },
+    {
+      "text": "zangão,",
+      "start": 129.01,
+      "end": 129.97
+    },
+    {
+      "text": "zebra,",
+      "start": 130.37,
+      "end": 131.17
+    },
+    {
+      "text": "zíper.",
+      "start": 131.33,
+      "end": 131.81
+    }
+  ]
+}

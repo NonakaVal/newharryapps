@@ -1,0 +1,30 @@
+{
+  "letters": {
+    "A": ["abelha", "aranha", "avião"],
+    "B": ["banana", "bola", "borboleta"],
+    "C": ["cachorro", "casa", "coração"],
+    "D": ["dado", "diamante", "dinossauro"],
+    "E": ["elefante", "escova", "estrela"],
+    "F": ["flor", "foca", "foguete"],
+    "G": ["gato", "girafa", "guitarra"],
+    "H": ["hambúrguer", "helicóptero", "hospital"],
+    "I": ["iguana", "ilha"],
+    "J": ["jacaré", "janela", "joaninha"],
+    "K": ["karaokê", "kart", "kiwi"],
+    "L": ["lápis", "leão", "lua"],
+    "M": ["maçã", "macaco", "moto"],
+    "N": ["nariz", "navio", "nuvem"],
+    "O": ["óculos", "ovelha", "ovo"],
+    "P": ["pato", "peixe", "pipoca"],
+    "Q": ["quadro", "quati", "queijo"],
+    "R": ["rato", "relógio", "robô"],
+    "S": ["sapo", "sol", "sorvete", "sundae"],
+    "T": ["telefone", "tigre", "trem"],
+    "U": ["unicórnio", "urso", "uva"],
+    "V": ["vaca", "vela", "violão"],
+    "W": ["wafer", "walkie-talkie", "web"],
+    "X": ["xadrez", "xícara", "xilofone"],
+    "Y": ["yakult", "yin-yang", "yoga"],
+    "Z": ["zangão", "zebra", "zíper"]
+  }
+}
