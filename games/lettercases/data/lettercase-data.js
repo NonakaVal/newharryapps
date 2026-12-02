@@ -59,35 +59,59 @@ window.LETTERCASE_DATA = {
       audio: '../../assets/audios/lettercases/c/letter-C-story.mp3'
     }
   },
-  D: { words: [
-    { word: 'Dado', emoji: '🎲', image: '../../assets/Icons/webp/d-dado.webp', audio: '../../assets/audios/icons/d-dado.mp3' },
-    { word: 'Diamante', emoji: '💎', image: '../../assets/Icons/webp/d-diamante.webp', audio: '../../assets/audios/icons/d-diamante.mp3' },
-    { word: 'Dinossauro', emoji: '🦖', image: '../../assets/Icons/webp/d-dinossauro.webp', audio: '../../assets/audios/icons/d-dinossauro.mp3' }
-  ] },
-  E: { words: [
-    { word: 'Elefante', emoji: '🐘', image: '../../assets/Icons/webp/e-elefante.webp', audio: '../../assets/audios/icons/e-elefante.mp3' },
-    { word: 'Escova', emoji: '🪥', image: '../../assets/Icons/webp/e-escova.webp', audio: '../../assets/audios/icons/e-escova.mp3' },
-    { word: 'Estrela', emoji: '⭐', image: '../../assets/Icons/webp/e-estrela.webp', audio: '../../assets/audios/icons/e-estrela.mp3' }
-  ] },
-  F: { words: [
-    { word: 'Flor', emoji: '🌸', image: '../../assets/Icons/webp/f-flor.webp', audio: '../../assets/audios/icons/f-flor.mp3' },
-    { word: 'Foca', emoji: '🦭', image: '../../assets/Icons/webp/f-foca.webp', audio: '../../assets/audios/icons/f-foca.mp3' },
-    { word: 'Foguete', emoji: '🚀', image: '../../assets/Icons/webp/f-foguete.webp', audio: '../../assets/audios/icons/f-foguete.mp3' }
-  ] },
-  G: { words: [
-    { word: 'Gato', emoji: '🐱', image: '../../assets/Icons/webp/g-gato.webp', audio: '../../assets/audios/icons/g-gato.mp3' },
-    { word: 'Girafa', emoji: '🦒', image: '../../assets/Icons/webp/g-girafa.webp', audio: '../../assets/audios/icons/g-girafa.mp3' },
-    { word: 'Guitarra', emoji: '🎸', image: '../../assets/Icons/webp/g-guitarra.webp', audio: '../../assets/audios/icons/g-guitarra.mp3' }
-  ] },
-  H: { words: [
-    { word: 'Hambúrguer', emoji: '🍔', image: '../../assets/Icons/webp/h-hamburguer.webp', audio: '../../assets/audios/icons/h-hamburguer.mp3' },
-    { word: 'Helicóptero', emoji: '🚁', image: '../../assets/Icons/webp/h-helicoptero.webp', audio: '../../assets/audios/icons/h-helicoptero.mp3' },
-    { word: 'Hospital', emoji: '🏥', image: '../../assets/Icons/webp/h-hospital.webp', audio: '../../assets/audios/icons/h-hospital.mp3' }
-  ] },
-  I: { words: [
-    { word: 'Iguana', emoji: '🦎', image: '../../assets/Icons/webp/i-iguana.webp', audio: '../../assets/audios/icons/i-iguana.mp3' },
-    { word: 'Ilha', emoji: '🏝️', image: '../../assets/Icons/webp/i-ilha.webp', audio: '../../assets/audios/icons/i-ilha.mp3' }
-  ] },
+  D: {
+    words: [
+      { word: 'Dado', emoji: '🎲', image: '../../assets/Icons/webp/d-dado.webp', audio: '../../assets/audios/lettercases/d/letter-D-dado.mp3', fallbackAudio: '../../assets/audios/icons/d-dado.mp3' },
+      { word: 'Diamante', emoji: '💎', image: '../../assets/Icons/webp/d-diamante.webp', audio: '../../assets/audios/lettercases/d/letter-D-diamante.mp3', fallbackAudio: '../../assets/audios/icons/d-diamante.mp3' },
+      { word: 'Dinossauro', emoji: '🦖', image: '../../assets/Icons/webp/d-dinossauro.webp', audio: '../../assets/audios/lettercases/d/letter-D-dinossauro.mp3', fallbackAudio: '../../assets/audios/icons/d-dinossauro.mp3' }
+    ],
+    letterAudio: { upper: '../../assets/audios/lettercases/d/letter-D-maior.mp3', lower: '../../assets/audios/lettercases/d/letter-D-menor.mp3', intro: '../../assets/audios/lettercases/d/letter-D-intro.mp3', challenge: '../../assets/audios/lettercases/d/letter-D-3figures-challenger.mp3' },
+    story: { title: 'A aventura de Duda', art: '🎲🦖💎', text: 'Duda encontrou um dado dourado na caixa de brinquedos. Ao lado dele havia um desenho de um dinossauro usando uma coroa de diamantes. Ela inventou uma aventura em que o dinossauro protegia um tesouro e convidava todos para brincar.', audio: '../../assets/audios/lettercases/d/letter-D-story.mp3' }
+  },
+  E: {
+    words: [
+      { word: 'Elefante', emoji: '🐘', image: '../../assets/Icons/webp/e-elefante.webp', audio: '../../assets/audios/lettercases/e/letter-E-elefante.mp3', fallbackAudio: '../../assets/audios/icons/e-elefante.mp3' },
+      { word: 'Escova', emoji: '🪥', image: '../../assets/Icons/webp/e-escova.webp', audio: '../../assets/audios/lettercases/e/letter-E-escova.mp3', fallbackAudio: '../../assets/audios/icons/e-escova.mp3' },
+      { word: 'Estrela', emoji: '⭐', image: '../../assets/Icons/webp/e-estrela.webp', audio: '../../assets/audios/lettercases/e/letter-E-estrela.mp3', fallbackAudio: '../../assets/audios/icons/e-estrela.mp3' }
+    ],
+    letterAudio: { upper: '../../assets/audios/lettercases/e/letter-E-maior.mp3', lower: '../../assets/audios/lettercases/e/letter-E-menor.mp3', intro: '../../assets/audios/lettercases/e/letter-E-intro.mp3', challenge: '../../assets/audios/lettercases/e/letter-E-3figures-challenger.mp3' },
+    story: { title: 'Elisa e as estrelas', art: '🪥⭐🐘', text: 'Elisa escovou os dentes antes de dormir. Pela janela, viu uma estrela brilhando no céu. Ela imaginou que um elefante viajante também olhava para aquela estrela e desejou boa noite para os dois.', audio: '../../assets/audios/lettercases/e/letter-E-story.mp3' }
+  },
+  F: {
+    words: [
+      { word: 'Flor', emoji: '🌸', image: '../../assets/Icons/webp/f-flor.webp', audio: '../../assets/audios/lettercases/f/letter-F-flor.mp3', fallbackAudio: '../../assets/audios/icons/f-flor.mp3' },
+      { word: 'Foca', emoji: '🦭', image: '../../assets/Icons/webp/f-foca.webp', audio: '../../assets/audios/lettercases/f/letter-F-foca.mp3', fallbackAudio: '../../assets/audios/icons/f-foca.mp3' },
+      { word: 'Foguete', emoji: '🚀', image: '../../assets/Icons/webp/f-foguete.webp', audio: '../../assets/audios/lettercases/f/letter-F-foguete.mp3', fallbackAudio: '../../assets/audios/icons/f-foguete.mp3' }
+    ],
+    letterAudio: { upper: '../../assets/audios/lettercases/f/letter-F-maior.mp3', lower: '../../assets/audios/lettercases/f/letter-F-menor.mp3', intro: '../../assets/audios/lettercases/f/letter-F-intro.mp3', challenge: '../../assets/audios/lettercases/f/letter-F-3figures-challenger.mp3' },
+    story: { title: 'Fifi e o foguete', art: '🌸🦭🚀', text: 'Fifi, a foca, encontrou uma flor perto da praia. Ela imaginou que a flor era uma passageira especial e construiu um foguete de papel. Juntas partiram numa viagem de faz-de-conta para visitar a lua.', audio: '../../assets/audios/lettercases/f/letter-F-story.mp3' }
+  },
+  G: {
+    words: [
+      { word: 'Gato', emoji: '🐱', image: '../../assets/Icons/webp/g-gato.webp', audio: '../../assets/audios/lettercases/g/letter-G-gato.mp3', fallbackAudio: '../../assets/audios/icons/g-gato.mp3' },
+      { word: 'Girafa', emoji: '🦒', image: '../../assets/Icons/webp/g-girafa.webp', audio: '../../assets/audios/lettercases/g/letter-G-girafa.mp3', fallbackAudio: '../../assets/audios/icons/g-girafa.mp3' },
+      { word: 'Guitarra', emoji: '🎸', image: '../../assets/Icons/webp/g-guitarra.webp', audio: '../../assets/audios/lettercases/g/letter-G-guitarra.mp3', fallbackAudio: '../../assets/audios/icons/g-guitarra.mp3' }
+    ],
+    letterAudio: { upper: '../../assets/audios/lettercases/g/letter-G-maior.mp3', lower: '../../assets/audios/lettercases/g/letter-G-menor.mp3', intro: '../../assets/audios/lettercases/g/letter-G-intro.mp3', challenge: '../../assets/audios/lettercases/g/letter-G-3figures-challenger.mp3' },
+    story: { title: 'O show de Guto e Gigi', art: '🐱🦒🎸', text: 'O gato Guto ouviu uma guitarra tocando no jardim. Uma girafa chamada Gigi apareceu para dançar, mexendo o pescoço no ritmo da música. Os amigos fizeram um show divertido para todos os animais.', audio: '../../assets/audios/lettercases/g/letter-G-story.mp3' }
+  },
+  H: {
+    words: [
+      { word: 'Hambúrguer', emoji: '🍔', image: '../../assets/Icons/webp/h-hamburguer.webp', audio: '../../assets/audios/lettercases/h/letter-H-hamburguer.mp3', fallbackAudio: '../../assets/audios/icons/h-hamburguer.mp3' },
+      { word: 'Helicóptero', emoji: '🚁', image: '../../assets/Icons/webp/h-helicoptero.webp', audio: '../../assets/audios/lettercases/h/letter-H-helicoptero.mp3', fallbackAudio: '../../assets/audios/icons/h-helicoptero.mp3' },
+      { word: 'Hospital', emoji: '🏥', image: '../../assets/Icons/webp/h-hospital.webp', audio: '../../assets/audios/lettercases/h/letter-H-hospital.mp3', fallbackAudio: '../../assets/audios/icons/h-hospital.mp3' }
+    ],
+    letterAudio: { upper: '../../assets/audios/lettercases/h/letter-H-maior.mp3', lower: '../../assets/audios/lettercases/h/letter-H-menor.mp3', intro: '../../assets/audios/lettercases/h/letter-H-intro.mp3', challenge: '../../assets/audios/lettercases/h/letter-H-3figures-challenger.mp3' },
+    story: { title: 'Hugo e a equipe de ajuda', art: '🚁🏥🍔', text: 'Hugo viu um helicóptero levando uma equipe de ajuda até o hospital. Quando a equipe voltou, todos fizeram uma pausa para comer um hambúrguer. Hugo ficou feliz por ver tantas pessoas cuidando umas das outras.', audio: '../../assets/audios/lettercases/h/letter-H-story.mp3' }
+  },
+  I: {
+    words: [
+      { word: 'Iguana', emoji: '🦎', image: '../../assets/Icons/webp/i-iguana.webp', audio: '../../assets/audios/lettercases/i/letter-I-iguana.mp3', fallbackAudio: '../../assets/audios/icons/i-iguana.mp3' },
+      { word: 'Ilha', emoji: '🏝️', image: '../../assets/Icons/webp/i-ilha.webp', audio: '../../assets/audios/lettercases/i/letter-I-ilha.mp3', fallbackAudio: '../../assets/audios/icons/i-ilha.mp3' }
+    ],
+    letterAudio: { upper: '../../assets/audios/lettercases/i/letter-I-maior.mp3', lower: '../../assets/audios/lettercases/i/letter-I-menor.mp3', intro: '../../assets/audios/lettercases/i/letter-I-intro.mp3', challenge: '../../assets/audios/lettercases/i/letter-I-3figures-challenger.mp3' },
+    story: { title: 'Isabela na ilha', art: '🏝️🦎', text: 'Isabela visitou uma ilha tranquila e encontrou uma iguana tomando sol numa pedra. Ela observou o animal de longe, sem assustá-lo, e desenhou a paisagem no caderno. Antes de ir embora, agradeceu pela aventura.', audio: '../../assets/audios/lettercases/i/letter-I-story.mp3' }
+  },
   J: { words: [
     { word: 'Jacaré', emoji: '🐊', image: '../../assets/Icons/webp/j-jacare.webp', audio: '../../assets/audios/icons/j-jacare.mp3' },
     { word: 'Janela', emoji: '🪟', image: '../../assets/Icons/webp/j-janela.webp', audio: '../../assets/audios/icons/j-janela.mp3' },
