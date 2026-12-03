@@ -5,28 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alfabeto Divertido — KanAcademy</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/games-style.css?v=20261202-2">
-<script
-src="https://code.responsivevoice.org/responsivevoice.js?key=fmRHU1Pp"></script>
+<link rel="stylesheet" href="../assets/css/games-style.css?v=20261202-6">
 
 </head>
 <body class="page-alfabeto">
-<div class="topbar">
-  <a href="../index.html" class="back-link">⬅ Voltar</a>
-  <div class="topbar-spacer"></div>
-  <button class="sound-toggle" id="soundToggle" type="button" aria-label="Desligar narração" title="Desligar narração" aria-pressed="true" onclick="toggleVoice()">🔊</button>
-</div>
+<header class="topbar">
+  <a href="../index.html" class="back-link">⬅ Início</a>
+  <span class="topbar-label">ALFABETO · A–Z</span>
+</header>
 
 <main class="game-area">
-  <div class="display-box" id="displayBox">
-    <div class="display-letter" id="displayLetter">?</div>
-    <div class="display-info">
-      <div class="display-emoji" id="displayEmoji">✨</div>
-      <div class="display-word" id="displayWord">Toque!</div>
-    </div>
-  </div>
-
-  <div class="alphabet-grid" id="alphabetGrid"></div>
+  <header class="alphabet-heading">
+    <p class="alphabet-kicker">Aprender brincando</p>
+    <h1 id="alphabetTitle">Escolha uma letra</h1>
+    <p>Abra um livro e descubra palavras e desafios.</p>
+  </header>
+  <nav class="alphabet-grid" id="alphabetGrid" aria-labelledby="alphabetTitle"></nav>
 </main>
 
 <script>
@@ -166,104 +160,36 @@ src="https://code.responsivevoice.org/responsivevoice.js?key=fmRHU1Pp"></script>
 
 
   const gridContainer = document.getElementById('alphabetGrid');
-  const displayBox = document.getElementById('displayBox');
-  const displayLetter = document.getElementById('displayLetter');
-  const displayEmoji = document.getElementById('displayEmoji');
-  const displayWord = document.getElementById('displayWord');
-  
-  let currentActiveBtn = null;
-  const exampleIndexByLetter = {};
-
-  const AudioEngine = {
-    voiceEnabled: true,
-
-    speak: function(letter, word) {
-      if (!this.voiceEnabled) return;
-
-      const phrase = `Letra ${letter}. ${letter} de ${word}.`;
-      const hasNativeSpeech = window.speechSynthesis &&
-        window.SpeechSynthesisUtterance;
-
-      if (hasNativeSpeech) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(phrase);
-        utterance.lang = 'pt-BR';
-        utterance.rate = 0.88;
-        utterance.pitch = 1;
-
-        const voices = window.speechSynthesis.getVoices();
-        const portugueseVoice = voices.find(voice =>
-          voice.lang.toLowerCase() === 'pt-br'
-        ) || voices.find(voice =>
-          voice.lang.toLowerCase().startsWith('pt')
-        );
-        if (portugueseVoice) utterance.voice = portugueseVoice;
-
-        window.speechSynthesis.speak(utterance);
-        return;
-      }
-
-      if (window.responsiveVoice) {
-        responsiveVoice.speak(phrase, "Brazilian Portuguese Male", {
-          rate: 0.88,
-          pitch: 1,
-          volume: 1
-        });
-      }
-    }
-  };
-
-  function toggleVoice() {
-    AudioEngine.voiceEnabled = !AudioEngine.voiceEnabled;
-
-    if (!AudioEngine.voiceEnabled) {
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      if (window.responsiveVoice) responsiveVoice.cancel();
-    }
-
-    const button = document.getElementById('soundToggle');
-    const label = AudioEngine.voiceEnabled ? 'Desligar narração' : 'Ligar narração';
-    button.textContent = AudioEngine.voiceEnabled ? '🔊' : '🔇';
-    button.setAttribute('aria-label', label);
-    button.setAttribute('title', label);
-    button.setAttribute('aria-pressed', String(AudioEngine.voiceEnabled));
-    button.classList.toggle('muted', !AudioEngine.voiceEnabled);
-  }
-
   function initGame() {
     alphabetData.forEach(item => {
-      exampleIndexByLetter[item.letter] = 0;
       const btn = document.createElement('button');
       btn.className = 'letter-btn';
-      btn.textContent = item.letter;
+      btn.type = 'button';
       btn.setAttribute('aria-label', `Abrir o Livro Mágico da Letra ${item.letter}`);
       btn.title = `Abrir o Livro Mágico da Letra ${item.letter}`;
-      btn.addEventListener('click', (e) => handleLetterClick(item, btn, e));
+      const icon = document.createElement('span');
+      icon.className = 'letter-icon-wrap';
+      icon.setAttribute('aria-hidden', 'true');
+      const image = document.createElement('img');
+      image.src = `../assets/Icons/webp/letra-${item.letter.toLowerCase()}.webp`;
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      icon.appendChild(image);
+      const label = document.createElement('span');
+      label.className = 'letter-btn-label';
+      label.textContent = item.letter;
+      btn.append(icon, label);
+      btn.addEventListener('click', () => handleLetterClick(item));
       gridContainer.appendChild(btn);
     });
   }
 
-  function handleLetterClick(data, btnElement, event) {
+  function handleLetterClick(data) {
     window.location.assign(`./lettercases/letter-${data.letter.toLowerCase()}.html`);
   }
 
-  function spawnParticles(x, y, emoji) {
-    const emojis = [emoji, '✨', '⭐'];
-    for (let i = 0; i < 6; i++) {
-      const el = document.createElement('div');
-      el.className = 'particle';
-      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-      el.style.left = x + 'px';
-      el.style.top = y + 'px';
-      el.style.setProperty('--tx', (Math.random() - 0.5) * 150 + 'px');
-      el.style.setProperty('--ty', (Math.random() - 0.5) * 150 + 'px');
-      el.style.setProperty('--rot', (Math.random() - 0.5) * 360 + 'deg');
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 800);
-    }
-  }
-
-  window.onload = initGame;
+  initGame();
 </script>
 </body>
 </html>

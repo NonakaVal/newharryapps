@@ -31,6 +31,11 @@
     '"': '&quot;',
     "'": '&#39;'
   })[character]);
+  const highlightLetter = (value, target) => Array.from(String(value), character => (
+    character.toLowerCase() === target.toLowerCase()
+      ? `<mark class="story-letter-highlight">${escapeHtml(character)}</mark>`
+      : escapeHtml(character)
+  )).join('');
   const letterImage = `../../assets/Icons/webp/letra-${lower}.webp`;
 
   app.innerHTML = `
@@ -72,7 +77,7 @@
             <div class="activity-launch-grid">
               <button type="button" class="activity-launch-card" data-page-target="1">
                 <span class="activity-launch-icon" aria-hidden="true">🔎</span>
-                <span class="activity-launch-name">Encontre palavras com ${letter}</span>
+                <span class="activity-launch-name">Desafio das iniciais</span>
                 <span class="activity-launch-reward">⭐ Vale uma estrela</span>
               </button>
               <button type="button" class="activity-launch-card" data-page-target="2">
@@ -89,13 +94,13 @@
           </div>
         </section>
 
-        <section data-page="1" class="page-section challenge-page hidden">
+        <section data-page="1" class="page-section challenge-page hidden" aria-label="Desafio das iniciais">
           <button type="button" class="activity-home-button" data-page-target="0">⬅️ Voltar às atividades</button>
           <div class="challenge-header">
-            <div><h2>Encontre as palavras com ${letter}</h2><p id="challengeInstruction"></p></div>
+            <div><p id="challengeInstruction"></p></div>
             <div class="challenge-score" role="status" aria-live="polite">🔎 <span><b id="challengeScore">0</b> de <span id="challengeTotal">0</span></span></div>
           </div>
-          <div id="challengeCardsGrid" class="challenge-cards-grid" aria-label="Desafio de palavras"></div>
+          <div id="challengeCardsGrid" class="challenge-cards-grid" aria-label="Figuras do desafio"></div>
           <p id="challengeFeedback" class="challenge-feedback" role="status" aria-live="polite"></p>
         </section>
 
@@ -149,8 +154,8 @@
         <article class="letter-story-panel">
           <button type="button" id="closeStoryBtn" class="story-dialog-close btn-3d" aria-label="Fechar historinha">✕</button>
           <div class="letter-story-art" aria-hidden="true">${escapeHtml(config.story.art)}</div>
-          <h2 id="storyDialogTitle">${escapeHtml(config.story.title)}</h2>
-          <p id="storyText">${escapeHtml(config.story.text)}</p>
+          <h2 id="storyDialogTitle">${highlightLetter(config.story.title, 'I')}</h2>
+          <p id="storyText">${highlightLetter(config.story.text, 'I')}</p>
           <div class="story-dialog-actions">
             <button type="button" id="listenStoryBtn" class="letter-story-listen btn-3d">🔊 Ouvir historinha</button>
             <button type="button" id="dismissStoryBtn" class="btn-3d">Fechar</button>
@@ -338,8 +343,7 @@
     document.getElementById('challengeTotal').textContent = String(count);
     document.getElementById('challengeInstruction').textContent =
       `Toque nas ${count} figuras cujos nomes começam com ${letter}.`;
-    document.getElementById('challengeFeedback').textContent =
-      `Encontre ${count} palavras que começam com ${letter}.`;
+    document.getElementById('challengeFeedback').textContent = '';
 
     items.forEach(item => {
       const card = document.createElement('button');

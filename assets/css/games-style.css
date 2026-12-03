@@ -186,7 +186,7 @@ body.page-alfabeto { --theme-light: #e0b3ff;
     --yellow:      #FFD740;
     --shadow-soft: 0 8px 24px rgba(0,0,0,0.15);
     --topbar-h:    64px; }
-html, body.page-alfabeto { width: 100%; 
+body.page-alfabeto { width: 100%; 
     height: 100%; 
     overflow: hidden; 
     touch-action: manipulation; }
@@ -1983,7 +1983,11 @@ body.page-lettercase {
   font-family: "Nunito", sans-serif;
 }
 
-body.page-lettercase > header {
+body.page-lettercase #lettercaseApp > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   width: min(960px, 100%);
   min-height: 0;
   flex: 0 0 auto;
@@ -1996,7 +2000,7 @@ body.page-lettercase > header {
   box-shadow: 0 4px 16px rgba(26, 79, 160, .2);
 }
 
-body.page-lettercase > header h1 {
+body.page-lettercase #lettercaseApp > header h1 {
   margin: 0;
   color: #fff;
   font-family: "Nunito", sans-serif;
@@ -2006,8 +2010,8 @@ body.page-lettercase > header h1 {
   letter-spacing: 0;
 }
 
-body.page-lettercase > header .back-link,
-body.page-lettercase > header #toggleAudioBtn {
+body.page-lettercase #lettercaseApp > header .back-link,
+body.page-lettercase #lettercaseApp > header #toggleAudioBtn {
   min-height: 44px;
   padding: 6px 10px;
   border: 0;
@@ -2018,8 +2022,8 @@ body.page-lettercase > header #toggleAudioBtn {
   font: 800 .85rem/1 "Nunito", sans-serif;
 }
 
-body.page-lettercase > header .back-link:hover,
-body.page-lettercase > header #toggleAudioBtn:hover {
+body.page-lettercase #lettercaseApp > header .back-link:hover,
+body.page-lettercase #lettercaseApp > header #toggleAudioBtn:hover {
   background: rgba(255, 255, 255, .24);
 }
 
@@ -2057,7 +2061,7 @@ body.page-lettercase #pageDots button[aria-current="step"] {
   background: var(--yellow);
 }
 
-body.page-lettercase > main {
+body.page-lettercase #lettercaseApp > main {
   width: min(960px, 100%);
   min-height: 0;
   flex: 1 1 auto;
@@ -2137,7 +2141,10 @@ body.page-lettercase section[data-page="0"] .inline-flex {
 
 body.page-lettercase .lettercase-letter-art {
   display: grid;
+  position: relative;
   width: clamp(148px, 22vw, 196px);
+  height: clamp(148px, 22vw, 196px);
+  min-height: 0;
   aspect-ratio: 1;
   place-items: center;
   margin: 0 0 -4px;
@@ -2154,9 +2161,13 @@ body.page-lettercase .lettercase-letter-art:focus-visible {
 }
 
 body.page-lettercase .lettercase-letter-art img {
+  position: absolute;
+  inset: 15%;
   display: block;
   width: 70%;
   height: 70%;
+  object-fit: contain;
+  object-position: center;
   filter: drop-shadow(0 5px 4px rgba(26, 79, 160, .15));
 }
 
@@ -2239,6 +2250,14 @@ body.page-lettercase .letter-story-panel p {
   color: #334e68;
   font-size: clamp(.98rem, 2.2vw, 1.15rem);
   line-height: 1.5;
+}
+
+body.page-lettercase .story-letter-highlight {
+  border-radius: .2em;
+  padding: 0 .04em;
+  background: #ffe28a;
+  color: #704300;
+  font-weight: 900;
 }
 
 body.page-lettercase .letter-story-panel strong {
@@ -2546,7 +2565,7 @@ body.page-lettercase #gameFeedback {
   line-height: 1.3;
 }
 
-body.page-lettercase > footer {
+body.page-lettercase #lettercaseApp > footer {
   width: min(960px, 100%);
   min-height: 42px;
   flex: 0 0 auto;
@@ -2554,7 +2573,7 @@ body.page-lettercase > footer {
   margin: 0 auto;
 }
 
-body.page-lettercase > footer > button {
+body.page-lettercase #lettercaseApp > footer > button {
   min-height: 40px;
   padding: 7px 14px;
   border: 0;
@@ -2563,17 +2582,17 @@ body.page-lettercase > footer > button {
   box-shadow: 0 3px 0 rgba(26, 79, 160, .3);
 }
 
-body.page-lettercase > footer > #prevBtn {
+body.page-lettercase #lettercaseApp > footer > #prevBtn {
   background: var(--blue-deep);
   color: #fff;
 }
 
-body.page-lettercase > footer > #nextBtn {
+body.page-lettercase #lettercaseApp > footer > #nextBtn {
   background: var(--green);
   color: var(--blue-deep);
 }
 
-body.page-lettercase > footer > div {
+body.page-lettercase #lettercaseApp > footer > div {
   padding: 7px 12px;
   border: 1px solid #cfe0f0;
   border-radius: 999px;
@@ -2583,7 +2602,7 @@ body.page-lettercase > footer > div {
   box-shadow: 0 2px 6px rgba(26, 79, 160, .08);
 }
 
-body.page-lettercase > footer #currentPageLabel {
+body.page-lettercase #lettercaseApp > footer #currentPageLabel {
   color: var(--blue-deep);
 }
 
@@ -2657,7 +2676,7 @@ body.page-lettercase .star-reward-card p {
     gap: 8px;
   }
 
-  body.page-lettercase > header {
+  body.page-lettercase #lettercaseApp > header {
     display: grid;
     margin-bottom: 0;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -2669,16 +2688,16 @@ body.page-lettercase .star-reward-card p {
     border-radius: 14px;
   }
 
-  body.page-lettercase > header > a { grid-area: back; }
-  body.page-lettercase > header > div:nth-of-type(1) {
+  body.page-lettercase #lettercaseApp > header > a { grid-area: back; }
+  body.page-lettercase #lettercaseApp > header > h1 {
     grid-area: title;
     min-width: 0;
   }
-  body.page-lettercase > header > div:nth-of-type(2) {
+  body.page-lettercase #lettercaseApp > header > #earnedStarStatus {
     grid-area: stars;
     justify-self: end;
   }
-  body.page-lettercase > header > button {
+  body.page-lettercase #lettercaseApp > header > button {
     grid-area: audio;
     justify-self: end;
   }
@@ -2688,13 +2707,13 @@ body.page-lettercase .star-reward-card p {
     display: none;
   }
 
-  body.page-lettercase > header h1 {
+  body.page-lettercase #lettercaseApp > header h1 {
     font-size: clamp(.78rem, 3.8vw, .9rem);
     line-height: 1.05;
   }
 
-  body.page-lettercase > header .back-link,
-  body.page-lettercase > header #toggleAudioBtn {
+  body.page-lettercase #lettercaseApp > header .back-link,
+  body.page-lettercase #lettercaseApp > header #toggleAudioBtn {
     min-height: 44px;
     padding: 5px 8px;
   }
@@ -2718,7 +2737,7 @@ body.page-lettercase .star-reward-card p {
     width: 17px;
   }
 
-  body.page-lettercase > main {
+  body.page-lettercase #lettercaseApp > main {
     flex: 0 0 auto;
     justify-content: flex-start;
   }
@@ -2743,7 +2762,8 @@ body.page-lettercase .star-reward-card p {
   }
 
   body.page-lettercase .intro-page .lettercase-letter-art {
-    width: clamp(116px, 34vw, 148px);
+    width: clamp(88px, 30vw, 116px);
+    height: clamp(88px, 30vw, 116px);
     flex: 0 0 auto;
   }
 
@@ -2834,14 +2854,19 @@ body.page-lettercase .star-reward-card p {
   }
 
   body.page-lettercase .challenge-card {
-    min-height: clamp(68px, 12vh, 84px);
-    gap: 4px;
-    padding: 6px 4px;
+    min-height: clamp(82px, 14vh, 100px);
+    gap: 5px;
+    padding: 7px 5px;
     border-radius: 14px;
   }
 
+  body.page-lettercase .challenge-card-visual {
+    width: clamp(42px, 12vw, 52px);
+    height: clamp(42px, 12vw, 52px);
+  }
+
   body.page-lettercase .challenge-card-emoji {
-    font-size: 2rem;
+    font-size: 1.8rem;
   }
 
   body.page-lettercase .challenge-card-word {
@@ -3051,18 +3076,18 @@ body.page-lettercase .star-reward-card p {
     font-size: .9rem;
   }
 
-  body.page-lettercase > footer {
+  body.page-lettercase #lettercaseApp > footer {
     gap: 6px;
   }
 
-  body.page-lettercase > footer > button {
+  body.page-lettercase #lettercaseApp > footer > button {
     min-height: 36px;
     gap: 4px;
     padding: 6px 9px;
     font-size: .78rem;
   }
 
-  body.page-lettercase > footer > div {
+  body.page-lettercase #lettercaseApp > footer > div {
     padding: 6px 8px;
     font-size: .75rem;
   }
@@ -3077,12 +3102,12 @@ body.page-lettercase .star-reward-card p {
 }
 
 @media (max-width: 360px) {
-  body.page-lettercase > footer > button {
+  body.page-lettercase #lettercaseApp > footer > button {
     padding: 6px 7px;
     font-size: .72rem;
   }
 
-  body.page-lettercase > footer > div {
+  body.page-lettercase #lettercaseApp > footer > div {
     padding: 6px;
     font-size: .7rem;
   }
@@ -3204,12 +3229,12 @@ body.page-lettercase .activity-home-button {
     gap: 6px;
   }
 
-  body.page-lettercase > header {
+  body.page-lettercase #lettercaseApp > header {
     margin-bottom: 0;
     padding: 4px 10px;
   }
 
-  body.page-lettercase > main {
+  body.page-lettercase #lettercaseApp > main {
     flex: 1 1 auto;
     justify-content: flex-start;
   }
@@ -3231,6 +3256,7 @@ body.page-lettercase .activity-home-button {
 
   body.page-lettercase .intro-page .lettercase-letter-art {
     width: clamp(88px, 24vh, 106px);
+    height: clamp(88px, 24vh, 106px);
   }
 
   body.page-lettercase .lettercase-intro-heading h2 {
@@ -3356,8 +3382,8 @@ body[class*="page-"] select:focus-visible {
   body.page-iniciais .back-link,
   body.page-iniciais .diff-btn,
   body.page-iniciais .sound-toggle,
-  body.page-lettercase > header .back-link,
-  body.page-lettercase > header #toggleAudioBtn {
+  body.page-lettercase #lettercaseApp > header .back-link,
+  body.page-lettercase #lettercaseApp > header #toggleAudioBtn {
     min-height: 44px;
   }
 
@@ -3510,5 +3536,165 @@ body[class*="page-"] select:focus-visible {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+  }
+}
+
+/* Illustrated, responsive alphabet picker */
+body.page-alfabeto {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: radial-gradient(ellipse at center top, #eaf8ff, #d6efff);
+}
+
+body.page-alfabeto .topbar {
+  height: auto;
+  min-height: 64px;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+  background: linear-gradient(120deg, #174a99, #286fc0);
+  box-shadow: 0 4px 16px rgba(26, 79, 160, .18);
+}
+
+body.page-alfabeto .back-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .14);
+  font-size: .95rem;
+}
+
+body.page-alfabeto .topbar-label {
+  color: rgba(255, 255, 255, .82);
+  font-size: .76rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+
+body.page-alfabeto .game-area {
+  width: min(100%, 980px);
+  flex: 1 0 auto;
+  align-items: stretch;
+  gap: clamp(14px, 2.5vh, 22px);
+  margin: 0 auto;
+  padding: clamp(16px, 3.5vw, 30px) clamp(12px, 4vw, 24px) max(20px, env(safe-area-inset-bottom));
+  overflow: visible;
+}
+
+body.page-alfabeto .alphabet-heading {
+  text-align: center;
+}
+
+body.page-alfabeto .alphabet-kicker {
+  margin-bottom: 4px;
+  color: #4577ad;
+  font-size: .76rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+body.page-alfabeto .alphabet-heading h1 {
+  color: #174a87;
+  font-size: clamp(1.45rem, 5vw, 2.1rem);
+  font-weight: 900;
+  line-height: 1.12;
+}
+
+body.page-alfabeto .alphabet-heading > p:last-child {
+  margin-top: 6px;
+  color: #45627f;
+  font-size: clamp(.88rem, 2.8vw, 1rem);
+  line-height: 1.4;
+}
+
+body.page-alfabeto .alphabet-grid {
+  display: grid;
+  width: 100%;
+  max-width: 900px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(6px, 1.8vw, 12px);
+  margin: 0 auto;
+  padding-bottom: 8px;
+}
+
+body.page-alfabeto .letter-btn {
+  display: flex;
+  width: 100%;
+  height: clamp(68px, 9.5vw, 94px);
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 3px;
+  border: 1px solid rgba(26, 79, 160, .12);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(26, 79, 160, .13);
+  color: #174a87;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background-color .16s ease;
+}
+
+body.page-alfabeto .letter-icon-wrap {
+  position: relative;
+  width: clamp(34px, 7vw, 58px);
+  height: clamp(34px, 7vw, 58px);
+  flex: 0 0 auto;
+}
+
+body.page-alfabeto .letter-icon-wrap img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+body.page-alfabeto .letter-btn-label {
+  font-size: clamp(.72rem, 2.4vw, .9rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+body.page-alfabeto .letter-btn:hover {
+  transform: translateY(-2px);
+  border-color: #8db9e4;
+  background: #f5fbff;
+  box-shadow: 0 6px 0 rgba(26, 79, 160, .14);
+}
+
+body.page-alfabeto .letter-btn:active {
+  transform: translateY(2px);
+  border-color: #f0bf30;
+  background: #fff4c2;
+  box-shadow: 0 2px 0 rgba(26, 79, 160, .12);
+  color: #174a87;
+}
+
+body.page-alfabeto .letter-btn:focus-visible {
+  outline: 3px solid #f4c542;
+  outline-offset: 3px;
+}
+
+@media (min-width: 520px) {
+  body.page-alfabeto .alphabet-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 760px) {
+  body.page-alfabeto .alphabet-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }

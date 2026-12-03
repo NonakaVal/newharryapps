@@ -107,7 +107,8 @@ window.LETTERCASE_DATA = {
   I: {
     words: [
       { word: 'Iguana', emoji: '🦎', image: '../../assets/Icons/webp/i-iguana.webp', audio: '../../assets/audios/lettercases/i/letter-I-iguana.mp3', fallbackAudio: '../../assets/audios/icons/i-iguana.mp3' },
-      { word: 'Ilha', emoji: '🏝️', image: '../../assets/Icons/webp/i-ilha.webp', audio: '../../assets/audios/lettercases/i/letter-I-ilha.mp3', fallbackAudio: '../../assets/audios/icons/i-ilha.mp3' }
+      { word: 'Ilha', emoji: '🏝️', image: '../../assets/Icons/webp/i-ilha.webp', audio: '../../assets/audios/lettercases/i/letter-I-ilha.mp3', fallbackAudio: '../../assets/audios/icons/i-ilha.mp3' },
+      { word: 'Iogurte', emoji: '🍦', image: null }
     ],
     letterAudio: { upper: '../../assets/audios/lettercases/i/letter-I-maior.mp3', lower: '../../assets/audios/lettercases/i/letter-I-menor.mp3', intro: '../../assets/audios/lettercases/i/letter-I-intro.mp3', challenge: '../../assets/audios/lettercases/i/letter-I-3figures-challenger.mp3' },
     story: { title: 'Isabela na ilha', art: '🏝️🦎', text: 'Isabela visitou uma ilha tranquila e encontrou uma iguana tomando sol numa pedra. Ela observou o animal de longe, sem assustá-lo, e desenhou a paisagem no caderno. Antes de ir embora, agradeceu pela aventura.', audio: '../../assets/audios/lettercases/i/letter-I-story.mp3' }
