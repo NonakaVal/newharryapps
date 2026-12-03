@@ -2253,11 +2253,11 @@ body.page-lettercase .letter-story-panel p {
 }
 
 body.page-lettercase .story-letter-highlight {
-  border-radius: .2em;
-  padding: 0 .04em;
-  background: #ffe28a;
-  color: #704300;
-  font-weight: 900;
+  border-radius: .12em;
+  padding: 0 .02em;
+  background: rgba(255, 215, 64, .3);
+  color: inherit;
+  font-weight: 800;
 }
 
 body.page-lettercase .letter-story-panel strong {

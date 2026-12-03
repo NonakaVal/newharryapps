@@ -31,11 +31,21 @@
     '"': '&quot;',
     "'": '&#39;'
   })[character]);
-  const highlightLetter = (value, target) => Array.from(String(value), character => (
-    character.toLowerCase() === target.toLowerCase()
-      ? `<mark class="story-letter-highlight">${escapeHtml(character)}</mark>`
-      : escapeHtml(character)
-  )).join('');
+  const vowels = new Set(['A', 'E', 'I', 'O', 'U']);
+  const highlightLetter = (value, target) => {
+    const characters = Array.from(String(value));
+    const normalizedTarget = target.toLowerCase();
+    const highlightInitialsOnly = vowels.has(target.toUpperCase());
+
+    return characters.map((character, index) => {
+      const isTarget = character.toLowerCase() === normalizedTarget;
+      const isWordInitial = index === 0 || !/[\p{L}\p{N}]/u.test(characters[index - 1]);
+      if (!isTarget || (highlightInitialsOnly && !isWordInitial)) {
+        return escapeHtml(character);
+      }
+      return `<mark class="story-letter-highlight">${escapeHtml(character)}</mark>`;
+    }).join('');
+  };
   const letterImage = `../../assets/Icons/webp/letra-${lower}.webp`;
 
   app.innerHTML = `
@@ -154,8 +164,8 @@
         <article class="letter-story-panel">
           <button type="button" id="closeStoryBtn" class="story-dialog-close btn-3d" aria-label="Fechar historinha">✕</button>
           <div class="letter-story-art" aria-hidden="true">${escapeHtml(config.story.art)}</div>
-          <h2 id="storyDialogTitle">${highlightLetter(config.story.title, 'I')}</h2>
-          <p id="storyText">${highlightLetter(config.story.text, 'I')}</p>
+          <h2 id="storyDialogTitle">${highlightLetter(config.story.title, letter)}</h2>
+          <p id="storyText">${highlightLetter(config.story.text, letter)}</p>
           <div class="story-dialog-actions">
             <button type="button" id="listenStoryBtn" class="letter-story-listen btn-3d">🔊 Ouvir historinha</button>
             <button type="button" id="dismissStoryBtn" class="btn-3d">Fechar</button>
