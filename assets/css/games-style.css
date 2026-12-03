@@ -1470,8 +1470,11 @@ body.page-iniciais .object-icon {
 }
 
 body.page-iniciais .letter-icon {
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  aspect-ratio: 1;
+  object-position: center;
 }
 
 body.page-iniciais .object-icon {
@@ -1878,8 +1881,8 @@ body.page-iniciais .particle {
   }
 
   body.page-iniciais .letter-icon {
-    width: 30px;
-    height: 32px;
+    width: 24px;
+    height: 24px;
   }
 
   body.page-iniciais .card-sound {
@@ -2005,7 +2008,7 @@ body.page-lettercase > header h1 {
 
 body.page-lettercase > header .back-link,
 body.page-lettercase > header #toggleAudioBtn {
-  min-height: 38px;
+  min-height: 44px;
   padding: 6px 10px;
   border: 0;
   border-radius: 12px;
@@ -2692,7 +2695,7 @@ body.page-lettercase .star-reward-card p {
 
   body.page-lettercase > header .back-link,
   body.page-lettercase > header #toggleAudioBtn {
-    min-height: 38px;
+    min-height: 44px;
     padding: 5px 8px;
   }
 
@@ -3304,5 +3307,208 @@ body.page-lettercase .activity-home-button {
   body.page-lettercase #balloonArena {
     min-height: 0;
     padding: 8px;
+  }
+}
+
+body[class*="page-"] button,
+body[class*="page-"] a,
+body[class*="page-"] select {
+  touch-action: manipulation;
+}
+
+body[class*="page-"] button:focus-visible,
+body[class*="page-"] a:focus-visible,
+body[class*="page-"] select:focus-visible {
+  outline: 3px solid var(--yellow, #ffd740);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  body.page-alfabeto .topbar,
+  body.page-contarnumeros .topbar,
+  body.page-memory-game .topbar,
+  body.page-turma .topbar,
+  body.page-matematica .topbar,
+  body.page-iniciais .topbar {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  body.page-alfabeto .alphabet-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(6px, 2vw, 10px);
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  body.page-alfabeto .back-link,
+  body.page-alfabeto .sound-toggle,
+  body.page-contarnumeros .back-link,
+  body.page-contarnumeros .diff-btn,
+  body.page-contarnumeros .sound-toggle,
+  body.page-memory-game .back-link,
+  body.page-memory-game .difficulty-select,
+  body.page-memory-game .sound-toggle,
+  body.page-turma .back-link,
+  body.page-turma .sound-toggle,
+  body.page-matematica .back-link,
+  body.page-matematica .diff-btn,
+  body.page-matematica .sound-toggle,
+  body.page-iniciais .back-link,
+  body.page-iniciais .diff-btn,
+  body.page-iniciais .sound-toggle,
+  body.page-lettercase > header .back-link,
+  body.page-lettercase > header #toggleAudioBtn {
+    min-height: 44px;
+  }
+
+  body.page-alfabeto .letter-btn {
+    min-width: 0;
+    min-height: 48px;
+    height: clamp(48px, 13vw, 56px);
+    font-size: clamp(1.35rem, 6vw, 1.7rem);
+  }
+
+  body.page-contarnumeros,
+  body.page-matematica,
+  body.page-memory-game,
+  body.page-turma,
+  body.page-iniciais {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  body.page-contarnumeros .topbar,
+  body.page-matematica .topbar {
+    gap: 8px;
+  }
+
+  body.page-contarnumeros .back-link,
+  body.page-matematica .back-link {
+    padding: 7px 11px;
+    font-size: .9rem;
+  }
+
+  body.page-contarnumeros .diff-btn,
+  body.page-matematica .diff-btn {
+    padding: 7px 10px;
+    font-size: .82rem;
+    white-space: nowrap;
+  }
+
+  body.page-contarnumeros .board-wrap,
+  body.page-matematica .board-wrap {
+    padding: 14px 12px;
+  }
+
+  body.page-contarnumeros .question-title {
+    margin-bottom: 10px;
+    font-size: clamp(1.35rem, 6vw, 1.8rem);
+  }
+
+  body.page-contarnumeros .options-container,
+  body.page-matematica .options-container {
+    gap: 12px;
+  }
+
+  body.page-contarnumeros .opt-btn,
+  body.page-matematica .opt-btn {
+    width: clamp(56px, 16vw, 68px);
+    height: clamp(56px, 16vw, 68px);
+    border-radius: 20px;
+  }
+
+  body.page-contarnumeros .botbar,
+  body.page-matematica .botbar {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  body.page-contarnumeros .progress-track,
+  body.page-matematica .progress-track {
+    width: min(42vw, 200px);
+  }
+
+  body.page-memory-game .topbar {
+    gap: 8px;
+  }
+
+  body.page-memory-game .back-link {
+    padding: 6px 10px;
+    font-size: .9rem;
+  }
+
+  body.page-memory-game .timer-wrap {
+    gap: 4px;
+    padding: 4px 8px;
+  }
+
+  body.page-memory-game .timer-display {
+    min-width: 42px;
+    font-size: 1.1rem;
+  }
+
+  body.page-memory-game .botbar {
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  body.page-turma .board-wrap {
+    padding: 16px 12px max(16px, env(safe-area-inset-bottom));
+  }
+
+  body.page-iniciais .topbar {
+    gap: 6px;
+  }
+
+  body.page-iniciais .initials-board-wrap {
+    min-height: 0;
+    height: calc(100dvh - 64px);
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  body.page-iniciais .progress-wrap {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  body.page-iniciais .restart-inline {
+    min-height: 44px;
+  }
+
+  body.page-lettercase > #lettercaseApp {
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 360px) {
+  body.page-contarnumeros .back-link,
+  body.page-matematica .back-link {
+    padding: 6px 8px;
+    font-size: .82rem;
+  }
+
+  body.page-contarnumeros .diff-btn,
+  body.page-matematica .diff-btn {
+    padding: 6px 8px;
+    font-size: .74rem;
+  }
+
+  body.page-iniciais .diff-btn {
+    padding: 7px 9px;
+    font-size: .76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[class*="page-"] *,
+  body[class*="page-"] *::before,
+  body[class*="page-"] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
 }

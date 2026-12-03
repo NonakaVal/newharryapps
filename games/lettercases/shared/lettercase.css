@@ -59,6 +59,7 @@ body.page-lettercase > #lettercaseApp {
 
 .lettercase-topbar .back-link,
 .lettercase-topbar #toggleAudioBtn {
+  min-height: 44px;
   border: 0;
   border-radius: 16px;
   padding: 10px 14px;
