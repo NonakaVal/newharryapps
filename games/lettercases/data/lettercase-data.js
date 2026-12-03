@@ -102,7 +102,7 @@ window.LETTERCASE_DATA = {
       { word: 'Hospital', emoji: '🏥', image: '../../assets/Icons/webp/h-hospital.webp', audio: '../../assets/audios/lettercases/h/letter-H-hospital.mp3', fallbackAudio: '../../assets/audios/icons/h-hospital.mp3' }
     ],
     letterAudio: { upper: '../../assets/audios/lettercases/h/letter-H-maior.mp3', lower: '../../assets/audios/lettercases/h/letter-H-menor.mp3', intro: '../../assets/audios/lettercases/h/letter-H-intro.mp3', challenge: '../../assets/audios/lettercases/h/letter-H-3figures-challenger.mp3' },
-    story: { title: 'Hugo e a equipe de ajuda', art: '🚁🏥🍔', text: 'Hugo viu um helicóptero levando uma equipe de ajuda até o hospital. Quando a equipe voltou, todos fizeram uma pausa para comer um hambúrguer. Hugo ficou feliz por ver tantas pessoas cuidando umas das outras.', audio: '../../assets/audios/lettercases/h/letter-H-story.mp3' }
+    story: { title: 'Harry e a equipe de ajuda', art: '🚁🏥🍔', text: 'Harry viu um helicóptero levando uma equipe de ajuda até o hospital. Quando a equipe voltou, todos fizeram uma pausa para comer um hambúrguer. Harry ficou feliz por ver tantas pessoas cuidando umas das outras.', audio: '../../assets/audios/lettercases/h/letter-H-story.mp3' }
   },
   I: {
     words: [
