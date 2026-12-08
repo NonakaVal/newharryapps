@@ -6,6 +6,8 @@
   <title>Matemática Simples — KanAcademy</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/games-style.css?v=20261202-2">
+  <script src="../assets/js/trail-curriculum.js?v=20261207-1"></script>
+  <script src="../assets/js/progress-store.js?v=20261207-1"></script>
 </head>
 <body class="page-matematica">
 
@@ -100,10 +102,20 @@ var LEVELS = [
   { id: 'dificil', name: 'Difícil (1-10)',  maxSum: 10, allowSub: true, maxSub: 10 }
 ];
 
+var trailCtx = (window.KhanProgressStore && window.KhanProgressStore.setupTrailTopbar({ depthPrefix: '../' })) || { isTrail: false };
 var currentLevelIdx = 0;
-var TOTAL_ROUNDS = 5;
+var TOTAL_ROUNDS = trailCtx.rounds || 5;
 var currentRound = 0;
 var isLocked = false;
+var mistakes = 0;
+var stageReported = false;
+
+var matchedIdx = LEVELS.findIndex(function(l) { return l.id === trailCtx.diff; });
+if (matchedIdx >= 0) currentLevelIdx = matchedIdx;
+document.getElementById('diffToggle').textContent = LEVELS[currentLevelIdx].name;
+if (trailCtx.isTrail) {
+  document.getElementById('diffToggle').disabled = true;
+}
 
 function toggleDiff() {
   currentLevelIdx = (currentLevelIdx + 1) % LEVELS.length;
@@ -203,6 +215,8 @@ function renderOperation(op) {
 /* ── GAME LOGIC ── */
 function initGame() {
   currentRound = 0;
+  mistakes = 0;
+  stageReported = false;
   isLocked = false;
   document.getElementById('winOverlay').classList.remove('show');
   updateProgress();
@@ -214,6 +228,23 @@ function nextRound() {
     Sounds.win();
     document.getElementById('winOverlay').classList.add('show');
     spawnParticles();
+    if (trailCtx.isTrail && !stageReported && window.KhanProgressStore) {
+      stageReported = true;
+      var earned = mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
+      var accuracy = Math.round((TOTAL_ROUNDS / (TOTAL_ROUNDS + mistakes)) * 100);
+      var winBtn = document.querySelector('#winOverlay .win-btn');
+      if (winBtn) winBtn.style.display = 'none';
+      window.KhanProgressStore.renderTrailWinExtension({
+        container: document.querySelector('#winOverlay .win-box'),
+        stageId: trailCtx.stageId,
+        starsEarned: earned,
+        accuracy: accuracy,
+        difficulty: LEVELS[currentLevelIdx].name,
+        detail: TOTAL_ROUNDS + ' rodadas · ' + accuracy + '% precisão',
+        depthPrefix: '../',
+        onReplay: initGame
+      });
+    }
     return;
   }
 
@@ -268,6 +299,7 @@ function handleAnswer(num, correct, btn) {
     updateProgress();
     setTimeout(nextRound, 1000);
   } else {
+    mistakes++;
     Sounds.wrong();
     btn.classList.add('wrong');
     setTimeout(function() { btn.classList.remove('wrong'); }, 500);

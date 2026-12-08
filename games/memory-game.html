@@ -6,6 +6,8 @@
 <title>Encontre os Pares — KanAcademy</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/games-style.css?v=20261202-2">
+<script src="../assets/js/trail-curriculum.js?v=20261207-1"></script>
+<script src="../assets/js/progress-store.js?v=20261207-1"></script>
 </head>
 <body class="page-memory-game">
 
@@ -183,10 +185,17 @@ const LEVELS = {
 const ORDER = ['easy','medium','hard'];
 
 // ── STATE ──
-let diff = 'easy';
+const trailCtx = window.KhanProgressStore?.setupTrailTopbar({ depthPrefix: '../' }) || { isTrail: false };
+let diff = (trailCtx.diff && LEVELS[trailCtx.diff]) ? trailCtx.diff : 'easy';
 let deck = [], flipped = [], matched = [];
 let moves = 0, locked = false, consecutiveMisses = 0, combo = 0;
 let timerInterval = null, elapsed = 0;
+let stageReported = false;
+const diffSelectEl = document.getElementById('difficultySelect');
+if (diffSelectEl) {
+  diffSelectEl.value = diff;
+  if (trailCtx.isTrail) diffSelectEl.disabled = true;
+}
 
 // ── UTILS ──
 const shuffle = a => {
@@ -238,6 +247,7 @@ function buildDeck(pairs) {
 // ── RESET ──
 function resetGame() {
   const { pairs, cols } = LEVELS[diff];
+  stageReported = false;
   deck = buildDeck(pairs);
   flipped = []; matched = []; moves = 0; consecutiveMisses = 0; combo = 0; locked = false;
 
@@ -433,6 +443,23 @@ function showWin() {
 
   // Particles
   setTimeout(spawnParticles, 400);
+
+  if (trailCtx.isTrail && !stageReported && window.KhanProgressStore) {
+    stageReported = true;
+    const accuracy = Math.min(100, Math.round((LEVELS[diff].pairs / Math.max(1, moves)) * 100));
+    const winBtn = document.querySelector('#winOverlay .win-btn');
+    if (winBtn) winBtn.style.display = 'none';
+    window.KhanProgressStore.renderTrailWinExtension({
+      container: document.querySelector('#winOverlay .win-box'),
+      stageId: trailCtx.stageId,
+      starsEarned: stars,
+      accuracy,
+      difficulty: diff === 'easy' ? 'Fácil' : diff === 'medium' ? 'Médio' : 'Difícil',
+      detail: `${moves} jogadas em ${fmt(elapsed)}`,
+      depthPrefix: '../',
+      onReplay: resetGame
+    });
+  }
 }
 
 function closeWin() {

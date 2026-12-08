@@ -1,97 +1,267 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KhanLike — Jogos educativos</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/index-style.css?v=20261202-2">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KhanLike — Trilha de Aprendizado</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/index-style.css?v=20261207-2">
+  <script src="assets/js/trail-curriculum.js?v=20261207-2" defer></script>
+  <script src="assets/js/progress-store.js?v=20261207-2" defer></script>
+  <script src="assets/js/trail-app.js?v=20261207-2" defer></script>
 </head>
 <body>
 <div class="stars-bg" id="starsBg" aria-hidden="true"></div>
 
+<nav class="trail-hud" aria-label="Resumo de progresso">
+  <div class="trail-hud-inner">
+    <div class="hud-brand">
+      <div id="hudAvatarMount"></div>
+      <div>
+        <div class="hud-brand-logo" id="hudPlayerName">KhanLike</div>
+        <div class="hud-player-meta" id="hudPlayerLevel">Nível 1 · 0 XP</div>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <span class="hud-pill" title="Constância (dias seguidos)">🔥 <span id="hudStreak">0</span></span>
+      <button type="button" class="hud-pill" id="hudStarsBtn" title="Estrelas disponíveis">⭐ <span id="hudStars">0</span></button>
+      <button type="button" class="hud-pill" id="hudTrophiesBtn" title="Troféus disponíveis / conquistados">🏆 <span id="hudTrophies">0</span></button>
+      <button type="button" class="hud-pill hud-cta" id="openRewardsBtn">🎁 Pais &amp; Prêmios</button>
+    </div>
+  </div>
+</nav>
+
 <div class="container">
-  <header>
-    <h1>KhanLike</h1>
-    <p>Aprender brincando é muito mais divertido!</p>
-  </header>
+  <!-- CRIAÇÃO DE PERSONAGEM (primeiro acesso ou edição) -->
+  <section id="characterCreatorView" class="creator-card" hidden aria-label="Criar ou editar personagem">
+    <div>
+      <div class="continue-kicker" id="creatorKicker">Bem-vindo ao KhanLike!</div>
+      <h1 id="creatorHeading" style="font-size:1.5rem;font-weight:900;margin-top:4px;">Crie seu Amiguinho da Aventura</h1>
+      <p style="font-weight:700;color:#475569;margin-top:4px;">Escolha um nome, seu amiguinho (ou um herói da Turma Animada!) e sua cor favorita.</p>
+    </div>
 
-  <main class="activities-grid" aria-label="Atividades educativas">
-    <a href="games/letterscase.html" class="activity-card" style="animation-delay:0.1s">
-      <div class="card-thumb theme-pink" aria-hidden="true">🍎</div>
-      <div class="card-body">
-        <div class="card-title">Alfabeto</div>
-        <div class="card-chips">
-          <span class="chip">🔤 Português</span>
+    <div class="creator-preview-row">
+      <div id="creatorPreviewAvatar"></div>
+      <div style="flex:1;min-width:190px;">
+        <label for="creatorNameInput" class="creator-grid-label" style="display:block;">Nome do Explorador</label>
+        <input type="text" id="creatorNameInput" class="parent-input" maxlength="24" placeholder="Ex: Harry, Sofia, Lucas..." style="width:100%;font-size:1rem;">
+      </div>
+    </div>
+
+    <div>
+      <div class="creator-grid-label">Escolha seu Amiguinho</div>
+      <div class="avatar-picker-grid" id="creatorAvatarGrid"></div>
+    </div>
+
+    <div>
+      <div class="creator-grid-label">Cor do Círculo</div>
+      <div class="color-picker-row" id="creatorColorRow"></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;">
+      <button type="button" id="cancelCreatorBtn" class="btn-small btn-blue" style="padding:12px 18px;" hidden>Cancelar</button>
+      <button type="button" id="saveCreatorBtn" class="continue-btn">🚀 Começar a Aventura!</button>
+    </div>
+  </section>
+
+  <!-- ABA 1: TRILHA -->
+  <div id="tabTrail">
+    <section class="continue-banner" aria-label="Próxima etapa">
+      <div class="continue-left">
+        <div id="continueAvatarMount"></div>
+        <div>
+          <div class="continue-kicker" id="continueKicker">Sua Jornada</div>
+          <h1 class="continue-title" id="continueTitle">Carregando trilha...</h1>
+          <p class="continue-sub" id="continueSub">Avance etapa por etapa para ganhar estrelas, XP e troféus.</p>
         </div>
       </div>
-    </a>
+      <a href="#" class="continue-btn" id="continueBtn">▶ Continuar</a>
+    </section>
 
-    <a href="games/iniciais.html" class="activity-card" style="animation-delay:0.3s">
-      <div class="card-thumb theme-orange" aria-hidden="true">🔗</div>
-      <div class="card-body">
-        <div class="card-title">Jogo das Iniciais</div>
-        <div class="card-chips">
-          <span class="chip">🔤 Português</span>
+    <main class="trail-units" id="trailContainer" aria-label="Trilha de atividades educativas"></main>
+
+    <section class="free-mode-section" id="freeModeSection" hidden aria-label="Modo Livre de jogos">
+      <div class="free-mode-header">
+        <div>
+          <h2 style="font-size:1.2rem;font-weight:900;">🎮 Modo Livre (Liberado pelos Pais)</h2>
+          <p style="font-size:0.86rem;font-weight:700;color:#475569;">Acesse qualquer jogo diretamente para praticar fora da trilha.</p>
+        </div>
+        <button type="button" class="btn-small btn-red" id="lockFreeModeBtn">🔒 Fechar Modo Livre</button>
+      </div>
+      <div class="activities-grid">
+        <a href="games/letterscase.html" class="activity-card">
+          <div class="card-thumb theme-pink" aria-hidden="true">🍎</div>
+          <div class="card-body">
+            <div class="card-title">Alfabeto A–Z</div>
+            <span class="chip">🔤 Português</span>
+          </div>
+        </a>
+        <a href="games/iniciais.html" class="activity-card">
+          <div class="card-thumb theme-orange" aria-hidden="true">🔗</div>
+          <div class="card-body">
+            <div class="card-title">Jogo das Iniciais</div>
+            <span class="chip">🔤 Português</span>
+          </div>
+        </a>
+        <a href="games/contarnumeros.html" class="activity-card">
+          <div class="card-thumb theme-green" aria-hidden="true">🔢</div>
+          <div class="card-body">
+            <div class="card-title">Conta Números</div>
+            <span class="chip">🧮 Matemática</span>
+          </div>
+        </a>
+        <a href="games/memory-game.html" class="activity-card">
+          <div class="card-thumb theme-blue" aria-hidden="true"><img class="card-thumb-icon" src="assets/cards/chase.svg" alt=""></div>
+          <div class="card-body">
+            <div class="card-title">Encontre os Pares</div>
+            <span class="chip">🧠 Memória</span>
+          </div>
+        </a>
+        <a href="games/turma.html" class="activity-card">
+          <div class="card-thumb theme-orange" aria-hidden="true"><img class="card-thumb-icon" src="assets/pcanina/1.png" alt=""></div>
+          <div class="card-body">
+            <div class="card-title">Turma Animada</div>
+            <span class="chip">🐾 Coleção</span>
+          </div>
+        </a>
+        <a href="games/matematica.html" class="activity-card">
+          <div class="card-thumb theme-green" aria-hidden="true">➕</div>
+          <div class="card-body">
+            <div class="card-title">Matemática Simples</div>
+            <span class="chip">🧮 Matemática</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABA 2: COLECIONÁVEIS -->
+  <section id="tabShop" class="tab-panel-card" hidden aria-label="Loja de Colecionáveis">
+    <div class="shop-hero">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div id="shopAvatarMount"></div>
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:900;">🛍️ Loja de Colecionáveis</h2>
+          <p style="font-size:0.86rem;font-weight:700;color:#475569;">Troque suas estrelas e troféus por instrumentos, roupas e chapéus!</p>
         </div>
       </div>
-    </a>
-
-
-    <a href="games/contarnumeros.html" class="activity-card" style="animation-delay:0.15s">
-      <div class="card-thumb theme-green" aria-hidden="true">🔢</div>
-      <div class="card-body">
-        <div class="card-title">Conta Números</div>
-        <div class="card-chips">
-          <span class="chip">🧮 Matemática</span>
-        </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="hud-pill" style="background:#fefce8;color:#854d0e;border-color:#fde047;">⭐ <strong id="shopStarsBalance">0</strong></span>
+        <span class="hud-pill" style="background:#fef3c7;color:#92400e;border-color:#fbbf24;">🏆 <strong id="shopTrophiesBalance">0</strong></span>
       </div>
-    </a>
+    </div>
+    <div id="shopCategoriesMount"></div>
+  </section>
 
-    <a href="games/memory-game.html" class="activity-card" style="animation-delay:0.2s">
-      <div class="card-thumb theme-blue" aria-hidden="true">
-        <img class="card-thumb-icon" src="assets/cards/chase.svg" alt="">
+  <!-- ABA 3: PERSONAGEM -->
+  <section id="tabProfile" class="tab-panel-card" hidden aria-label="Meu Personagem">
+    <div id="profileSummaryMount"></div>
+    <div>
+      <h3 class="shop-category-title">🎒 Minha Coleção</h3>
+      <div id="profileCollectionMount" class="shop-grid"></div>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <h3 class="shop-category-title" style="margin:0;">🐾 Turma Animada Desbloqueada</h3>
+        <a href="games/turma.html" class="btn-small btn-blue" style="text-decoration:none;">Abrir Widget Interativo ➡️</a>
       </div>
-      <div class="card-body">
-        <div class="card-title">Encontre os Pares</div>
-        <div class="card-chips">
-          <span class="chip">🧠 Memória</span>
-        </div>
-      </div>
-    </a>
-
-
-    <a href="games/turma.html" class="activity-card" style="animation-delay:0.3s">
-      <div class="card-thumb theme-orange" aria-hidden="true">
-        <img class="card-thumb-icon" src="assets/pcanina/1.png" alt="">
-      </div>
-      <div class="card-body">
-        <div class="card-title">Turma Animada</div>
-        <div class="card-chips">
-          <span class="chip">✨ Divertido</span>
-        </div>
-      </div>
-    </a>
-
-    <a href="games/matematica.html" class="activity-card" style="animation-delay:0.4s">
-      <div class="card-thumb theme-green" aria-hidden="true">➕</div>
-      <div class="card-body">
-        <div class="card-title">Matemática Simples</div>
-        <div class="card-chips">
-          <span class="chip">🧮 Matemática</span>
-        </div>
-      </div>
-    </a>
-
-  </main>
+      <div id="profilePetsMount" class="pets-showcase-grid"></div>
+    </div>
+  </section>
 </div>
 
-<footer>Escolha uma atividade para começar a aprender.</footer>
+<footer>Complete cada etapa ouvindo as historinhas para ganhar estrelas, troféus e equipar seu personagem!</footer>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="Navegação principal">
+  <button type="button" class="bottom-tab-btn is-active" data-tab="trail">🗺️ Trilha</button>
+  <button type="button" class="bottom-tab-btn" data-tab="shop">🛍️ Colecionáveis</button>
+  <button type="button" class="bottom-tab-btn" data-tab="profile">🧸 Personagem</button>
+</nav>
+
+<dialog id="chestDialog" class="trail-dialog" aria-labelledby="chestDialogTitle">
+  <div class="dialog-head">
+    <h2 id="chestDialogTitle">🎁 Baú de Unidade Desbloqueado!</h2>
+    <button type="button" class="dialog-close" id="closeChestDialog" aria-label="Fechar">✕</button>
+  </div>
+  <div class="dialog-body" id="chestDialogBody"></div>
+</dialog>
+
+<dialog id="rewardsDialog" class="trail-dialog" aria-labelledby="rewardsDialogTitle">
+  <div class="dialog-head">
+    <h2 id="rewardsDialogTitle">🎁 Prêmios Palpáveis &amp; Controle dos Pais</h2>
+    <button type="button" class="dialog-close" id="closeRewardsDialog" aria-label="Fechar">✕</button>
+  </div>
+  <div class="dialog-body">
+    <div class="summary-grid">
+      <div class="summary-box">
+        <div class="summary-val" id="panelBalance">0 ⭐</div>
+        <div class="summary-lbl">Saldo p/ Resgate</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-val" id="panelTotalStars">0 ⭐</div>
+        <div class="summary-lbl">Total Acumulado</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-val" id="panelStreak">0d</div>
+        <div class="summary-lbl">Constância</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-val" id="panelProgress">0/0</div>
+        <div class="summary-lbl">Etapas</div>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="panel-section-title">🏆 Troféus da Jornada</h3>
+      <div class="trophies-grid" id="panelTrophies"></div>
+    </div>
+
+    <div>
+      <h3 class="panel-section-title">🎁 Prêmios Reais (Área dos Pais)</h3>
+      <div class="rewards-list" id="panelRewardsList"></div>
+    </div>
+
+    <div class="parent-gate-box" id="parentGateBox">
+      <div style="font-weight:900;margin-bottom:4px;">🔒 Área dos Pais / Responsáveis</div>
+      <p style="font-size:0.85rem;font-weight:700;color:#475569;">Responda para resgatar prêmios, criar recompensas, ativar Modo Livre ou exportar dados: <strong id="parentGateQuestion"></strong></p>
+      <div class="parent-form-row">
+        <input type="number" id="parentGateInput" class="parent-input" placeholder="Resposta" style="width:120px;">
+        <button type="button" id="parentGateUnlockBtn" class="btn-small btn-blue">Desbloquear</button>
+      </div>
+    </div>
+
+    <div class="parent-controls-box" id="parentControlsBox" hidden>
+      <div style="font-weight:900;margin-bottom:8px;">🔓 Controles dos Pais Liberados</div>
+      <div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;">Adicionar novo prêmio palpável:</div>
+      <div class="parent-form-row">
+        <input type="text" id="newRewardIcon" class="parent-input" value="🎁" style="width:58px;" aria-label="Ícone">
+        <input type="text" id="newRewardTitle" class="parent-input" placeholder="Ex: Escolher o filme de sexta" style="flex:1;min-width:160px;">
+        <input type="number" id="newRewardCost" class="parent-input" value="25" min="1" max="999" style="width:86px;" aria-label="Custo em estrelas">
+        <button type="button" id="addRewardBtn" class="btn-small btn-green">+ Adicionar</button>
+      </div>
+      <div class="parent-form-row" style="margin-top:14px;">
+        <button type="button" id="toggleFreeModeBtn" class="btn-small btn-blue">🎮 Ativar Modo Livre (1h)</button>
+        <button type="button" id="exportProgressBtn" class="btn-small btn-blue">💾 Exportar JSON</button>
+        <label class="btn-small btn-blue" style="display:inline-flex;align-items:center;cursor:pointer;">
+          📂 Importar JSON
+          <input type="file" id="importProgressInput" accept="application/json" hidden>
+        </label>
+        <button type="button" id="resetProgressBtn" class="btn-small btn-red">🗑️ Zerar Avanço</button>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="panel-section-title">📋 Histórico Registrado</h3>
+      <div class="history-list" id="panelHistoryList"></div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
 <script>
   const bg = document.getElementById('starsBg');
   const em = ['⭐','✨','💫','🌟','🎈','🌈'];
-
   for (let i = 0; i < 20; i++) {
     const s = document.createElement('div');
     s.className = 'star';
@@ -102,6 +272,5 @@
     bg.appendChild(s);
   }
 </script>
-
 </body>
 </html>

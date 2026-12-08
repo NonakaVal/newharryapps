@@ -9,18 +9,131 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sakana-widget@2.7.1/lib/sakana.min.css" />
 
 <link rel="stylesheet" href="../assets/css/games-style.css?v=20261202-2">
+<script src="../assets/js/trail-curriculum.js?v=20261207-1"></script>
+<script src="../assets/js/progress-store.js?v=20261207-1"></script>
+<style>
+  .pet-collection-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 0 12px;
+  }
+  .pet-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    border-radius: 16px;
+    border: 3px solid rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.92);
+    color: #1a4fa0;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 0.8rem;
+    cursor: pointer;
+    min-width: 84px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .pet-chip img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+  }
+  .pet-chip.is-active {
+    border-color: #FFD740;
+    background: #fefce8;
+    transform: translateY(-2px);
+  }
+  .pet-chip.is-locked {
+    opacity: 0.6;
+    filter: grayscale(0.8);
+  }
+  .pet-chip-hint {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #64748b;
+  }
+  .turma-quiz-panel {
+    width: min(580px, 94vw);
+    background: rgba(255,255,255,0.96);
+    border-radius: 26px;
+    padding: 22px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.18);
+    text-align: center;
+    color: #1a4fa0;
+  }
+  .turma-quiz-progress {
+    font-size: 0.86rem;
+    font-weight: 900;
+    color: #2a7fd4;
+    margin-bottom: 8px;
+  }
+  .turma-quiz-question {
+    font-size: clamp(1.15rem, 3.2vw, 1.45rem);
+    font-weight: 900;
+    margin-bottom: 14px;
+  }
+  .turma-quiz-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .turma-quiz-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 18px;
+    border: 3px solid #e2e8f0;
+    background: #ffffff;
+    color: #1a4fa0;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #cbd5e1;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .turma-quiz-opt img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+  }
+  .turma-quiz-opt.correct {
+    background: #dcfce7;
+    border-color: #22c55e;
+    box-shadow: 0 4px 0 #16a34a;
+  }
+  .turma-quiz-opt.wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+    box-shadow: 0 4px 0 #dc2626;
+  }
+  .turma-quiz-feedback {
+    margin-top: 12px;
+    min-height: 24px;
+    font-weight: 900;
+    font-size: 0.96rem;
+  }
+</style>
 </head>
 
 <body class="page-turma">
 
 <div class="topbar">
-  <a href="../index.html" class="back-link">⬅ Voltar</a>
+  <a href="../index.html" class="back-link">⬅ Trilha</a>
+  <span id="petUnlockSummary" style="color:#fff;font-weight:900;font-size:0.9rem;">🐾 Coleção</span>
   <div class="topbar-spacer"></div>
   <button class="sound-toggle" id="soundToggle" type="button" aria-label="Desligar narração" title="Desligar narração" onclick="toggleVoice()">🔊</button>
 </div>
 
 <main class="board-wrap">
-  <section class="widget-area">
+  <section class="widget-area" id="widgetArea">
     <div id="sakana-widget" aria-label="Personagem animado"></div>
     <div class="pet-fallback" id="petFallback" hidden>
       <img id="fallbackPetImage" alt="">
@@ -29,25 +142,79 @@
     <p class="widget-status" id="widgetStatus" role="status">Carregando personagem...</p>
   </section>
 
-  <div class="controls-row">
+  <div class="controls-row" id="widgetControls">
     <button class="action-btn" type="button" onclick="trocarPersonagem()">
       🎲 Trocar
     </button>
   </div>
+  <div class="pet-collection-bar" id="petCollectionBar" aria-label="Personagens desbloqueados"></div>
+
+  <section class="turma-quiz-panel" id="turmaQuizPanel" hidden aria-label="Desafio da Turma">
+    <div class="turma-quiz-progress" id="turmaQuizProgress">Pergunta 1 de 5</div>
+    <h1 class="turma-quiz-question" id="turmaQuizQuestion"></h1>
+    <button type="button" class="action-btn" id="turmaQuizSpeakBtn" style="margin-bottom:14px;padding:8px 16px;font-size:0.9rem;">🔊 Ouvir pergunta</button>
+    <div class="turma-quiz-options" id="turmaQuizOptions"></div>
+    <p class="turma-quiz-feedback" id="turmaQuizFeedback" role="status" aria-live="polite"></p>
+    <div id="turmaQuizWinMount"></div>
+  </section>
 </main>
 
 <script>
+const trailCtx = window.KhanProgressStore?.setupTrailTopbar({ depthPrefix: '../' }) || { isTrail: false };
+const isQuizMode = trailCtx.mode === 'quiz';
 let currentPetIndex = 1;
 let voiceEnabled = true;
 let widgetUnavailable = false;
 const TOTAL_IMAGENS = 5;
 const CHARACTERS = [
-  { name: 'Rubble', image: '../assets/pcanina/1.png' },
-  { name: 'Rocky', image: '../assets/pcanina/2.png' },
-  { name: 'Skye', image: '../assets/pcanina/3.png' },
-  { name: 'Everest', image: '../assets/pcanina/4.png' },
-  { name: 'Marshall', image: '../assets/pcanina/5.png' }
+  { name: 'Rubble', image: '../assets/pcanina/1.png', unlockUnit: 'Inicial' },
+  { name: 'Rocky', image: '../assets/pcanina/2.png', unlockUnit: 'Unidade 1' },
+  { name: 'Skye', image: '../assets/pcanina/3.png', unlockUnit: 'Unidade 2' },
+  { name: 'Everest', image: '../assets/pcanina/4.png', unlockUnit: 'Unidade 3' },
+  { name: 'Marshall', image: '../assets/pcanina/5.png', unlockUnit: 'Unidade 4' }
 ];
+
+function getUnlockedSet() {
+  const store = window.KhanProgressStore;
+  if (!store) return new Set(CHARACTERS.map(c => c.name));
+  if (store.isFreeModeActive()) return new Set(CHARACTERS.map(c => c.name));
+  return new Set(store.getState().unlockedPets || ['Rubble']);
+}
+
+function renderPetCollection() {
+  const unlocked = getUnlockedSet();
+  const bar = document.getElementById('petCollectionBar');
+  const summary = document.getElementById('petUnlockSummary');
+  if (summary) summary.textContent = `🐾 Turma (${unlocked.size}/${CHARACTERS.length})`;
+  if (!bar) return;
+
+  bar.innerHTML = '';
+  CHARACTERS.forEach((char, idx) => {
+    const petNumber = idx + 1;
+    const isUnlocked = unlocked.has(char.name);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pet-chip' +
+      (petNumber === currentPetIndex ? ' is-active' : '') +
+      (isUnlocked ? '' : ' is-locked');
+    btn.innerHTML = `
+      <img src="${char.image}" alt="${char.name}">
+      <span>${isUnlocked ? char.name : '🔒 ' + char.name}</span>
+      <span class="pet-chip-hint">${isUnlocked ? 'Liberado' : char.unlockUnit}</span>
+    `;
+    btn.addEventListener('click', () => {
+      if (!isUnlocked) {
+        const msg = `Conclua a ${char.unlockUnit} na trilha para desbloquear ${char.name}!`;
+        document.getElementById('widgetStatus').hidden = false;
+        document.getElementById('widgetStatus').textContent = msg;
+        speak(msg);
+        return;
+      }
+      carregarPersonagem(petNumber);
+    });
+    bar.appendChild(btn);
+  });
+}
 
 function speak(text) {
   if (!voiceEnabled || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
@@ -107,11 +274,13 @@ function criarImagemComPadding(src, padding = 110) {
 }
 
 async function initSakanaWidget() {
+  renderPetCollection();
   await carregarPersonagem(currentPetIndex);
 }
 
 async function carregarPersonagem(index) {
   currentPetIndex = index;
+  renderPetCollection();
   const character = CHARACTERS[currentPetIndex - 1];
   const status = document.getElementById('widgetStatus');
   status.hidden = false;
@@ -156,11 +325,121 @@ async function carregarPersonagem(index) {
 }
 
 async function trocarPersonagem() {
-  let nextIndex;
-  do {
-    nextIndex = Math.floor(Math.random() * TOTAL_IMAGENS) + 1;
-  } while (nextIndex === currentPetIndex && TOTAL_IMAGENS > 1);
+  const unlocked = getUnlockedSet();
+  const availableIndices = CHARACTERS
+    .map((c, idx) => (unlocked.has(c.name) ? idx + 1 : null))
+    .filter(Boolean);
+  if (availableIndices.length <= 1) {
+    const msg = 'Conclua unidades na trilha para desbloquear mais personagens!';
+    document.getElementById('widgetStatus').hidden = false;
+    document.getElementById('widgetStatus').textContent = msg;
+    speak(msg);
+    return;
+  }
+  const choices = availableIndices.filter(i => i !== currentPetIndex);
+  const nextIndex = choices[Math.floor(Math.random() * choices.length)];
   await carregarPersonagem(nextIndex);
+}
+
+renderPetCollection();
+
+const QUIZ_QUESTIONS = [
+  { prompt: 'Qual filhote pilota o helicóptero e ajuda pelo céu?', answer: 'Skye', hint: 'Skye voa com seu helicóptero!' },
+  { prompt: 'Qual filhote é o bombeiro da turma e usa água?', answer: 'Marshall', hint: 'Marshall é o bombeiro da turma!' },
+  { prompt: 'Qual filhote cuida da construção com escavadeira?', answer: 'Rubble', hint: 'Rubble é especialista em construção!' },
+  { prompt: 'Qual filhote adora reciclagem e ferramentas?', answer: 'Rocky', hint: 'Rocky resolve tudo com reciclagem!' },
+  { prompt: 'Qual filhote faz resgates na neve e na montanha?', answer: 'Everest', hint: 'Everest ajuda na neve e no gelo!' }
+];
+
+let quizIndex = 0;
+let quizMistakes = 0;
+let quizLocked = false;
+let quizReported = false;
+
+function startTurmaQuiz() {
+  document.getElementById('widgetArea').hidden = true;
+  document.getElementById('widgetControls').hidden = true;
+  document.getElementById('petCollectionBar').hidden = true;
+  document.getElementById('turmaQuizPanel').hidden = false;
+  quizIndex = 0;
+  quizMistakes = 0;
+  quizLocked = false;
+  quizReported = false;
+  document.getElementById('turmaQuizWinMount').innerHTML = '';
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  if (quizIndex >= QUIZ_QUESTIONS.length) {
+    document.getElementById('turmaQuizProgress').textContent = '🎉 Desafio da Turma Completo!';
+    document.getElementById('turmaQuizQuestion').textContent = 'Você conhece toda a turma!';
+    document.getElementById('turmaQuizSpeakBtn').hidden = true;
+    document.getElementById('turmaQuizOptions').innerHTML = '';
+    document.getElementById('turmaQuizFeedback').textContent = '';
+    speak('Parabéns! Você conhece toda a Turma Animada!');
+
+    if (trailCtx.isTrail && !quizReported && window.KhanProgressStore) {
+      quizReported = true;
+      const earned = quizMistakes <= 1 ? 3 : quizMistakes <= 3 ? 2 : 1;
+      const accuracy = Math.round((QUIZ_QUESTIONS.length / (QUIZ_QUESTIONS.length + quizMistakes)) * 100);
+      window.KhanProgressStore.renderTrailWinExtension({
+        container: document.getElementById('turmaQuizWinMount'),
+        stageId: trailCtx.stageId,
+        starsEarned: earned,
+        accuracy,
+        difficulty: 'Final',
+        detail: `${QUIZ_QUESTIONS.length} perguntas · ${accuracy}% precisão`,
+        depthPrefix: '../',
+        onReplay: startTurmaQuiz
+      });
+    }
+    return;
+  }
+
+  quizLocked = false;
+  const q = QUIZ_QUESTIONS[quizIndex];
+  document.getElementById('turmaQuizSpeakBtn').hidden = false;
+  document.getElementById('turmaQuizProgress').textContent = `Pergunta ${quizIndex + 1} de ${QUIZ_QUESTIONS.length}`;
+  document.getElementById('turmaQuizQuestion').textContent = q.prompt;
+  document.getElementById('turmaQuizFeedback').textContent = '';
+  document.getElementById('turmaQuizSpeakBtn').onclick = () => speak(q.prompt);
+
+  const others = CHARACTERS.filter(c => c.name !== q.answer).sort(() => Math.random() - 0.5).slice(0, 3);
+  const answerChar = CHARACTERS.find(c => c.name === q.answer);
+  const options = [answerChar, ...others].sort(() => Math.random() - 0.5);
+
+  const grid = document.getElementById('turmaQuizOptions');
+  grid.innerHTML = '';
+  options.forEach(char => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'turma-quiz-opt';
+    btn.innerHTML = `<img src="${char.image}" alt="${char.name}"><span>${char.name}</span>`;
+    btn.addEventListener('click', () => {
+      if (quizLocked) return;
+      if (char.name === q.answer) {
+        quizLocked = true;
+        btn.classList.add('correct');
+        document.getElementById('turmaQuizFeedback').textContent = `✅ Isso mesmo! ${q.hint}`;
+        speak(`Muito bem! ${q.hint}`);
+        quizIndex++;
+        setTimeout(renderQuizQuestion, 1300);
+      } else {
+        quizMistakes++;
+        btn.classList.add('wrong');
+        document.getElementById('turmaQuizFeedback').textContent = `Quase! ${char.name} faz outra missão. Tente outro filhote!`;
+        speak('Quase! Tente outro filhote.');
+        setTimeout(() => btn.classList.remove('wrong'), 500);
+      }
+    });
+    grid.appendChild(btn);
+  });
+
+  speak(q.prompt);
+}
+
+if (isQuizMode) {
+  startTurmaQuiz();
 }
 </script>
 

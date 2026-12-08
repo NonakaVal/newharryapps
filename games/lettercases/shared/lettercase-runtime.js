@@ -63,6 +63,14 @@
             <img src="${letterImage}" alt="Letra ${letter}" />
           </button>
           <h2 class="lettercase-intro-heading">Vamos aprender a letra ${letter}!</h2>
+          <div id="guidedStepsBanner" class="guided-steps-banner" hidden>
+            <div class="guided-steps-row">
+              <span class="guided-step" id="guidedStep1">1. 🗣️ Conhecer a letra</span>
+              <span class="guided-step" id="guidedStep2">2. 📖 Ouvir a historinha</span>
+              <span class="guided-step" id="guidedStep3">3. ⭐ Fazer o desafio</span>
+            </div>
+            <button type="button" id="guidedNextActionBtn" class="trail-btn-primary" style="margin-top:10px;width:100%;">🔊 1º Passo: Ouvir a Letra ${letter} ➡️</button>
+          </div>
           <div class="lettercase-intro-grid">
             <button type="button" id="upperLetterBtn" class="lettercase-intro-card btn-3d">
               <span class="lettercase-intro-char">${letter}</span><span class="lettercase-intro-label">MAIÚSCULA</span>
@@ -83,7 +91,7 @@
             </div>
           </div>
           <div class="activity-menu">
-            <h3 class="activity-menu-title">Desafios</h3>
+            <h3 class="activity-menu-title" id="activityMenuTitle">Desafios</h3>
             <div class="activity-launch-grid">
               <button type="button" class="activity-launch-card" data-page-target="1">
                 <span class="activity-launch-icon" aria-hidden="true">🔎</span>
@@ -168,6 +176,7 @@
           <p id="storyText">${highlightLetter(config.story.text, letter)}</p>
           <div class="story-dialog-actions">
             <button type="button" id="listenStoryBtn" class="letter-story-listen btn-3d">🔊 Ouvir historinha</button>
+            <button type="button" id="storyToChallengeBtn" class="trail-btn-primary">✅ Ir para o Desafio ➡️</button>
             <button type="button" id="dismissStoryBtn" class="btn-3d">Fechar</button>
           </div>
         </article>
@@ -190,7 +199,95 @@
         <h2>Parabéns! Você ganhou uma estrela!</h2><p>Você concluiu o desafio!</p>
       </div>
     </div>
+    <dialog id="trailLetterDialog" class="letter-story-dialog" aria-labelledby="trailLetterTitle">
+      <article class="letter-story-panel">
+        <div class="letter-story-art" aria-hidden="true">🏆</div>
+        <h2 id="trailLetterTitle">Etapa da Letra ${letter} Concluída!</h2>
+        <div id="trailLetterMount"></div>
+      </article>
+    </dialog>
   `;
+
+  const trailCtx = window.KhanProgressStore?.setupTrailTopbar({ backSelector: '.back-link', depthPrefix: '../../' }) || { isTrail: false };
+  const stageGoal = trailCtx.isTrail ? Math.max(1, Math.min(2, trailCtx.goal || 1)) : 2;
+  const guidedMode = Boolean(trailCtx.isTrail && config.story);
+  let stepIntroDone = false;
+  let stepStoryDone = false;
+
+  if (trailCtx.isTrail) {
+    document.getElementById('activityMenuTitle').textContent = `Desafios (Meta da etapa: ${stageGoal} ⭐)`;
+    const footerLink = document.querySelector('.lettercase-footer a');
+    if (footerLink) {
+      footerLink.href = '../../index.html';
+      footerLink.textContent = 'Trilha';
+    }
+  }
+
+  function injectGuidedStyles() {
+    if (document.getElementById('lettercaseGuidedStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'lettercaseGuidedStyles';
+    style.textContent = `
+      .guided-steps-banner {
+        margin: 12px auto 16px;
+        padding: 14px 16px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #fffbeb 0%, #f0f9ff 100%);
+        border: 3px solid #fde047;
+        max-width: 640px;
+      }
+      .guided-steps-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      .guided-step {
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 2px solid #cbd5e1;
+        font-weight: 900;
+        font-size: 0.82rem;
+        color: #475569;
+      }
+      .guided-step.done {
+        background: #dcfce7;
+        border-color: #22c55e;
+        color: #166534;
+      }
+      .guided-step.active {
+        background: #fef08a;
+        border-color: #eab308;
+        color: #854d0e;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function refreshGuidedBanner() {
+    if (!guidedMode) return;
+    injectGuidedStyles();
+    const banner = document.getElementById('guidedStepsBanner');
+    const s1 = document.getElementById('guidedStep1');
+    const s2 = document.getElementById('guidedStep2');
+    const s3 = document.getElementById('guidedStep3');
+    const actionBtn = document.getElementById('guidedNextActionBtn');
+    if (!banner || !s1 || !s2 || !s3 || !actionBtn) return;
+
+    banner.hidden = false;
+    s1.className = `guided-step ${stepIntroDone ? 'done' : 'active'}`;
+    s2.className = `guided-step ${stepStoryDone ? 'done' : (stepIntroDone ? 'active' : '')}`;
+    s3.className = `guided-step ${earnedChallenges.size >= stageGoal ? 'done' : (stepStoryDone ? 'active' : '')}`;
+
+    if (!stepIntroDone) {
+      actionBtn.textContent = `🔊 1º Passo: Ouvir a explicação da Letra ${letter} ➡️`;
+    } else if (!stepStoryDone) {
+      actionBtn.textContent = `📖 2º Passo: Ouvir a historinha "${config.story.title}" ➡️`;
+    } else {
+      actionBtn.textContent = `⭐ 3º Passo: Ir para o Desafio! ➡️`;
+    }
+  }
 
   const allWords = Object.entries(window.LETTERCASE_DATA).flatMap(([initial, entry]) =>
     entry.words.map(word => ({ ...word, initial }))
@@ -199,6 +296,8 @@
   const canvas = document.getElementById('tracingCanvas');
   const context = canvas.getContext('2d');
   const earnedChallenges = new Set();
+  let mistakes = 0;
+  let stageReported = false;
   let audioEnabled = true;
   let currentPage = 0;
   let challengeScore = 0;
@@ -383,6 +482,7 @@
             playWord(item);
           }
         } else {
+          mistakes++;
           card.disabled = true;
           card.classList.add('challenge-incorrect');
           document.getElementById('challengeFeedback').textContent =
@@ -440,6 +540,33 @@
     document.getElementById('earnedStarCount').textContent = String(count);
     document.getElementById('earnedStarStatus').setAttribute('aria-label', `Estrelas conquistadas: ${count}`);
     showReward(challenge === 'words' ? 'o desafio de palavras' : 'o desafio dos balões');
+
+    if (trailCtx.isTrail && count >= stageGoal && !stageReported && window.KhanProgressStore) {
+      stageReported = true;
+      const earned = mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
+      const baseActions = stageGoal * 4;
+      const accuracy = Math.round((baseActions / (baseActions + mistakes)) * 100);
+      setTimeout(() => {
+        const dialog = document.getElementById('trailLetterDialog');
+        const mount = document.getElementById('trailLetterMount');
+        if (!dialog || !mount) return;
+        mount.innerHTML = '';
+        window.KhanProgressStore.renderTrailWinExtension({
+          container: mount,
+          stageId: trailCtx.stageId,
+          starsEarned: earned,
+          accuracy,
+          difficulty: stageGoal === 1 ? 'Inicial' : 'Desafio Duplo',
+          detail: `Letra ${letter} · ${count}/${stageGoal} desafios ⭐`,
+          depthPrefix: '../../',
+          onReplay: () => {
+            dialog.close();
+            setPage(0);
+          }
+        });
+        dialog.showModal();
+      }, 1400);
+    }
   }
 
   function resizeCanvas() {
@@ -521,6 +648,7 @@
         if (button.dataset.popped === 'true') return;
         const isTarget = character.toUpperCase() === letter;
         if (!isTarget) {
+          mistakes++;
           playChime(false);
           document.getElementById('gameFeedback').textContent =
             `Ops! Essa é a letra ${character}. Tente encontrar a letra ${letter}!`;
@@ -554,6 +682,10 @@
   document.querySelectorAll('[data-page-target]').forEach(button => {
     button.addEventListener('click', () => {
       const target = Number(button.dataset.pageTarget);
+      if (guidedMode && (target === 1 || target === 3) && !stepStoryDone) {
+        openStoryGuided(target);
+        return;
+      }
       if (target !== 0) playChime();
       setPage(target);
     });
@@ -575,10 +707,24 @@
   });
 
   document.getElementById('letterArtButton').addEventListener('click', () => {
+    stepIntroDone = true;
+    refreshGuidedBanner();
     playAudio(config.letterAudio?.intro, `Esta é a letra ${letter}.`);
   });
-  document.getElementById('upperLetterBtn').addEventListener('click', () => playLetter('upper'));
-  document.getElementById('lowerLetterBtn').addEventListener('click', () => playLetter('lower'));
+  document.getElementById('upperLetterBtn').addEventListener('click', () => {
+    stepIntroDone = true;
+    refreshGuidedBanner();
+    playLetter('upper');
+  });
+  document.getElementById('lowerLetterBtn').addEventListener('click', () => {
+    stepIntroDone = true;
+    refreshGuidedBanner();
+    playLetter('lower');
+  });
+  document.getElementById('openWordsBtn')?.addEventListener('click', () => {
+    stepIntroDone = true;
+    refreshGuidedBanner();
+  });
   document.getElementById('traceInstructionsBtn').addEventListener('click', () => {
     playAudio(config.letterAudio?.intro, `Esta é a letra ${letter}.`);
   });
@@ -648,11 +794,57 @@
     });
   }
 
+  let pendingChallengePage = 1;
+
+  function openStoryGuided(nextChallengePage = 1) {
+    const dialog = document.getElementById('storyDialog');
+    if (!dialog || !config.story) {
+      setPage(nextChallengePage);
+      return;
+    }
+    pendingChallengePage = nextChallengePage;
+    stepIntroDone = true;
+    stepStoryDone = true;
+    refreshGuidedBanner();
+    dialog.showModal();
+    playAudio(config.story.audio, config.story.text);
+    showToast(`📖 Ouça a historinha antes do desafio!`);
+  }
+
+  document.getElementById('guidedNextActionBtn')?.addEventListener('click', () => {
+    if (!stepIntroDone) {
+      stepIntroDone = true;
+      refreshGuidedBanner();
+      playAudio(config.letterAudio?.intro, `Esta é a letra ${letter}.`);
+      showToast(`🗣️ Muito bem! Agora ouça a historinha da letra ${letter}.`);
+    } else if (!stepStoryDone) {
+      openStoryGuided(1);
+    } else {
+      playChime();
+      setPage(1);
+    }
+  });
+
   setupDialog('wordsDialog', 'openWordsBtn', ['closeWordsBtn', 'dismissWordsBtn']);
   if (config.story) {
     setupDialog('storyDialog', 'openStoryBtn', ['closeStoryBtn', 'dismissStoryBtn']);
+    document.getElementById('openStoryBtn')?.addEventListener('click', () => {
+      stepIntroDone = true;
+      stepStoryDone = true;
+      refreshGuidedBanner();
+      setTimeout(() => playAudio(config.story.audio, config.story.text), 120);
+    });
     document.getElementById('listenStoryBtn').addEventListener('click', () => {
+      stepStoryDone = true;
+      refreshGuidedBanner();
       playAudio(config.story.audio, config.story.text);
+    });
+    document.getElementById('storyToChallengeBtn')?.addEventListener('click', () => {
+      stepStoryDone = true;
+      refreshGuidedBanner();
+      document.getElementById('storyDialog').close();
+      playChime();
+      setPage(pendingChallengePage || 1);
     });
   }
 
@@ -667,5 +859,6 @@
 
   buildWordCards();
   document.getElementById('openStoryBtn')?.toggleAttribute('hidden', !config.story);
+  refreshGuidedBanner();
   setPage(0);
 })();

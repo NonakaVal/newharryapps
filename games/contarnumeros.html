@@ -6,6 +6,8 @@
 <title>Contagem Divertida — KanAcademy</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/games-style.css?v=20261202-2">
+<script src="../assets/js/trail-curriculum.js?v=20261207-1"></script>
+<script src="../assets/js/progress-store.js?v=20261207-1"></script>
 </head>
 <body class="page-contarnumeros">
 
@@ -42,21 +44,28 @@
 </div>
 
 <script>
+const trailCtx = window.KhanProgressStore?.setupTrailTopbar({ depthPrefix: '../' }) || { isTrail: false };
 let soundEnabled = true;
 let voiceEnabled = true;
 let audioCtx = null;
-const TOTAL_ROUNDS = 5;
+const TOTAL_ROUNDS = trailCtx.rounds || 5;
 let currentRound = 0;
 let correctAnswer = 0;
 let isLocked = false;
 let starsEarned = 0;
+let mistakes = 0;
+let stageReported = false;
 
 const LEVELS = [
   { id: 'facil', name: 'Fácil (1-5)', min: 1, max: 5 },
   { id: 'medio', name: 'Médio (1-10)', min: 1, max: 10 },
   { id: 'dificil', name: 'Difícil (1-20)', min: 1, max: 20 }
 ];
-let currentLevelIdx = 0;
+let currentLevelIdx = Math.max(0, LEVELS.findIndex(l => l.id === trailCtx.diff));
+document.getElementById('diffToggle').textContent = LEVELS[currentLevelIdx].name;
+if (trailCtx.isTrail) {
+  document.getElementById('diffToggle').disabled = true;
+}
 
 const COUNT_ICON_PATH = '../assets/Icons/webp/';
 const COUNT_ICON_NAMES = {
@@ -151,6 +160,8 @@ function spawnParticles() {
 
 function initGame() {
   currentRound = 0;
+  mistakes = 0;
+  stageReported = false;
   countIconBag = [];
   document.getElementById('winOverlay').classList.remove('show');
   updateProgress();
@@ -181,6 +192,23 @@ function nextRound() {
     Sounds.win();
     document.getElementById('winOverlay').classList.add('show');
     spawnParticles();
+    if (trailCtx.isTrail && !stageReported && window.KhanProgressStore) {
+      stageReported = true;
+      const earned = mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
+      const accuracy = Math.round((TOTAL_ROUNDS / (TOTAL_ROUNDS + mistakes)) * 100);
+      const winBtn = document.querySelector('#winOverlay .win-btn');
+      if (winBtn) winBtn.style.display = 'none';
+      window.KhanProgressStore.renderTrailWinExtension({
+        container: document.querySelector('#winOverlay .win-box'),
+        stageId: trailCtx.stageId,
+        starsEarned: earned,
+        accuracy,
+        difficulty: LEVELS[currentLevelIdx].name,
+        detail: `${TOTAL_ROUNDS} rodadas · ${accuracy}% precisão`,
+        depthPrefix: '../',
+        onReplay: initGame
+      });
+    }
     return;
   }
   
@@ -249,6 +277,7 @@ function handleAnswer(num, btn) {
     updateProgress();
     setTimeout(nextRound, 1000);
   } else {
+    mistakes++;
     Sounds.wrong();
     speak('Quase! Tente novamente.');
     btn.classList.add('wrong');

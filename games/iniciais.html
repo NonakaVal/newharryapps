@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jogo das Iniciais — HarryApps</title>
 <link rel="stylesheet" href="../assets/css/games-style.css?v=20261202-2">
+<script src="../assets/js/trail-curriculum.js?v=20261207-1"></script>
+<script src="../assets/js/progress-store.js?v=20261207-1"></script>
 </head>
 <body class="page-iniciais">
 
@@ -46,6 +48,15 @@
   <div class="star-reward-box">
     <span class="star-reward-icon" aria-hidden="true">⭐</span>
     <h2>Parabéns! Você ganhou uma estrela!</h2>
+  </div>
+</div>
+
+<div class="win-overlay" id="trailWinOverlay" aria-hidden="true">
+  <div class="win-box">
+    <div class="win-trophy">🏆</div>
+    <h2>Etapa Concluída!</h2>
+    <p id="trailWinSub" style="font-weight:700;color:#475569;margin-top:6px;">Excelente trabalho ligando as letras!</p>
+    <div id="trailWinMount"></div>
   </div>
 </div>
 
@@ -469,10 +480,15 @@ const Sounds = {
   }
 };
 
-let currentLevel = 'vowels';
+const trailCtx = window.KhanProgressStore?.setupTrailTopbar({ depthPrefix: '../' }) || { isTrail: false };
+const TARGET_ROUNDS = trailCtx.isTrail ? (trailCtx.rounds || 2) : Infinity;
+
+let currentLevel = (trailCtx.mode === 'alphabet' || trailCtx.mode === 'vowels') ? trailCtx.mode : 'vowels';
 let currentRound = 0;
 let completedConnections = 0;
 let starsEarned = 0;
+let mistakes = 0;
+let stageReported = false;
 let activeGesture = null;
 let roundLocked = false;
 let roundTransitionTimer = null;
@@ -732,6 +748,31 @@ function connectPair(letterElement, objectElement, points) {
     const completionMessage = pickRandom(ROUND_COMPLETIONS);
     gameTitle.textContent = completionMessage;
     updateStatus(completionMessage);
+    if (trailCtx.isTrail && currentRound >= TARGET_ROUNDS) {
+      if (!stageReported && window.KhanProgressStore) {
+        stageReported = true;
+        Sounds.win();
+        const totalExpected = TARGET_ROUNDS * PAIRS_PER_ROUND;
+        const earned = mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1;
+        const accuracy = Math.round((totalExpected / (totalExpected + mistakes)) * 100);
+        const overlay = document.getElementById('trailWinOverlay');
+        const mount = document.getElementById('trailWinMount');
+        mount.innerHTML = '';
+        overlay.classList.add('show');
+        overlay.setAttribute('aria-hidden', 'false');
+        window.KhanProgressStore.renderTrailWinExtension({
+          container: mount,
+          stageId: trailCtx.stageId,
+          starsEarned: earned,
+          accuracy,
+          difficulty: currentLevel === 'vowels' ? 'Vogais' : 'Alfabeto A-Z',
+          detail: `${TARGET_ROUNDS} rodadas · ${accuracy}% precisão`,
+          depthPrefix: '../',
+          onReplay: resetGame
+        });
+      }
+      return;
+    }
     scheduleNextRound();
   }
 }
@@ -747,6 +788,7 @@ function scheduleNextRound() {
 }
 
 function rejectGesture(sourceElement, target) {
+  mistakes++;
   Sounds.wrong();
   activePath.classList.add('error-path');
   sourceElement.classList.add('wrong-choice');
@@ -782,10 +824,17 @@ function resetGame() {
   clearTimeout(roundTransitionTimer);
   roundTransitionTimer = null;
   hideStarReward();
+  const overlay = document.getElementById('trailWinOverlay');
+  if (overlay) {
+    overlay.classList.remove('show');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
   gameGeneration++;
   currentRound = 0;
   completedConnections = 0;
   starsEarned = 0;
+  mistakes = 0;
+  stageReported = false;
   roundLocked = false;
   letterBag = [];
   exampleBags.clear();
@@ -839,6 +888,10 @@ function init() {
   restartButton = document.getElementById('restartButton');
   vowelsToggle.addEventListener('click', () => setLevel('vowels'));
   alphabetToggle.addEventListener('click', () => setLevel('alphabet'));
+  if (trailCtx.isTrail) {
+    vowelsToggle.disabled = true;
+    alphabetToggle.disabled = true;
+  }
   soundToggle.addEventListener('click', toggleSound);
   restartButton.addEventListener('click', resetGame);
   syncLevelControls();

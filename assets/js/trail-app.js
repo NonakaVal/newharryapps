@@ -1,0 +1,768 @@
+(() => {
+  const curriculum = window.KHANLIKE_CURRICULUM;
+  const store = window.KhanProgressStore;
+  if (!curriculum || !store) return;
+
+  const CURVE_PATTERN = [0, 1, 2, 1, 0, -1, -2, -1];
+  let activeTab = 'trail';
+  let isEditingCreator = false;
+  let draftAvatarId = 'raposa';
+  let draftColorHex = '#58CC02';
+  let parentUnlocked = false;
+  let gateChallenge = { a: 7, b: 8, answer: 15 };
+  let toastTimer = null;
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[ch]);
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toastBanner');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function newGateChallenge() {
+    const a = Math.floor(Math.random() * 8) + 6;
+    const b = Math.floor(Math.random() * 8) + 5;
+    gateChallenge = { a, b, answer: a + b };
+    const promptEl = document.getElementById('parentGateQuestion');
+    const inputEl = document.getElementById('parentGateInput');
+    if (promptEl) promptEl.textContent = `Quanto é ${a} + ${b}?`;
+    if (inputEl) inputEl.value = '';
+  }
+
+  function renderHud(state) {
+    const lvl = store.getLevelInfo(state.xp);
+    const profile = state.profile;
+    document.getElementById('hudAvatarMount').innerHTML = store.renderCharacterHtml(profile, 44, '');
+    document.getElementById('hudPlayerName').textContent = profile ? profile.name : 'KhanLike';
+    document.getElementById('hudPlayerLevel').textContent = `Nível ${lvl.level} · ${lvl.xp} XP`;
+    document.getElementById('hudStreak').textContent = String(state.streak.current);
+    document.getElementById('hudStars').textContent = String(state.starsBalance);
+    document.getElementById('hudTrophies').textContent = `${state.trophiesBalance} (${Object.keys(state.trophies).length}/${curriculum.UNITS.length})`;
+  }
+
+  function renderCreator(state) {
+    const creatorView = document.getElementById('characterCreatorView');
+    const bottomNav = document.getElementById('bottomNav');
+    const mustCreate = !state.profile;
+    const showCreator = mustCreate || isEditingCreator;
+
+    creatorView.hidden = !showCreator;
+    bottomNav.hidden = showCreator;
+    document.getElementById('tabTrail').hidden = showCreator || activeTab !== 'trail';
+    document.getElementById('tabShop').hidden = showCreator || activeTab !== 'shop';
+    document.getElementById('tabProfile').hidden = showCreator || activeTab !== 'profile';
+
+    if (!showCreator) return;
+
+    const cancelBtn = document.getElementById('cancelCreatorBtn');
+    const headingEl = document.getElementById('creatorHeading');
+    const kickerEl = document.getElementById('creatorKicker');
+    const saveBtn = document.getElementById('saveCreatorBtn');
+    const nameInput = document.getElementById('creatorNameInput');
+
+    if (mustCreate) {
+      kickerEl.textContent = 'Bem-vindo ao KhanLike!';
+      headingEl.textContent = 'Crie seu Amiguinho da Aventura';
+      saveBtn.textContent = '🚀 Começar a Aventura!';
+      cancelBtn.hidden = true;
+    } else {
+      kickerEl.textContent = 'Personalizar Explorador';
+      headingEl.textContent = 'Editar Personagem';
+      saveBtn.textContent = '💾 Salvar Alterações';
+      cancelBtn.hidden = false;
+    }
+
+    if (!nameInput.dataset.touched) {
+      nameInput.value = state.profile?.name || '';
+      draftAvatarId = state.profile?.avatarId || 'raposa';
+      draftColorHex = state.profile?.colorHex || '#58CC02';
+    }
+
+    const previewProfile = {
+      name: nameInput.value.trim() || 'Explorador',
+      avatarId: draftAvatarId,
+      colorHex: draftColorHex,
+      equipped: state.profile?.equipped || { hat: null, outfit: null, instrument: null }
+    };
+    document.getElementById('creatorPreviewAvatar').innerHTML = store.renderCharacterHtml(previewProfile, 118, '');
+
+    const avatarGrid = document.getElementById('creatorAvatarGrid');
+    avatarGrid.innerHTML = '';
+
+    curriculum.AVATARS.forEach(av => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `avatar-choice-btn${draftAvatarId === av.id ? ' is-selected' : ''}`;
+      btn.innerHTML = `<span class="choice-emoji">${av.emoji}</span><span>${escapeHtml(av.label)}</span>`;
+      btn.addEventListener('click', () => {
+        draftAvatarId = av.id;
+        nameInput.dataset.touched = '1';
+        renderCreator(store.getState());
+      });
+      avatarGrid.appendChild(btn);
+    });
+
+    const unlockedPets = new Set(state.unlockedPets || ['Rubble']);
+    curriculum.PET_UNLOCK_ORDER.forEach(pet => {
+      const unlocked = unlockedPets.has(pet.name);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `avatar-choice-btn${draftAvatarId === pet.id ? ' is-selected' : ''}${unlocked ? '' : ' is-locked'}`;
+      btn.innerHTML = `
+        <img src="${escapeHtml(pet.image)}" alt="${escapeHtml(pet.name)}">
+        <span>${unlocked ? escapeHtml(pet.name) : `🔒 ${escapeHtml(pet.name)}`}</span>
+      `;
+      btn.addEventListener('click', () => {
+        if (!unlocked) {
+          showToast(`Desbloqueie ${pet.name} no baú da ${pet.unitLabel}!`);
+          return;
+        }
+        draftAvatarId = pet.id;
+        nameInput.dataset.touched = '1';
+        renderCreator(store.getState());
+      });
+      avatarGrid.appendChild(btn);
+    });
+
+    const colorRow = document.getElementById('creatorColorRow');
+    colorRow.innerHTML = '';
+    curriculum.AVATAR_COLORS.forEach(col => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `color-swatch-btn${draftColorHex === col.hex ? ' is-selected' : ''}`;
+      btn.style.background = col.hex;
+      btn.setAttribute('aria-label', `Cor ${col.label}`);
+      btn.addEventListener('click', () => {
+        draftColorHex = col.hex;
+        nameInput.dataset.touched = '1';
+        renderCreator(store.getState());
+      });
+      colorRow.appendChild(btn);
+    });
+  }
+
+  function renderContinueBanner(state) {
+    const target = store.getActiveTarget(state);
+    const kickerEl = document.getElementById('continueKicker');
+    const titleEl = document.getElementById('continueTitle');
+    const subEl = document.getElementById('continueSub');
+    const btnEl = document.getElementById('continueBtn');
+    const avatarMount = document.getElementById('continueAvatarMount');
+    if (avatarMount) avatarMount.innerHTML = store.renderCharacterHtml(state.profile, 72, '');
+
+    if (target.kind === 'stage') {
+      kickerEl.textContent = `Unidade ${target.unit.number} · Próxima Etapa`;
+      titleEl.textContent = `${target.stage.displayIcon || target.stage.icon || '🎯'} ${target.stage.title}`;
+      subEl.textContent = `${target.stage.subtitle} · Ganhe até 10 ⭐ e XP`;
+      btnEl.textContent = '▶ Continuar Jornada';
+      btnEl.setAttribute('href', curriculum.buildStageHref(target.stage.id, ''));
+      btnEl.onclick = null;
+    } else if (target.kind === 'chest') {
+      kickerEl.textContent = `Unidade ${target.unit.number} concluída!`;
+      titleEl.textContent = `🎁 Baú: ${target.trophy.title}`;
+      subEl.textContent = `Ganhe +${target.trophy.bonusStars} ⭐ e +1 🏆${target.trophy.unlockPet ? ` + ${target.trophy.unlockPet}!` : '!'}`;
+      btnEl.textContent = '🎁 Abrir Baú';
+      btnEl.setAttribute('href', `#unit-${target.unit.number}`);
+      btnEl.onclick = event => {
+        event.preventDefault();
+        openUnitChest(target.unit.id);
+      };
+    } else {
+      kickerEl.textContent = 'Jornada Concluída!';
+      titleEl.textContent = '👑 Todas as unidades completas!';
+      subEl.textContent = 'Repita etapas para ganhar mais estrelas e completar sua coleção.';
+      btnEl.textContent = '🛍️ Ver Colecionáveis';
+      btnEl.setAttribute('href', '#');
+      btnEl.onclick = event => {
+        event.preventDefault();
+        switchTab('shop');
+      };
+    }
+  }
+
+  function renderTrail(state) {
+    const container = document.getElementById('trailContainer');
+    const activeTarget = store.getActiveTarget(state);
+    container.innerHTML = '';
+
+    curriculum.UNITS.forEach(unit => {
+      const completedInUnit = unit.stages.filter(st => state.stages[st.id]?.completed).length;
+      const unitSection = document.createElement('section');
+      unitSection.className = 'unit-block';
+      unitSection.id = `unit-${unit.number}`;
+
+      unitSection.innerHTML = `
+        <header class="unit-header theme-${unit.theme}">
+          <div>
+            <h2>${escapeHtml(unit.title)}</h2>
+            <p>${escapeHtml(unit.subtitle)}</p>
+            ${unit.sourceGame ? `<div class="unit-source-credit">Baseado em: ${escapeHtml(unit.sourceGame)}</div>` : ''}
+          </div>
+          <span class="unit-progress-pill">${completedInUnit} / ${unit.stages.length} etapas</span>
+        </header>
+        <div class="unit-path"></div>
+      `;
+
+      const pathEl = unitSection.querySelector('.unit-path');
+
+      unit.stages.forEach((stage, idx) => {
+        const record = state.stages[stage.id];
+        const isCompleted = Boolean(record?.completed);
+        const isUnlocked = store.isStageUnlocked(stage.id, state);
+        const isCurrent = activeTarget.kind === 'stage' && activeTarget.stage.id === stage.id;
+        const curveOffset = CURVE_PATTERN[idx % CURVE_PATTERN.length];
+
+        const wrap = document.createElement('div');
+        wrap.className = `path-node-wrap offset-${curveOffset}`;
+
+        if (isCurrent) {
+          const callout = document.createElement('div');
+          callout.className = 'node-callout';
+          callout.textContent = stage.isReview ? 'REVISÃO!' : 'COMEÇAR!';
+          wrap.appendChild(callout);
+        }
+
+        const btn = document.createElement(isUnlocked ? 'a' : 'button');
+        btn.className = `stage-node theme-${unit.theme}`;
+        if (isCompleted) btn.classList.add('is-completed');
+        else if (isCurrent) btn.classList.add('is-current');
+        else if (!isUnlocked) btn.classList.add('is-locked');
+
+        if (isUnlocked) {
+          btn.href = curriculum.buildStageHref(stage.id, '');
+          btn.setAttribute('aria-label', `${stage.title} — ${stage.subtitle}`);
+          btn.textContent = isCompleted ? '✓' : (stage.displayIcon || stage.icon || '★');
+        } else {
+          btn.type = 'button';
+          btn.setAttribute('aria-label', `${stage.title} (Bloqueada)`);
+          btn.textContent = '🔒';
+          btn.addEventListener('click', () => {
+            btn.classList.remove('shake');
+            void btn.offsetWidth;
+            btn.classList.add('shake');
+            showToast('Complete a etapa anterior para desbloquear!');
+          });
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'node-meta';
+        const starsHtml = isCompleted
+          ? `<div class="node-stars">${'⭐'.repeat(record.bestStars || 1)}</div>`
+          : '';
+        meta.innerHTML = `
+          <div class="node-title">${escapeHtml(stage.title)}</div>
+          <div class="node-sub">${escapeHtml(stage.subtitle)}</div>
+          ${starsHtml}
+        `;
+
+        wrap.append(btn, meta);
+        pathEl.appendChild(wrap);
+      });
+
+      const chestReady = store.isUnitChestReady(unit.id, state);
+      const chestClaimed = Boolean(state.trophies[unit.trophy.id]);
+      const chestWrap = document.createElement('div');
+      chestWrap.className = 'path-node-wrap offset-0';
+
+      if (chestReady) {
+        const callout = document.createElement('div');
+        callout.className = 'node-callout';
+        callout.textContent = 'ABRIR BAÚ!';
+        chestWrap.appendChild(callout);
+      }
+
+      const chestBtn = document.createElement('button');
+      chestBtn.type = 'button';
+      chestBtn.className = 'chest-node';
+      if (chestClaimed) {
+        chestBtn.classList.add('is-claimed');
+        chestBtn.textContent = unit.trophy.icon;
+      } else if (chestReady) {
+        chestBtn.classList.add('is-ready');
+        chestBtn.textContent = '🎁';
+      } else {
+        chestBtn.classList.add('is-locked');
+        chestBtn.textContent = '🔒';
+      }
+
+      chestBtn.addEventListener('click', () => {
+        if (chestClaimed) {
+          showToast(`Troféu "${unit.trophy.title}" já conquistado!`);
+        } else if (chestReady) {
+          openUnitChest(unit.id);
+        } else {
+          showToast(`Conclua todas as etapas da Unidade ${unit.number} para abrir o baú!`);
+        }
+      });
+
+      const chestMeta = document.createElement('div');
+      chestMeta.className = 'node-meta';
+      chestMeta.innerHTML = `
+        <div class="node-title">${escapeHtml(unit.trophy.title)}</div>
+        <div class="node-sub">+${unit.trophy.bonusStars} ⭐ · +1 🏆${unit.trophy.unlockPet ? ` · ${escapeHtml(unit.trophy.unlockPet)}` : ''}</div>
+      `;
+
+      chestWrap.append(chestBtn, chestMeta);
+      pathEl.appendChild(chestWrap);
+      container.appendChild(unitSection);
+    });
+  }
+
+  function renderShop(state) {
+    document.getElementById('shopAvatarMount').innerHTML = store.renderCharacterHtml(state.profile, 96, '');
+    document.getElementById('shopStarsBalance').textContent = String(state.starsBalance);
+    document.getElementById('shopTrophiesBalance').textContent = String(state.trophiesBalance);
+
+    const mount = document.getElementById('shopCategoriesMount');
+    mount.innerHTML = '';
+
+    const categories = [
+      { slot: 'instrument', title: '🎸 Instrumentos Musicais' },
+      { slot: 'outfit', title: '🧥 Roupas e Acessórios' },
+      { slot: 'hat', title: '🧢 Chapéus e Visuais' }
+    ];
+
+    const ownedSet = new Set(state.ownedItems || []);
+    const equipped = state.profile?.equipped || {};
+
+    categories.forEach(cat => {
+      const items = curriculum.SHOP_ITEMS.filter(i => i.slot === cat.slot);
+      const sec = document.createElement('div');
+      sec.innerHTML = `<h3 class="shop-category-title">${cat.title}</h3><div class="shop-grid"></div>`;
+      const grid = sec.querySelector('.shop-grid');
+
+      items.forEach(item => {
+        const isOwned = ownedSet.has(item.id);
+        const isEquipped = equipped[item.slot] === item.id;
+        const canAfford = state.starsBalance >= item.costStars && state.trophiesBalance >= item.costTrophies;
+        const costText = item.costTrophies > 0 ? `${item.costTrophies} 🏆` : `${item.costStars} ⭐`;
+
+        const card = document.createElement('div');
+        card.className = `shop-item-card${isEquipped ? ' is-equipped' : ''}`;
+
+        let btnHtml = '';
+        if (isEquipped) {
+          btnHtml = `<button type="button" class="btn-small btn-gold" data-unequip="${escapeHtml(item.slot)}">✓ Equipado (Tirar)</button>`;
+        } else if (isOwned) {
+          btnHtml = `<button type="button" class="btn-small btn-blue" data-equip="${escapeHtml(item.id)}" data-slot="${escapeHtml(item.slot)}">Equipar</button>`;
+        } else {
+          btnHtml = `<button type="button" class="btn-small btn-green" data-buy="${escapeHtml(item.id)}" ${canAfford ? '' : 'disabled'}>Comprar · ${costText}</button>`;
+        }
+
+        card.innerHTML = `
+          <div class="shop-item-head">
+            <div class="shop-item-emoji">${escapeHtml(item.emoji)}</div>
+            <div>
+              <div class="shop-item-name">${escapeHtml(item.name)}</div>
+              <div class="shop-item-desc">${escapeHtml(item.desc)}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:0.8rem;font-weight:900;color:#475569;">${isOwned ? 'Na coleção' : `Custo: ${costText}`}</span>
+            ${btnHtml}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      mount.appendChild(sec);
+    });
+
+    mount.querySelectorAll('[data-buy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const res = store.buyItem(btn.dataset.buy);
+        if (!res.ok) return showToast(res.reason);
+        showToast(`${res.item.emoji} ${res.item.name} comprado e equipado!`);
+        refreshAll();
+      });
+    });
+
+    mount.querySelectorAll('[data-equip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        store.equipItem(btn.dataset.slot, btn.dataset.equip);
+        showToast('Item equipado no personagem!');
+        refreshAll();
+      });
+    });
+
+    mount.querySelectorAll('[data-unequip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        store.equipItem(btn.dataset.unequip, null);
+        showToast('Item guardado na coleção.');
+        refreshAll();
+      });
+    });
+  }
+
+  function renderProfileTab(state) {
+    const lvl = store.getLevelInfo(state.xp);
+    const completedStages = Object.values(state.stages).filter(s => s.completed).length;
+    const trophyCount = Object.keys(state.trophies).length;
+    const profile = state.profile;
+
+    document.getElementById('profileSummaryMount').innerHTML = `
+      <div class="shop-hero">
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+          ${store.renderCharacterHtml(profile, 136, '')}
+          <div style="min-width:200px;flex:1;">
+            <h2 style="font-size:1.5rem;font-weight:900;">${escapeHtml(profile?.name || 'Explorador')}</h2>
+            <div style="font-weight:900;color:#2a7fd4;margin-top:2px;">Nível ${lvl.level} · ${lvl.xp} XP</div>
+            <div class="xp-track"><div class="xp-fill" style="width:${lvl.xpInLevel}%"></div></div>
+            <div style="font-size:0.78rem;font-weight:700;color:#64748b;margin-top:4px;">${lvl.xpInLevel} / ${lvl.xpForNext} XP para o Nível ${lvl.level + 1}</div>
+            <button type="button" id="editProfileBtn" class="btn-small btn-blue" style="margin-top:10px;">✏️ Editar Nome, Amiguinho ou Cor</button>
+          </div>
+        </div>
+      </div>
+      <div class="summary-grid" style="margin-top:14px;">
+        <div class="summary-box"><div class="summary-val">${completedStages}/${curriculum.ALL_STAGES.length}</div><div class="summary-lbl">Desafios Feitos</div></div>
+        <div class="summary-box"><div class="summary-val">${state.starsTotalEarned} ⭐</div><div class="summary-lbl">Estrelas Ganhas</div></div>
+        <div class="summary-box"><div class="summary-val">${trophyCount}/${curriculum.UNITS.length} 🏆</div><div class="summary-lbl">Troféus</div></div>
+        <div class="summary-box"><div class="summary-val">${state.streak.current}d 🔥</div><div class="summary-lbl">Constância</div></div>
+      </div>
+    `;
+
+    document.getElementById('editProfileBtn')?.addEventListener('click', () => {
+      delete document.getElementById('creatorNameInput').dataset.touched;
+      isEditingCreator = true;
+      refreshAll();
+    });
+
+    const ownedItems = curriculum.SHOP_ITEMS.filter(item => state.ownedItems.includes(item.id));
+    const collMount = document.getElementById('profileCollectionMount');
+    if (ownedItems.length === 0) {
+      collMount.innerHTML = '<p style="font-weight:700;color:#64748b;">Nenhum colecionável ainda. Junte estrelas na trilha e visite a aba 🛍️ Colecionáveis!</p>';
+    } else {
+      collMount.innerHTML = '';
+      ownedItems.forEach(item => {
+        const isEquipped = profile?.equipped?.[item.slot] === item.id;
+        const card = document.createElement('div');
+        card.className = `shop-item-card${isEquipped ? ' is-equipped' : ''}`;
+        card.innerHTML = `
+          <div class="shop-item-head">
+            <div class="shop-item-emoji">${escapeHtml(item.emoji)}</div>
+            <div>
+              <div class="shop-item-name">${escapeHtml(item.name)}</div>
+              <div class="shop-item-desc">${escapeHtml(item.desc)}</div>
+            </div>
+          </div>
+          <button type="button" class="btn-small ${isEquipped ? 'btn-gold' : 'btn-blue'}">${isEquipped ? '✓ Equipado (Tirar)' : 'Equipar'}</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          store.equipItem(item.slot, isEquipped ? null : item.id);
+          refreshAll();
+        });
+        collMount.appendChild(card);
+      });
+    }
+
+    const unlockedPets = new Set(state.unlockedPets || ['Rubble']);
+    document.getElementById('profilePetsMount').innerHTML = curriculum.PET_UNLOCK_ORDER.map(pet => {
+      const unlocked = unlockedPets.has(pet.name);
+      return `
+        <div class="pet-showcase-card ${unlocked ? '' : 'locked'}">
+          <img src="${escapeHtml(pet.image)}" alt="${escapeHtml(pet.name)}">
+          <div style="font-weight:900;font-size:0.88rem;">${unlocked ? escapeHtml(pet.name) : `🔒 ${escapeHtml(pet.name)}`}</div>
+          <div style="font-size:0.72rem;font-weight:700;color:#64748b;">${unlocked ? escapeHtml(pet.role) : escapeHtml(pet.unitLabel)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderFreeModeSection() {
+    const section = document.getElementById('freeModeSection');
+    if (!section) return;
+    section.hidden = !store.isFreeModeActive();
+  }
+
+  function switchTab(tabName) {
+    activeTab = tabName;
+    document.querySelectorAll('.bottom-tab-btn').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.tab === tabName);
+    });
+    refreshAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openUnitChest(unitId) {
+    const res = store.claimUnitChest(unitId);
+    if (!res.ok) {
+      showToast(res.reason);
+      return;
+    }
+
+    const dialog = document.getElementById('chestDialog');
+    const body = document.getElementById('chestDialogBody');
+    const petInfo = res.unlockedPet
+      ? curriculum.PET_UNLOCK_ORDER.find(p => p.name === res.unlockedPet)
+      : null;
+
+    body.innerHTML = `
+      <div style="text-align:center;">
+        <div style="font-size:3.5rem;">${res.trophy.icon}</div>
+        <h3 style="font-size:1.4rem;font-weight:900;margin:6px 0;">${escapeHtml(res.trophy.title)}</h3>
+        <p style="font-weight:700;color:#475569;">Você ganhou <strong>+${res.bonusStars} ⭐</strong> e <strong>+1 🏆</strong> para gastar nos Colecionáveis!</p>
+        ${petInfo ? `
+          <div style="margin:14px auto;padding:12px;border-radius:18px;background:#fefce8;border:2px solid #facc15;max-width:260px;">
+            <img src="${escapeHtml(petInfo.image)}" alt="${escapeHtml(petInfo.name)}" style="width:76px;height:76px;object-fit:contain;">
+            <div style="font-weight:900;">🐾 ${escapeHtml(petInfo.name)} entrou na sua Turma!</div>
+          </div>
+        ` : ''}
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px;">
+          <button type="button" id="chestGoShopBtn" class="continue-btn">🛍️ Ver Colecionáveis</button>
+          <button type="button" id="closeChestBtnAction" class="btn-small btn-blue" style="padding:12px 18px;font-size:0.95rem;">Continuar Trilha ➡️</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('closeChestBtnAction')?.addEventListener('click', () => dialog.close());
+    document.getElementById('chestGoShopBtn')?.addEventListener('click', () => {
+      dialog.close();
+      switchTab('shop');
+    });
+    dialog.showModal();
+    refreshAll();
+  }
+
+  function renderRewardsDialog() {
+    const state = store.getState();
+    const completedStages = Object.values(state.stages).filter(s => s.completed).length;
+
+    document.getElementById('panelBalance').textContent = `${state.starsBalance} ⭐`;
+    document.getElementById('panelTotalStars').textContent = `${state.starsTotalEarned} ⭐`;
+    document.getElementById('panelStreak').textContent = `${state.streak.current}d (max ${state.streak.best}d)`;
+    document.getElementById('panelProgress').textContent = `${completedStages}/${curriculum.ALL_STAGES.length}`;
+
+    const trophiesEl = document.getElementById('panelTrophies');
+    trophiesEl.innerHTML = curriculum.UNITS.map(unit => {
+      const unlocked = Boolean(state.trophies[unit.trophy.id]);
+      return `
+        <div class="trophy-card ${unlocked ? 'unlocked' : 'locked'}">
+          <div style="font-size:1.75rem;">${unlocked ? unit.trophy.icon : '🔒'}</div>
+          <div style="font-weight:900;font-size:0.84rem;">${escapeHtml(unit.trophy.title)}</div>
+          <div style="font-size:0.72rem;font-weight:700;color:#64748b;">Unidade ${unit.number}</div>
+        </div>
+      `;
+    }).join('');
+
+    const rewardsEl = document.getElementById('panelRewardsList');
+    rewardsEl.innerHTML = '';
+    if (state.rewardsCatalog.length === 0) {
+      rewardsEl.innerHTML = '<p style="font-weight:700;color:#64748b;">Nenhuma recompensa cadastrada.</p>';
+    } else {
+      state.rewardsCatalog.forEach(reward => {
+        const pct = Math.min(100, Math.round((state.starsBalance / reward.cost) * 100));
+        const canAfford = state.starsBalance >= reward.cost;
+        const row = document.createElement('div');
+        row.className = 'reward-row';
+        row.innerHTML = `
+          <div class="reward-info">
+            <div style="font-weight:900;">${escapeHtml(reward.icon)} ${escapeHtml(reward.title)}</div>
+            <div style="font-size:0.8rem;font-weight:800;color:#475569;">Meta: ${reward.cost} ⭐ (${Math.min(state.starsBalance, reward.cost)}/${reward.cost})</div>
+            <div class="reward-bar-track"><div class="reward-bar-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${parentUnlocked ? `
+              <button type="button" class="btn-small btn-green" data-redeem="${escapeHtml(reward.id)}" ${canAfford ? '' : 'disabled'}>Resgatar (${reward.cost}⭐)</button>
+              <button type="button" class="btn-small btn-red" data-remove-reward="${escapeHtml(reward.id)}" title="Remover prêmio">🗑️</button>
+            ` : `<span style="font-size:0.8rem;font-weight:900;color:${canAfford ? '#15803d' : '#64748b'};">${canAfford ? '✅ Pronto!' : `Faltam ${reward.cost - state.starsBalance}⭐`}</span>`}
+          </div>
+        `;
+        rewardsEl.appendChild(row);
+      });
+    }
+
+    rewardsEl.querySelectorAll('[data-redeem]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const res = store.redeemReward(btn.dataset.redeem);
+        if (!res.ok) return showToast(res.reason);
+        showToast(`Recompensa "${res.reward.title}" resgatada!`);
+        refreshAll();
+        renderRewardsDialog();
+      });
+    });
+
+    rewardsEl.querySelectorAll('[data-remove-reward]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        store.removeReward(btn.dataset.removeReward);
+        renderRewardsDialog();
+      });
+    });
+
+    const historyEl = document.getElementById('panelHistoryList');
+    if (state.history.length === 0) {
+      historyEl.innerHTML = '<p style="font-weight:700;color:#64748b;">Nenhuma etapa concluída ainda. Comece pela Unidade 1!</p>';
+    } else {
+      historyEl.innerHTML = state.history.slice(0, 25).map(evt => {
+        const sign = evt.starsDelta > 0 ? `+${evt.starsDelta}⭐` : `${evt.starsDelta}⭐`;
+        return `
+          <div class="history-row">
+            <div>
+              <strong>${escapeHtml(evt.title)}</strong>
+              <div style="font-size:0.76rem;color:#64748b;">${escapeHtml(evt.date)} · ${escapeHtml(evt.detail || '')}</div>
+            </div>
+            <strong style="color:${evt.starsDelta >= 0 ? '#15803d' : '#b91c1c'};">${sign}</strong>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('parentGateBox').hidden = parentUnlocked;
+    document.getElementById('parentControlsBox').hidden = !parentUnlocked;
+    const freeModeBtn = document.getElementById('toggleFreeModeBtn');
+    if (freeModeBtn) {
+      const active = store.isFreeModeActive();
+      freeModeBtn.textContent = active ? '🔒 Desativar Modo Livre' : '🎮 Ativar Modo Livre (1h)';
+    }
+  }
+
+  function openRewardsDialog() {
+    parentUnlocked = false;
+    newGateChallenge();
+    renderRewardsDialog();
+    document.getElementById('rewardsDialog').showModal();
+  }
+
+  function refreshAll() {
+    const state = store.getState();
+    renderHud(state);
+    renderCreator(state);
+    renderContinueBanner(state);
+    renderTrail(state);
+    renderShop(state);
+    renderProfileTab(state);
+    renderFreeModeSection();
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.bottom-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('creatorNameInput')?.addEventListener('input', event => {
+      event.target.dataset.touched = '1';
+      renderCreator(store.getState());
+    });
+
+    document.getElementById('saveCreatorBtn')?.addEventListener('click', () => {
+      const nameInput = document.getElementById('creatorNameInput');
+      const res = store.saveProfile({
+        name: nameInput.value,
+        avatarId: draftAvatarId,
+        colorHex: draftColorHex
+      });
+      if (!res.ok) {
+        showToast(res.reason);
+        nameInput.focus();
+        return;
+      }
+      delete nameInput.dataset.touched;
+      isEditingCreator = false;
+      showToast(`Bem-vindo(a), ${res.profile.name}!`);
+      refreshAll();
+    });
+
+    document.getElementById('cancelCreatorBtn')?.addEventListener('click', () => {
+      delete document.getElementById('creatorNameInput').dataset.touched;
+      isEditingCreator = false;
+      refreshAll();
+    });
+
+    document.getElementById('openRewardsBtn')?.addEventListener('click', openRewardsDialog);
+    document.getElementById('hudStarsBtn')?.addEventListener('click', () => switchTab('shop'));
+    document.getElementById('hudTrophiesBtn')?.addEventListener('click', openRewardsDialog);
+    document.getElementById('closeRewardsDialog')?.addEventListener('click', () => {
+      document.getElementById('rewardsDialog').close();
+    });
+    document.getElementById('closeChestDialog')?.addEventListener('click', () => {
+      document.getElementById('chestDialog').close();
+    });
+
+    document.getElementById('parentGateUnlockBtn')?.addEventListener('click', () => {
+      const val = Number(document.getElementById('parentGateInput').value.trim());
+      if (val === gateChallenge.answer) {
+        parentUnlocked = true;
+        renderRewardsDialog();
+      } else {
+        showToast('Resposta incorreta. Tente novamente!');
+        newGateChallenge();
+      }
+    });
+
+    document.getElementById('addRewardBtn')?.addEventListener('click', () => {
+      const title = document.getElementById('newRewardTitle').value;
+      const cost = document.getElementById('newRewardCost').value;
+      const icon = document.getElementById('newRewardIcon').value;
+      const res = store.addCustomReward({ title, cost, icon });
+      if (!res.ok) return showToast(res.reason);
+      document.getElementById('newRewardTitle').value = '';
+      showToast('Prêmio adicionado ao catálogo!');
+      renderRewardsDialog();
+    });
+
+    document.getElementById('toggleFreeModeBtn')?.addEventListener('click', () => {
+      const next = !store.isFreeModeActive();
+      store.setFreeMode(next, 60);
+      renderFreeModeSection();
+      renderRewardsDialog();
+      showToast(next ? 'Modo Livre liberado no final da trilha!' : 'Modo Livre desativado.');
+    });
+
+    document.getElementById('lockFreeModeBtn')?.addEventListener('click', () => {
+      store.setFreeMode(false);
+      renderFreeModeSection();
+      showToast('Modo Livre fechado.');
+    });
+
+    document.getElementById('exportProgressBtn')?.addEventListener('click', () => {
+      const blob = new Blob([store.exportStateJson()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `khanlike-progresso-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importProgressInput')?.addEventListener('change', event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          store.importStateJson(String(reader.result || ''));
+          refreshAll();
+          renderRewardsDialog();
+          showToast('Progresso importado com sucesso!');
+        } catch (err) {
+          showToast('Arquivo inválido.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('resetProgressBtn')?.addEventListener('click', () => {
+      if (!window.confirm('Tem certeza que deseja zerar todo o avanço e as estrelas?')) return;
+      store.resetAllProgress();
+      delete document.getElementById('creatorNameInput').dataset.touched;
+      isEditingCreator = false;
+      activeTab = 'trail';
+      refreshAll();
+      renderRewardsDialog();
+      showToast('Progresso reiniciado.');
+    });
+  }
+
+  bindEvents();
+  refreshAll();
+})();
