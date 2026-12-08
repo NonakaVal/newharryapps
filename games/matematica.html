@@ -3,331 +3,255 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Matemática Simples — KanAcademy</title>
+  <meta name="description" content="Jogo educativo de soma e subtração visual para crianças.">
+  <title>Matemática Simples — KhanLike</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/games-style.css?v=20261202-2">
-  <script src="../assets/js/trail-curriculum.js?v=20261207-1"></script>
-  <script src="../assets/js/progress-store.js?v=20261207-1"></script>
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261207-4">
+  <link rel="stylesheet" href="../assets/css/games-style.css?v=20261207-4">
+  <script src="../assets/js/game-utils.js?v=20261207-4" defer></script>
+  <script src="../assets/js/trail-curriculum.js?v=20261207-4" defer></script>
+  <script src="../assets/js/progress-store.js?v=20261207-4" defer></script>
 </head>
 <body class="page-matematica">
 
-<div class="topbar">
+<header class="topbar">
   <a href="../index.html" class="back-link">⬅ Voltar</a>
-  <button id="diffToggle" class="diff-btn" onclick="toggleDiff()">Fácil (1-5)</button>
+  <button id="diffToggle" type="button" class="diff-btn">Fácil (1-5)</button>
   <div class="topbar-spacer"></div>
-  <button class="sound-toggle" id="soundToggle" aria-label="Desligar narração" title="Desligar narração" onclick="toggleSound()">🔊</button>
-</div>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-label="Desligar sons e narração" aria-pressed="true" title="Desligar sons e narração">🔊</button>
+</header>
 
-<div class="board-wrap">
-  <div class="operation-display" id="operationDisplay"></div>
-  <div class="options-container" id="optionsContainer"></div>
-</div>
+<main class="board-wrap">
+  <div class="math-card-shell">
+    <div class="operation-display" id="operationDisplay" aria-live="polite"></div>
+    <button type="button" id="repeatPromptBtn" class="speak-prompt-btn" aria-label="Ouvir conta novamente">🔊 Ouvir conta</button>
+  </div>
+  <div class="options-container" id="optionsContainer" role="group" aria-label="Opções de resposta"></div>
+</main>
 
-<div class="botbar">
+<footer class="botbar">
   <div class="progress-wrap">
     <span class="progress-label" id="progressLabel">0 / 5 rodadas</span>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
   </div>
-</div>
+</footer>
 
-<div class="win-overlay" id="winOverlay">
+<div class="win-overlay" id="winOverlay" aria-hidden="true">
   <div class="win-box">
     <div class="win-trophy">🏆</div>
     <h2>Você é um gênio da matemática!</h2>
-    <button class="win-btn" onclick="initGame()">Jogar Novamente</button>
+    <button type="button" class="win-btn" id="replayBtn">Jogar Novamente</button>
   </div>
 </div>
 
 <script>
-/* ── AUDIO ENGINE ── */
-var soundEnabled = true;
-var voiceEnabled = true;
-var audioCtx = null;
+document.addEventListener('DOMContentLoaded', () => {
+  const utils = window.KhanGameUtils;
+  const audio = utils.createAudioController({ defaultRate: 1.0, defaultPitch: 1.15 });
+  const trailCtx = window.KhanProgressStore?.setupTrailTopbar({ depthPrefix: '../' }) || { isTrail: false };
 
-function playTone(freq, dur, type) {
-  if (!soundEnabled) return;
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  var osc = audioCtx.createOscillator();
-  var gain = audioCtx.createGain();
-  osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.type = type || 'sine'; osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
-  osc.start(); osc.stop(audioCtx.currentTime + dur);
-}
+  const NUM_WORDS = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
+  const ITEM_EMOJIS = [
+    '🍎', '🍌', '🍊', '🍇', '🍓', '🍒', '🍑', '🥝',
+    '🍕', '🍰', '🧁', '🍪', '🍬', '🍩', '🍫', '🍭',
+    '⭐', '🌟', '🎈', '🎁', '🎀', '🌺', '🌻', '🌈',
+    '🐶', '🐱', '🐸', '🦋', '🐝', '🐞', '🐢', '🐰'
+  ];
+  const LEVELS = [
+    { id: 'facil',   name: 'Fácil (1-5)',    maxSum: 5,  allowSub: false },
+    { id: 'medio',   name: 'Médio (1-10)',   maxSum: 10, allowSub: true, maxSub: 5 },
+    { id: 'dificil', name: 'Difícil (1-10)', maxSum: 10, allowSub: true, maxSub: 10 }
+  ];
 
-var Sounds = {
-  correct: function() { playTone(600, 0.1); setTimeout(function() { playTone(800, 0.2); }, 100); },
-  wrong: function() { playTone(300, 0.2, 'triangle'); setTimeout(function() { playTone(250, 0.3, 'triangle'); }, 150); },
-  win: function() { [523, 659, 783, 1046].forEach(function(f, i) { setTimeout(function() { playTone(f, 0.3); }, i * 150); }); },
-  speak: function(text) {
-    if (!voiceEnabled || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = 'pt-BR'; u.rate = 1.0; u.pitch = 1.2; u.volume = 1;
-    window.speechSynthesis.speak(u);
-  }
-};
+  const TOTAL_ROUNDS = trailCtx.rounds || 5;
+  let currentLevelIdx = Math.max(0, LEVELS.findIndex(l => l.id === trailCtx.diff));
+  let currentRound = 0;
+  let currentPromptText = '';
+  let isLocked = false;
+  let mistakes = 0;
+  let stageReported = false;
+  let nextRoundTimer = null;
 
-function toggleSound() {
-  voiceEnabled = !voiceEnabled;
-  if (!voiceEnabled && window.speechSynthesis) {
-    window.speechSynthesis.cancel();
-  }
-  var btn = document.getElementById('soundToggle');
-  btn.textContent = voiceEnabled ? '🔊' : '🔇';
-  btn.setAttribute('aria-label', voiceEnabled ? 'Desligar narração' : 'Ligar narração');
-  btn.setAttribute('title', voiceEnabled ? 'Desligar narração' : 'Ligar narração');
-  btn.classList.toggle('muted', !voiceEnabled);
-}
+  const diffBtn = document.getElementById('diffToggle');
+  const soundBtn = document.getElementById('soundToggle');
+  const replayBtn = document.getElementById('replayBtn');
+  const winOverlay = document.getElementById('winOverlay');
 
-/* ── NUMBER WORDS ── */
-var NUM_WORDS = [
-  'zero', 'um', 'dois', 'três', 'quatro', 'cinco',
-  'seis', 'sete', 'oito', 'nove', 'dez'
-];
-
-/* ── EMOJIS ── */
-var ITEM_EMOJIS = [
-  '🍎', '🍌', '🍊', '🍇', '🍓', '🍒', '🍑', '🥝',
-  '🍕', '🍰', '🧁', '🍪', '🍬', '🍩', '🍫', '🍭',
-  '⭐', '🌟', '🎈', '🎁', '🎀', '🌺', '🌻', '🌈',
-  '🐶', '🐱', '🐸', '🦋', '🐝', '🐞', '🐢', '🐰'
-];
-
-/* ── LEVELS ── */
-var LEVELS = [
-  { id: 'facil',   name: 'Fácil (1-5)',     maxSum: 5,  allowSub: false },
-  { id: 'medio',   name: 'Médio (1-10)',    maxSum: 10, allowSub: true, maxSub: 5 },
-  { id: 'dificil', name: 'Difícil (1-10)',  maxSum: 10, allowSub: true, maxSub: 10 }
-];
-
-var trailCtx = (window.KhanProgressStore && window.KhanProgressStore.setupTrailTopbar({ depthPrefix: '../' })) || { isTrail: false };
-var currentLevelIdx = 0;
-var TOTAL_ROUNDS = trailCtx.rounds || 5;
-var currentRound = 0;
-var isLocked = false;
-var mistakes = 0;
-var stageReported = false;
-
-var matchedIdx = LEVELS.findIndex(function(l) { return l.id === trailCtx.diff; });
-if (matchedIdx >= 0) currentLevelIdx = matchedIdx;
-document.getElementById('diffToggle').textContent = LEVELS[currentLevelIdx].name;
-if (trailCtx.isTrail) {
-  document.getElementById('diffToggle').disabled = true;
-}
-
-function toggleDiff() {
-  currentLevelIdx = (currentLevelIdx + 1) % LEVELS.length;
-  document.getElementById('diffToggle').textContent = LEVELS[currentLevelIdx].name;
-  initGame();
-}
-
-/* ── OPERATION GENERATOR ── */
-function generateOperation() {
-  var level = LEVELS[currentLevelIdx];
-  var isSub = level.allowSub && Math.random() < 0.4;
-  var a, b, result;
-
-  if (isSub) {
-    b = Math.floor(Math.random() * (level.maxSub - 1)) + 1;
-    a = b + Math.floor(Math.random() * (level.maxSub - b)) + 1;
-    result = a - b;
-  } else {
-    result = Math.floor(Math.random() * (level.maxSum - 2)) + 2;
-    a = Math.floor(Math.random() * (result - 1)) + 1;
-    b = result - a;
+  diffBtn.textContent = LEVELS[currentLevelIdx].name;
+  if (trailCtx.isTrail) {
+    diffBtn.disabled = true;
+    diffBtn.title = 'Dificuldade definida pela etapa da trilha';
   }
 
-  return { a: a, b: b, op: isSub ? '-' : '+', result: result };
-}
+  function generateOperation() {
+    const level = LEVELS[currentLevelIdx];
+    const isSub = level.allowSub && Math.random() < 0.4;
+    let a, b, result;
 
-/* ── RENDER OPERATION ── */
-function renderOperation(op) {
-  var emoji = ITEM_EMOJIS[Math.floor(Math.random() * ITEM_EMOJIS.length)];
-  var display = document.getElementById('operationDisplay');
-  display.innerHTML = '';
+    if (isSub) {
+      b = Math.floor(Math.random() * (level.maxSub - 1)) + 1;
+      a = b + Math.floor(Math.random() * (level.maxSub - b)) + 1;
+      result = a - b;
+    } else {
+      result = Math.floor(Math.random() * (level.maxSum - 2)) + 2;
+      a = Math.floor(Math.random() * (result - 1)) + 1;
+      b = result - a;
+    }
+    return { a, b, op: isSub ? '-' : '+', result };
+  }
 
-  /* Group 1: a items */
-  var group1 = document.createElement('div');
-  group1.className = 'emoji-group';
-  if (op.op === '-' && op.a > 5) {
-    for (var i = 0; i < op.a; i++) {
-      var span = document.createElement('span');
-      span.className = 'op-emoji' + (i >= op.b ? ' dimmed' : '');
+  function buildEmojiGroup(count, emoji, extraClass = '', dimAfter = null) {
+    const group = document.createElement('div');
+    group.className = 'emoji-group';
+    for (let i = 0; i < count; i++) {
+      const span = document.createElement('span');
+      const dimmed = dimAfter !== null && i >= dimAfter ? ' dimmed' : '';
+      span.className = `op-emoji${extraClass ? ` ${extraClass}` : ''}${dimmed}`;
       span.textContent = emoji;
-      span.style.animationDelay = (i * 0.05) + 's';
-      group1.appendChild(span);
+      span.style.animationDelay = `${i * 0.05}s`;
+      group.appendChild(span);
     }
-  } else {
-    for (var i = 0; i < op.a; i++) {
-      var span = document.createElement('span');
-      span.className = 'op-emoji';
-      span.textContent = emoji;
-      span.style.animationDelay = (i * 0.05) + 's';
-      group1.appendChild(span);
-    }
+    return group;
   }
 
-  /* Operator sign */
-  var opSign = document.createElement('div');
-  opSign.className = 'op-sign';
-  opSign.textContent = op.op === '+' ? '+' : '−';
+  function renderOperation(op) {
+    const emoji = utils.pickRandom(ITEM_EMOJIS);
+    const display = document.getElementById('operationDisplay');
+    display.innerHTML = '';
+    display.setAttribute('aria-label', `${op.a} ${op.op === '+' ? 'mais' : 'menos'} ${op.b} igual a quanto?`);
 
-  /* Group 2: b items (only for addition; for subtraction, show b items being removed) */
-  var group2 = document.createElement('div');
-  group2.className = 'emoji-group';
-  if (op.op === '+') {
-    for (var i = 0; i < op.b; i++) {
-      var span = document.createElement('span');
-      span.className = 'op-emoji';
-      span.textContent = emoji;
-      span.style.animationDelay = (i * 0.05) + 's';
-      group2.appendChild(span);
-    }
-  } else {
-    /* Subtraction: show the b items that are taken away */
-    for (var i = 0; i < op.b; i++) {
-      var span = document.createElement('span');
-      span.className = 'op-emoji removed';
-      span.textContent = emoji;
-      span.style.animationDelay = (i * 0.05) + 's';
-      group2.appendChild(span);
-    }
+    const group1 = buildEmojiGroup(op.a, emoji, '', op.op === '-' && op.a > 5 ? op.b : null);
+    const opSign = document.createElement('div');
+    opSign.className = 'op-sign';
+    opSign.textContent = op.op === '+' ? '+' : '−';
+
+    const group2 = buildEmojiGroup(op.b, emoji, op.op === '-' ? 'removed' : '');
+
+    const equals = document.createElement('div');
+    equals.className = 'op-sign';
+    equals.textContent = '=';
+
+    const question = document.createElement('div');
+    question.className = 'op-result';
+    question.textContent = '?';
+
+    display.append(group1, opSign, group2, equals, question);
   }
 
-  /* Equals + question */
-  var equals = document.createElement('div');
-  equals.className = 'op-sign';
-  equals.textContent = '=';
-
-  var question = document.createElement('div');
-  question.className = 'op-result';
-  question.textContent = '?';
-
-  display.appendChild(group1);
-  display.appendChild(opSign);
-  display.appendChild(group2);
-  display.appendChild(equals);
-  display.appendChild(question);
-}
-
-/* ── GAME LOGIC ── */
-function initGame() {
-  currentRound = 0;
-  mistakes = 0;
-  stageReported = false;
-  isLocked = false;
-  document.getElementById('winOverlay').classList.remove('show');
-  updateProgress();
-  nextRound();
-}
-
-function nextRound() {
-  if (currentRound >= TOTAL_ROUNDS) {
-    Sounds.win();
-    document.getElementById('winOverlay').classList.add('show');
-    spawnParticles();
-    if (trailCtx.isTrail && !stageReported && window.KhanProgressStore) {
-      stageReported = true;
-      var earned = mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
-      var accuracy = Math.round((TOTAL_ROUNDS / (TOTAL_ROUNDS + mistakes)) * 100);
-      var winBtn = document.querySelector('#winOverlay .win-btn');
-      if (winBtn) winBtn.style.display = 'none';
-      window.KhanProgressStore.renderTrailWinExtension({
-        container: document.querySelector('#winOverlay .win-box'),
-        stageId: trailCtx.stageId,
-        starsEarned: earned,
-        accuracy: accuracy,
-        difficulty: LEVELS[currentLevelIdx].name,
-        detail: TOTAL_ROUNDS + ' rodadas · ' + accuracy + '% precisão',
-        depthPrefix: '../',
-        onReplay: initGame
-      });
-    }
-    return;
+  function updateProgress() {
+    const pct = (currentRound / TOTAL_ROUNDS) * 100;
+    document.getElementById('progressFill').style.width = `${pct}%`;
+    document.getElementById('progressLabel').textContent = `${currentRound} / ${TOTAL_ROUNDS} rodadas`;
   }
 
-  isLocked = false;
-  var op = generateOperation();
-
-  /* Render visual operation */
-  renderOperation(op);
-
-  /* Narrate */
-  var aWord = NUM_WORDS[op.a];
-  var bWord = NUM_WORDS[op.b];
-  var opWord = op.op === '+' ? 'mais' : 'menos';
-  Sounds.speak(aWord + ' ' + opWord + ' ' + bWord + ', igual a quanto?');
-
-  /* Generate options */
-  var options = new Set([op.result]);
-  while (options.size < 4) {
-    var offset = Math.floor(Math.random() * 5) - 2;
-    var wrong = op.result + offset;
-    if (wrong !== op.result && wrong >= 0 && wrong <= 10) options.add(wrong);
-  }
-
-  var optArr = Array.from(options).sort(function() { return Math.random() - 0.5; });
-
-  var container = document.getElementById('optionsContainer');
-  container.innerHTML = '';
-
-  optArr.forEach(function(num) {
-    var btn = document.createElement('button');
-    btn.className = 'opt-btn';
-    btn.textContent = num;
-    btn.addEventListener('click', function() {
-      handleAnswer(num, op.result, btn);
-    });
-    container.appendChild(btn);
-  });
-}
-
-function handleAnswer(num, correct, btn) {
-  if (isLocked) return;
-
-  if (num === correct) {
-    isLocked = true;
-    Sounds.correct();
-
-    var word = NUM_WORDS[correct];
-    setTimeout(function() { Sounds.speak(word + '! Muito bem!'); }, 150);
-
-    btn.classList.add('correct');
-    currentRound++;
+  function initGame() {
+    clearTimeout(nextRoundTimer);
+    nextRoundTimer = null;
+    currentRound = 0;
+    mistakes = 0;
+    stageReported = false;
+    isLocked = false;
+    winOverlay.classList.remove('show');
+    winOverlay.setAttribute('aria-hidden', 'true');
+    const summary = winOverlay.querySelector('.trail-win-summary');
+    if (summary) summary.remove();
+    replayBtn.style.display = '';
     updateProgress();
-    setTimeout(nextRound, 1000);
-  } else {
-    mistakes++;
-    Sounds.wrong();
-    btn.classList.add('wrong');
-    setTimeout(function() { btn.classList.remove('wrong'); }, 500);
+    nextRound();
   }
-}
 
-function updateProgress() {
-  var pct = (currentRound / TOTAL_ROUNDS) * 100;
-  document.getElementById('progressFill').style.width = pct + '%';
-  document.getElementById('progressLabel').textContent = currentRound + ' / ' + TOTAL_ROUNDS + ' rodadas';
-}
+  function nextRound() {
+    if (currentRound >= TOTAL_ROUNDS) {
+      audio.win();
+      winOverlay.classList.add('show');
+      winOverlay.setAttribute('aria-hidden', 'false');
+      utils.spawnParticles({ count: 20, spread: 500, durationMs: 1500 });
 
-function spawnParticles() {
-  for (var i = 0; i < 20; i++) {
-    var el = document.createElement('div');
-    el.className = 'particle';
-    el.textContent = ['✨', '⭐', '🌟', '🎉', '💫', '🎈'][Math.floor(Math.random() * 6)];
-    var dx = (Math.random() - 0.5) * 500;
-    var dy = (Math.random() - 0.5) * 500;
-    var rot = (Math.random() - 0.5) * 720 + 'deg';
-    el.style.cssText = 'left:50%;top:50%;--dest:translate(' + dx + 'px,' + dy + 'px);--rot:' + rot + ';animation-delay:' + (Math.random() * 300) + 'ms';
-    document.body.appendChild(el);
-    setTimeout(function() { el.remove(); }, 1500);
+      if (trailCtx.isTrail && !stageReported && window.KhanProgressStore) {
+        stageReported = true;
+        const earned = mistakes <= 1 ? 3 : mistakes <= 3 ? 2 : 1;
+        const accuracy = Math.round((TOTAL_ROUNDS / (TOTAL_ROUNDS + mistakes)) * 100);
+        replayBtn.style.display = 'none';
+        window.KhanProgressStore.renderTrailWinExtension({
+          container: winOverlay.querySelector('.win-box'),
+          stageId: trailCtx.stageId,
+          starsEarned: earned,
+          accuracy,
+          difficulty: LEVELS[currentLevelIdx].name,
+          detail: `${TOTAL_ROUNDS} rodadas · ${accuracy}% precisão`,
+          depthPrefix: '../',
+          onReplay: initGame
+        });
+      }
+      return;
+    }
+
+    isLocked = false;
+    const op = generateOperation();
+    renderOperation(op);
+
+    const aWord = NUM_WORDS[op.a];
+    const bWord = NUM_WORDS[op.b];
+    const opWord = op.op === '+' ? 'mais' : 'menos';
+    currentPromptText = `${aWord} ${opWord} ${bWord}, igual a quanto?`;
+    audio.speak(currentPromptText);
+
+    const options = new Set([op.result]);
+    while (options.size < 4) {
+      const offset = Math.floor(Math.random() * 5) - 2;
+      const wrong = op.result + offset;
+      if (wrong !== op.result && wrong >= 0 && wrong <= 10) options.add(wrong);
+    }
+
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+    utils.shuffleArray(Array.from(options)).forEach(num => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn';
+      btn.textContent = String(num);
+      btn.setAttribute('aria-label', `Responder ${num}`);
+      btn.addEventListener('click', () => handleAnswer(num, op.result, btn));
+      container.appendChild(btn);
+    });
   }
-}
 
-initGame();
+  function handleAnswer(num, correct, btn) {
+    if (isLocked) return;
+
+    if (num === correct) {
+      isLocked = true;
+      audio.correct();
+      const word = NUM_WORDS[correct];
+      setTimeout(() => audio.speak(`${word}! Muito bem!`), 150);
+      btn.classList.add('correct');
+      currentRound++;
+      updateProgress();
+      nextRoundTimer = setTimeout(nextRound, 1450);
+    } else {
+      mistakes++;
+      audio.wrong();
+      audio.speak('Quase! Conte novamente.');
+      btn.classList.add('wrong');
+      setTimeout(() => btn.classList.remove('wrong'), 500);
+    }
+  }
+
+  diffBtn.addEventListener('click', () => {
+    if (trailCtx.isTrail) return;
+    currentLevelIdx = (currentLevelIdx + 1) % LEVELS.length;
+    diffBtn.textContent = LEVELS[currentLevelIdx].name;
+    initGame();
+  });
+
+  soundBtn.addEventListener('click', () => audio.toggle(soundBtn));
+  document.getElementById('repeatPromptBtn')?.addEventListener('click', () => {
+    if (currentPromptText) audio.speak(currentPromptText);
+  });
+  replayBtn.addEventListener('click', initGame);
+
+  initGame();
+});
 </script>
-
 </body>
 </html>

@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trilha educativa infantil com jogos de alfabeto, iniciais, contagem, matemática e memória.">
   <title>KhanLike — Trilha de Aprendizado</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/index-style.css?v=20261207-2">
-  <script src="assets/js/trail-curriculum.js?v=20261207-2" defer></script>
-  <script src="assets/js/progress-store.js?v=20261207-2" defer></script>
-  <script src="assets/js/trail-app.js?v=20261207-2" defer></script>
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261207-6">
+  <link rel="stylesheet" href="assets/css/index-style.css?v=20261207-6">
+  <script src="assets/js/trail-curriculum.js?v=20261207-6" defer></script>
+  <script src="assets/js/progress-store.js?v=20261207-6" defer></script>
+  <script src="assets/js/trail-app.js?v=20261207-6" defer></script>
 </head>
 <body>
 <div class="stars-bg" id="starsBg" aria-hidden="true"></div>
@@ -24,7 +26,7 @@
     </div>
     <div class="hud-stats">
       <span class="hud-pill" title="Constância (dias seguidos)">🔥 <span id="hudStreak">0</span></span>
-      <button type="button" class="hud-pill" id="hudStarsBtn" title="Estrelas disponíveis">⭐ <span id="hudStars">0</span></button>
+      <button type="button" class="hud-pill" id="hudStarsBtn" title="Trocar estrelas por roupas e recompensas">⭐ <span id="hudStars">0</span></button>
       <button type="button" class="hud-pill" id="hudTrophiesBtn" title="Troféus disponíveis / conquistados">🏆 <span id="hudTrophies">0</span></button>
       <button type="button" class="hud-pill hud-cta" id="openRewardsBtn">🎁 Pais &amp; Prêmios</button>
     </div>
@@ -73,6 +75,10 @@
           <div class="continue-kicker" id="continueKicker">Sua Jornada</div>
           <h1 class="continue-title" id="continueTitle">Carregando trilha...</h1>
           <p class="continue-sub" id="continueSub">Avance etapa por etapa para ganhar estrelas, XP e troféus.</p>
+          <div class="journey-progress-row" aria-label="Progresso total da jornada">
+            <div class="journey-progress-track"><div class="journey-progress-fill" id="journeyProgressFill"></div></div>
+            <span class="journey-progress-label" id="journeyProgressLabel">0 / 39 etapas</span>
+          </div>
         </div>
       </div>
       <a href="#" class="continue-btn" id="continueBtn">▶ Continuar</a>
@@ -135,14 +141,14 @@
     </section>
   </div>
 
-  <!-- ABA 2: COLECIONÁVEIS -->
-  <section id="tabShop" class="tab-panel-card" hidden aria-label="Loja de Colecionáveis">
+  <!-- ABA 2: RECOMPENSAS -->
+  <section id="tabShop" class="tab-panel-card" hidden aria-label="Recompensas e Roupas">
     <div class="shop-hero">
       <div style="display:flex;align-items:center;gap:14px;">
         <div id="shopAvatarMount"></div>
         <div>
-          <h2 style="font-size:1.3rem;font-weight:900;">🛍️ Loja de Colecionáveis</h2>
-          <p style="font-size:0.86rem;font-weight:700;color:#475569;">Troque suas estrelas e troféus por instrumentos, roupas e chapéus!</p>
+          <h2 style="font-size:1.3rem;font-weight:900;">🎁 Troca de Recompensas</h2>
+          <p style="font-size:0.86rem;font-weight:700;color:#475569;">Troque suas estrelas e troféus por roupas para seu personagem, acessórios, instrumentos e prêmios!</p>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -151,13 +157,14 @@
       </div>
     </div>
     <div id="shopCategoriesMount"></div>
+    <div id="shopRealRewardsMount"></div>
   </section>
 
   <!-- ABA 3: PERSONAGEM -->
   <section id="tabProfile" class="tab-panel-card" hidden aria-label="Meu Personagem">
     <div id="profileSummaryMount"></div>
     <div>
-      <h3 class="shop-category-title">🎒 Minha Coleção</h3>
+      <h3 class="shop-category-title">👔 Guarda-Roupa &amp; Coleção</h3>
       <div id="profileCollectionMount" class="shop-grid"></div>
     </div>
     <div>
@@ -170,12 +177,12 @@
   </section>
 </div>
 
-<footer>Complete cada etapa ouvindo as historinhas para ganhar estrelas, troféus e equipar seu personagem!</footer>
+<footer>Complete cada desafio ouvindo as historinhas para ganhar estrelas, troféus e vestir seu personagem!</footer>
 
-<nav class="bottom-nav" id="bottomNav" aria-label="Navegação principal">
-  <button type="button" class="bottom-tab-btn is-active" data-tab="trail">🗺️ Trilha</button>
-  <button type="button" class="bottom-tab-btn" data-tab="shop">🛍️ Colecionáveis</button>
-  <button type="button" class="bottom-tab-btn" data-tab="profile">🧸 Personagem</button>
+<nav class="bottom-nav" id="bottomNav" aria-label="Navegação principal" role="tablist">
+  <button type="button" class="bottom-tab-btn is-active" data-tab="trail" role="tab" aria-selected="true">🎯 Desafios</button>
+  <button type="button" class="bottom-tab-btn" data-tab="shop" role="tab" aria-selected="false">🎁 Recompensas</button>
+  <button type="button" class="bottom-tab-btn" data-tab="profile" role="tab" aria-selected="false">🧸 Personagem</button>
 </nav>
 
 <dialog id="chestDialog" class="trail-dialog" aria-labelledby="chestDialogTitle">
@@ -258,19 +265,5 @@
 </dialog>
 
 <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
-
-<script>
-  const bg = document.getElementById('starsBg');
-  const em = ['⭐','✨','💫','🌟','🎈','🌈'];
-  for (let i = 0; i < 20; i++) {
-    const s = document.createElement('div');
-    s.className = 'star';
-    s.textContent = em[Math.floor(Math.random() * em.length)];
-    s.style.left = Math.random() * 100 + '%';
-    s.style.top = Math.random() * 100 + '%';
-    s.style.animationDelay = (Math.random() * 3) + 's';
-    bg.appendChild(s);
-  }
-</script>
 </body>
 </html>

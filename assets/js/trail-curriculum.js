@@ -518,25 +518,28 @@
     { id: 'orange', label: 'Laranja', hex: '#FF9600' }
   ];
 
-  // 14 Colecionáveis inspirados no PDF (ordem: instrumentos, roupas, chapéus)
+  // Roupas, chapéus e instrumentos para troca de recompensas
   // Sem gargalo de troféus: 6 unidades dão 6 troféus; os 3 itens raros somam 2+2+2 = 6 troféus!
   const SHOP_ITEMS = [
-    { id: 'violao', name: 'Violão da Vivi', emoji: '🎸', slot: 'instrument', costStars: 30, costTrophies: 0, desc: 'Da historinha da letra V.' },
-    { id: 'microfone', name: 'Microfone de Karaokê', emoji: '🎤', slot: 'instrument', costStars: 35, costTrophies: 0, desc: 'Karaokê é palavra da letra K.' },
-    { id: 'guitarra', name: 'Guitarra do Guto', emoji: '🎶', slot: 'instrument', costStars: 40, costTrophies: 0, desc: 'Do show de Guto e Gigi, letra G.' },
-    { id: 'xilofone', name: 'Xilofone do Xandi', emoji: '🎼', slot: 'instrument', costStars: 50, costTrophies: 0, desc: 'Xilofone é palavra da letra X.' },
-    { id: 'tambor', name: 'Tambor da Turma', emoji: '🥁', slot: 'instrument', costStars: 55, costTrophies: 0, desc: 'Para marcar o ritmo da turma.' },
-
+    { id: 'camiseta-aventura', name: 'Camiseta Aventura', emoji: '👕', slot: 'outfit', costStars: 10, costTrophies: 0, desc: 'Sua primeira roupa de explorador!' },
+    { id: 'vestido-estrelas', name: 'Vestido das Estrelas', emoji: '👗', slot: 'outfit', costStars: 15, costTrophies: 0, desc: 'Brilha quando você acerta os desafios.' },
+    { id: 'jaqueta-turma', name: 'Jaqueta da Turma', emoji: '🧥', slot: 'outfit', costStars: 20, costTrophies: 0, desc: 'Para aventuras em qualquer clima.' },
     { id: 'cachecol', name: 'Cachecol Arco-Íris', emoji: '🧣', slot: 'outfit', costStars: 30, costTrophies: 0, desc: 'Como o arco-íris da Amora (letra A).' },
     { id: 'foguete', name: 'Mochila de Foguete', emoji: '🚀', slot: 'outfit', costStars: 45, costTrophies: 0, desc: 'Foguete é palavra da letra F.' },
     { id: 'capa', name: 'Capa de Super-Herói', emoji: '🦸', slot: 'outfit', costStars: 60, costTrophies: 0, desc: 'Para voar entre as unidades.' },
     { id: 'dinossauro', name: 'Fantasia de Dinossauro', emoji: '🦖', slot: 'outfit', costStars: 0, costTrophies: 2, desc: 'Dinossauro é palavra da letra D.' },
     { id: 'astronauta', name: 'Traje de Astronauta', emoji: '👩‍🚀', slot: 'outfit', costStars: 0, costTrophies: 2, desc: 'A recompensa máxima da trilha.' },
 
-    { id: 'bone', name: 'Boné Vermelho', emoji: '🧢', slot: 'hat', costStars: 20, costTrophies: 0, desc: 'O item mais acessível — a primeira compra chega cedo!' },
+    { id: 'bone', name: 'Boné Vermelho', emoji: '🧢', slot: 'hat', costStars: 20, costTrophies: 0, desc: 'Estilo clássico de explorador!' },
     { id: 'oculos', name: 'Óculos de Sol', emoji: '🕶️', slot: 'hat', costStars: 25, costTrophies: 0, desc: 'Direto da letra O, de Óculos.' },
     { id: 'cartola', name: 'Cartola Brilhante', emoji: '🎩', slot: 'hat', costStars: 40, costTrophies: 0, desc: 'Para o grande show final.' },
-    { id: 'coroa', name: 'Coroa de Diamante', emoji: '👑', slot: 'hat', costStars: 0, costTrophies: 2, desc: 'Diamante é palavra da letra D.' }
+    { id: 'coroa', name: 'Coroa de Diamante', emoji: '👑', slot: 'hat', costStars: 0, costTrophies: 2, desc: 'Diamante é palavra da letra D.' },
+
+    { id: 'violao', name: 'Violão da Vivi', emoji: '🎸', slot: 'instrument', costStars: 30, costTrophies: 0, desc: 'Da historinha da letra V.' },
+    { id: 'microfone', name: 'Microfone de Karaokê', emoji: '🎤', slot: 'instrument', costStars: 35, costTrophies: 0, desc: 'Karaokê é palavra da letra K.' },
+    { id: 'guitarra', name: 'Guitarra do Guto', emoji: '🎶', slot: 'instrument', costStars: 40, costTrophies: 0, desc: 'Do show de Guto e Gigi, letra G.' },
+    { id: 'xilofone', name: 'Xilofone do Xandi', emoji: '🎼', slot: 'instrument', costStars: 50, costTrophies: 0, desc: 'Xilofone é palavra da letra X.' },
+    { id: 'tambor', name: 'Tambor da Turma', emoji: '🥁', slot: 'instrument', costStars: 55, costTrophies: 0, desc: 'Para marcar o ritmo da turma.' }
   ];
 
   const ALL_STAGES = [];

@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alfabeto Divertido — KanAcademy</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/games-style.css?v=20261202-7">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore todas as letras do alfabeto A a Z com livros interativos.">
+  <title>Alfabeto Divertido — KhanLike</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261207-4">
+  <link rel="stylesheet" href="../assets/css/games-style.css?v=20261207-4">
+  <script src="../assets/js/game-utils.js?v=20261207-4" defer></script>
 </head>
 <body class="page-alfabeto">
 <header class="topbar">
@@ -24,172 +26,39 @@
 </main>
 
 <script>
-  const alphabetData = [
-    { letter: 'A', examples: [
-      { word: 'Abelha', emoji: '🐝' },
-      { word: 'Avião', emoji: '✈️' },
-      { word: 'Aranha', emoji: '🕷️' }
-    ]},
-    { letter: 'B', examples: [
-      { word: 'Bola', emoji: '⚽' },
-      { word: 'Banana', emoji: '🍌' },
-      { word: 'Borboleta', emoji: '🦋' }
-    ]},
-    { letter: 'C', examples: [
-      { word: 'Cachorro', emoji: '🐶' },
-      { word: 'Casa', emoji: '🏠' },
-      { word: 'Coração', emoji: '❤️' }
-    ]},
-    { letter: 'D', examples: [
-      { word: 'Dado', emoji: '🎲' },
-      { word: 'Dinossauro', emoji: '🦖' },
-      { word: 'Diamante', emoji: '💎' }
-    ]},
-    { letter: 'E', examples: [
-      { word: 'Elefante', emoji: '🐘' },
-      { word: 'Estrela', emoji: '⭐' },
-      { word: 'Escova', emoji: '🪥' }
-    ]},
-    { letter: 'F', examples: [
-      { word: 'Foguete', emoji: '🚀' },
-      { word: 'Flor', emoji: '🌸' },
-      { word: 'Foca', emoji: '🦭' }
-    ]},
-    { letter: 'G', examples: [
-      { word: 'Gato', emoji: '🐱' },
-      { word: 'Girafa', emoji: '🦒' },
-      { word: 'Guitarra', emoji: '🎸' }
-    ]},
-    { letter: 'H', examples: [
-      { word: 'Helicóptero', emoji: '🚁' },
-      { word: 'Hospital', emoji: '🏥' },
-      { word: 'Hambúrguer', emoji: '🍔' }
-    ]},
-    { letter: 'I', examples: [
-      { word: 'Ilha', emoji: '🏝️' },
-      { word: 'Iguana', emoji: '🦎' },
-      { word: 'Iogurte', emoji: '🍦' }
-    ]},
-    { letter: 'J', examples: [
-      { word: 'Jacaré', emoji: '🐊' },
-      { word: 'Janela', emoji: '🪟' },
-      { word: 'Joaninha', emoji: '🐞' }
-    ]},
-    { letter: 'K', examples: [
-      { word: 'Kiwi', emoji: '🥝' },
-      { word: 'Karaokê', emoji: '🎤' },
-      { word: 'Kart', emoji: '🏎️' }
-    ]},
-    { letter: 'L', examples: [
-      { word: 'Leão', emoji: '🦁' },
-      { word: 'Lua', emoji: '🌙' },
-      { word: 'Lápis', emoji: '✏️' }
-    ]},
-    { letter: 'M', examples: [
-      { word: 'Macaco', emoji: '🐵' },
-      { word: 'Maçã', emoji: '🍎' },
-      { word: 'Moto', emoji: '🏍️' }
-    ]},
-    { letter: 'N', examples: [
-      { word: 'Nuvem', emoji: '☁️' },
-      { word: 'Navio', emoji: '🚢' },
-      { word: 'Nariz', emoji: '👃' }
-    ]},
-    { letter: 'O', examples: [
-      { word: 'Ovelha', emoji: '🐑' },
-      { word: 'Ovo', emoji: '🥚' },
-      { word: 'Óculos', emoji: '👓' }
-    ]},
-    { letter: 'P', examples: [
-      { word: 'Pato', emoji: '🦆' },
-      { word: 'Pipoca', emoji: '🍿' },
-      { word: 'Peixe', emoji: '🐟' }
-    ]},
-    { letter: 'Q', examples: [
-      { word: 'Queijo', emoji: '🧀' },
-      { word: 'Quadro', emoji: '🖼️' },
-      { word: 'Quati', emoji: '🦝' }
-    ]},
-    { letter: 'R', examples: [
-      { word: 'Robô', emoji: '🤖' },
-      { word: 'Rato', emoji: '🐭' },
-      { word: 'Relógio', emoji: '⏰' }
-    ]},
-    { letter: 'S', examples: [
-      { word: 'Sapo', emoji: '🐸' },
-      { word: 'Sol', emoji: '☀️' },
-      { word: 'Sorvete', emoji: '🍨' }
-    ]},
-    { letter: 'T', examples: [
-      { word: 'Trem', emoji: '🚆' },
-      { word: 'Tigre', emoji: '🐯' },
-      { word: 'Telefone', emoji: '📞' }
-    ]},
-    { letter: 'U', examples: [
-      { word: 'Uva', emoji: '🍇' },
-      { word: 'Urso', emoji: '🐻' },
-      { word: 'Unicórnio', emoji: '🦄' }
-    ]},
-    { letter: 'V', examples: [
-      { word: 'Vaca', emoji: '🐮' },
-      { word: 'Violão', emoji: '🎸' },
-      { word: 'Vela', emoji: '🕯️' }
-    ]},
-    { letter: 'W', examples: [
-      { word: 'Wafer', emoji: '🧇' },
-      { word: 'Web', emoji: '🌐' },
-      { word: 'Walkie-talkie', emoji: '📻' }
-    ]},
-    { letter: 'X', examples: [
-      { word: 'Xícara', emoji: '☕' },
-      { word: 'Xadrez', emoji: '♟️' },
-      { word: 'Xilofone', emoji: '🎼' }
-    ]},
-    { letter: 'Y', examples: [
-      { word: 'Yin Yang', emoji: '☯️' },
-      { word: 'Yoga', emoji: '🧘' },
-      { word: 'Yakult', emoji: '🥤' }
-    ]},
-    { letter: 'Z', examples: [
-      { word: 'Zebra', emoji: '🦓' },
-      { word: 'Zíper', emoji: '🤐' },
-      { word: 'Zangão', emoji: '🐝' }
-    ]}
-  ];
-
-
-
+document.addEventListener('DOMContentLoaded', () => {
+  const utils = window.KhanGameUtils;
   const gridContainer = document.getElementById('alphabetGrid');
-  function initGame() {
-    alphabetData.forEach(item => {
-      const btn = document.createElement('button');
-      btn.className = 'letter-btn';
-      btn.type = 'button';
-      btn.setAttribute('aria-label', `Abrir o Livro Mágico da Letra ${item.letter}`);
-      btn.title = `Abrir o Livro Mágico da Letra ${item.letter}`;
-      const icon = document.createElement('span');
-      icon.className = 'letter-icon-wrap';
-      icon.setAttribute('aria-hidden', 'true');
-      const image = document.createElement('img');
-      image.src = `../assets/Icons/webp/letra-${item.letter.toLowerCase()}.webp`;
-      image.alt = '';
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      icon.appendChild(image);
-      const label = document.createElement('span');
-      label.className = 'letter-btn-label';
-      label.textContent = item.letter;
-      btn.append(icon, label);
-      btn.addEventListener('click', () => handleLetterClick(item));
-      gridContainer.appendChild(btn);
+
+  utils.ALPHABET_CATALOG.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'letter-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', `Abrir o Livro Mágico da Letra ${item.letter}`);
+    btn.title = `Abrir o Livro Mágico da Letra ${item.letter}`;
+
+    const icon = document.createElement('span');
+    icon.className = 'letter-icon-wrap';
+    icon.setAttribute('aria-hidden', 'true');
+
+    const image = document.createElement('img');
+    image.src = utils.getLetterWebpPath(item.letter);
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    icon.appendChild(image);
+
+    const label = document.createElement('span');
+    label.className = 'letter-btn-label';
+    label.textContent = item.letter;
+
+    btn.append(icon, label);
+    btn.addEventListener('click', () => {
+      window.location.assign(`./lettercases/letter-${item.letter.toLowerCase()}.html`);
     });
-  }
-
-  function handleLetterClick(data) {
-    window.location.assign(`./lettercases/letter-${data.letter.toLowerCase()}.html`);
-  }
-
-  initGame();
+    gridContainer.appendChild(btn);
+  });
+});
 </script>
 </body>
 </html>

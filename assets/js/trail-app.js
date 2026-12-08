@@ -52,6 +52,19 @@
     document.getElementById('hudTrophies').textContent = `${state.trophiesBalance} (${Object.keys(state.trophies).length}/${curriculum.UNITS.length})`;
   }
 
+  function updateCreatorPreview(state = store.getState()) {
+    const nameInput = document.getElementById('creatorNameInput');
+    const previewMount = document.getElementById('creatorPreviewAvatar');
+    if (!nameInput || !previewMount) return;
+    const previewProfile = {
+      name: nameInput.value.trim() || 'Explorador',
+      avatarId: draftAvatarId,
+      colorHex: draftColorHex,
+      equipped: state.profile?.equipped || { hat: null, outfit: null, instrument: null }
+    };
+    previewMount.innerHTML = store.renderCharacterHtml(previewProfile, 118, '');
+  }
+
   function renderCreator(state) {
     const creatorView = document.getElementById('characterCreatorView');
     const bottomNav = document.getElementById('bottomNav');
@@ -90,13 +103,7 @@
       draftColorHex = state.profile?.colorHex || '#58CC02';
     }
 
-    const previewProfile = {
-      name: nameInput.value.trim() || 'Explorador',
-      avatarId: draftAvatarId,
-      colorHex: draftColorHex,
-      equipped: state.profile?.equipped || { hat: null, outfit: null, instrument: null }
-    };
-    document.getElementById('creatorPreviewAvatar').innerHTML = store.renderCharacterHtml(previewProfile, 118, '');
+    updateCreatorPreview(state);
 
     const avatarGrid = document.getElementById('creatorAvatarGrid');
     avatarGrid.innerHTML = '';
@@ -162,6 +169,14 @@
     const avatarMount = document.getElementById('continueAvatarMount');
     if (avatarMount) avatarMount.innerHTML = store.renderCharacterHtml(state.profile, 72, '');
 
+    const totalStages = curriculum.ALL_STAGES.length;
+    const completedCount = Object.values(state.stages).filter(s => s.completed).length;
+    const pct = totalStages ? Math.round((completedCount / totalStages) * 100) : 0;
+    const fillEl = document.getElementById('journeyProgressFill');
+    const lblEl = document.getElementById('journeyProgressLabel');
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    if (lblEl) lblEl.textContent = `${completedCount} / ${totalStages} etapas (${pct}%)`;
+
     if (target.kind === 'stage') {
       kickerEl.textContent = `Unidade ${target.unit.number} · Próxima Etapa`;
       titleEl.textContent = `${target.stage.displayIcon || target.stage.icon || '🎯'} ${target.stage.title}`;
@@ -183,7 +198,7 @@
       kickerEl.textContent = 'Jornada Concluída!';
       titleEl.textContent = '👑 Todas as unidades completas!';
       subEl.textContent = 'Repita etapas para ganhar mais estrelas e completar sua coleção.';
-      btnEl.textContent = '🛍️ Ver Colecionáveis';
+      btnEl.textContent = '🎁 Ver Recompensas';
       btnEl.setAttribute('href', '#');
       btnEl.onclick = event => {
         event.preventDefault();
@@ -329,9 +344,9 @@
     mount.innerHTML = '';
 
     const categories = [
-      { slot: 'instrument', title: '🎸 Instrumentos Musicais' },
-      { slot: 'outfit', title: '🧥 Roupas e Acessórios' },
-      { slot: 'hat', title: '🧢 Chapéus e Visuais' }
+      { slot: 'outfit', title: '👕 Roupas e Trajes para o Personagem' },
+      { slot: 'hat', title: '🧢 Chapéus e Acessórios' },
+      { slot: 'instrument', title: '🎸 Instrumentos Musicais' }
     ];
 
     const ownedSet = new Set(state.ownedItems || []);
@@ -358,7 +373,7 @@
         } else if (isOwned) {
           btnHtml = `<button type="button" class="btn-small btn-blue" data-equip="${escapeHtml(item.id)}" data-slot="${escapeHtml(item.slot)}">Equipar</button>`;
         } else {
-          btnHtml = `<button type="button" class="btn-small btn-green" data-buy="${escapeHtml(item.id)}" ${canAfford ? '' : 'disabled'}>Comprar · ${costText}</button>`;
+          btnHtml = `<button type="button" class="btn-small btn-green" data-buy="${escapeHtml(item.id)}" ${canAfford ? '' : 'disabled'}>Trocar · ${costText}</button>`;
         }
 
         card.innerHTML = `
@@ -370,7 +385,7 @@
             </div>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="font-size:0.8rem;font-weight:900;color:#475569;">${isOwned ? 'Na coleção' : `Custo: ${costText}`}</span>
+            <span style="font-size:0.8rem;font-weight:900;color:#475569;">${isOwned ? 'No guarda-roupa' : `Troca: ${costText}`}</span>
             ${btnHtml}
           </div>
         `;
@@ -400,10 +415,39 @@
     mount.querySelectorAll('[data-unequip]').forEach(btn => {
       btn.addEventListener('click', () => {
         store.equipItem(btn.dataset.unequip, null);
-        showToast('Item guardado na coleção.');
+        showToast('Item guardado no guarda-roupa.');
         refreshAll();
       });
     });
+
+    const realRewardsMount = document.getElementById('shopRealRewardsMount');
+    if (realRewardsMount) {
+      const rewardsHtml = state.rewardsCatalog.length === 0
+        ? '<p style="font-weight:700;color:#64748b;">Nenhum prêmio real cadastrado.</p>'
+        : state.rewardsCatalog.map(reward => {
+            const pct = Math.min(100, Math.round((state.starsBalance / reward.cost) * 100));
+            const canAfford = state.starsBalance >= reward.cost;
+            return `
+              <div class="reward-row">
+                <div class="reward-info">
+                  <div style="font-weight:900;">${escapeHtml(reward.icon)} ${escapeHtml(reward.title)}</div>
+                  <div style="font-size:0.8rem;font-weight:800;color:#475569;">Meta: ${reward.cost} ⭐ (${Math.min(state.starsBalance, reward.cost)}/${reward.cost})</div>
+                  <div class="reward-bar-track"><div class="reward-bar-fill" style="width:${pct}%"></div></div>
+                </div>
+                <span style="font-size:0.82rem;font-weight:900;color:${canAfford ? '#15803d' : '#64748b'};">${canAfford ? '✅ Pronto p/ resgate!' : `Faltam ${reward.cost - state.starsBalance}⭐`}</span>
+              </div>
+            `;
+          }).join('');
+
+      realRewardsMount.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <h3 class="shop-category-title" style="margin:0;">🎁 Prêmios Reais (Com os Pais)</h3>
+          <button type="button" id="openParentsFromRewardsBtn" class="btn-small btn-gold">🔓 Resgatar / Gerenciar com os Pais</button>
+        </div>
+        <div class="rewards-list">${rewardsHtml}</div>
+      `;
+      document.getElementById('openParentsFromRewardsBtn')?.addEventListener('click', openRewardsDialog);
+    }
   }
 
   function renderProfileTab(state) {
@@ -442,7 +486,13 @@
     const ownedItems = curriculum.SHOP_ITEMS.filter(item => state.ownedItems.includes(item.id));
     const collMount = document.getElementById('profileCollectionMount');
     if (ownedItems.length === 0) {
-      collMount.innerHTML = '<p style="font-weight:700;color:#64748b;">Nenhum colecionável ainda. Junte estrelas na trilha e visite a aba 🛍️ Colecionáveis!</p>';
+      collMount.innerHTML = `
+        <div class="shop-item-card" style="grid-column:1/-1;align-items:flex-start;">
+          <p style="font-weight:800;color:#475569;">Seu guarda-roupa ainda está vazio. Ganhe estrelas nos Desafios e troque por roupas!</p>
+          <button type="button" id="profileGoRewardsBtn" class="btn-small btn-green">🎁 Ir para Recompensas</button>
+        </div>
+      `;
+      document.getElementById('profileGoRewardsBtn')?.addEventListener('click', () => switchTab('shop'));
     } else {
       collMount.innerHTML = '';
       ownedItems.forEach(item => {
@@ -486,11 +536,17 @@
     section.hidden = !store.isFreeModeActive();
   }
 
+  function syncBottomNavTabs() {
+    document.querySelectorAll('.bottom-tab-btn').forEach(btn => {
+      const isSelected = btn.dataset.tab === activeTab;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-selected', String(isSelected));
+    });
+  }
+
   function switchTab(tabName) {
     activeTab = tabName;
-    document.querySelectorAll('.bottom-tab-btn').forEach(btn => {
-      btn.classList.toggle('is-active', btn.dataset.tab === tabName);
-    });
+    syncBottomNavTabs();
     refreshAll();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -520,8 +576,8 @@
           </div>
         ` : ''}
         <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px;">
-          <button type="button" id="chestGoShopBtn" class="continue-btn">🛍️ Ver Colecionáveis</button>
-          <button type="button" id="closeChestBtnAction" class="btn-small btn-blue" style="padding:12px 18px;font-size:0.95rem;">Continuar Trilha ➡️</button>
+          <button type="button" id="chestGoShopBtn" class="continue-btn">🎁 Ver Recompensas</button>
+          <button type="button" id="closeChestBtnAction" class="btn-small btn-blue" style="padding:12px 18px;font-size:0.95rem;">Continuar Desafios ➡️</button>
         </div>
       </div>
     `;
@@ -644,6 +700,32 @@
     renderFreeModeSection();
   }
 
+  function renderBackgroundStars() {
+    const bg = document.getElementById('starsBg');
+    if (!bg || bg.childElementCount > 0) return;
+    const emojis = ['⭐', '✨', '💫', '🌟', '🎈', '🌈'];
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 20; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      star.style.left = `${Math.random() * 100}%`;
+      star.style.top = `${Math.random() * 100}%`;
+      star.style.animationDelay = `${Math.random() * 3}s`;
+      frag.appendChild(star);
+    }
+    bg.appendChild(frag);
+  }
+
+  function bindEnterAction(inputId, buttonId) {
+    document.getElementById(inputId)?.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        document.getElementById(buttonId)?.click();
+      }
+    });
+  }
+
   function bindEvents() {
     document.querySelectorAll('.bottom-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -651,11 +733,12 @@
 
     document.getElementById('creatorNameInput')?.addEventListener('input', event => {
       event.target.dataset.touched = '1';
-      renderCreator(store.getState());
+      updateCreatorPreview();
     });
 
     document.getElementById('saveCreatorBtn')?.addEventListener('click', () => {
       const nameInput = document.getElementById('creatorNameInput');
+      const isFirstCreation = !store.getState().profile;
       const res = store.saveProfile({
         name: nameInput.value,
         avatarId: draftAvatarId,
@@ -668,14 +751,20 @@
       }
       delete nameInput.dataset.touched;
       isEditingCreator = false;
+      if (isFirstCreation) {
+        activeTab = 'trail';
+        syncBottomNavTabs();
+      }
       showToast(`Bem-vindo(a), ${res.profile.name}!`);
       refreshAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     document.getElementById('cancelCreatorBtn')?.addEventListener('click', () => {
       delete document.getElementById('creatorNameInput').dataset.touched;
       isEditingCreator = false;
       refreshAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     document.getElementById('openRewardsBtn')?.addEventListener('click', openRewardsDialog);
@@ -735,7 +824,8 @@
     });
 
     document.getElementById('importProgressInput')?.addEventListener('change', event => {
-      const file = event.target.files?.[0];
+      const input = event.target;
+      const file = input.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
@@ -746,10 +836,17 @@
           showToast('Progresso importado com sucesso!');
         } catch (err) {
           showToast('Arquivo inválido.');
+        } finally {
+          input.value = '';
         }
       };
       reader.readAsText(file);
     });
+
+    bindEnterAction('creatorNameInput', 'saveCreatorBtn');
+    bindEnterAction('parentGateInput', 'parentGateUnlockBtn');
+    bindEnterAction('newRewardTitle', 'addRewardBtn');
+    bindEnterAction('newRewardCost', 'addRewardBtn');
 
     document.getElementById('resetProgressBtn')?.addEventListener('click', () => {
       if (!window.confirm('Tem certeza que deseja zerar todo o avanço e as estrelas?')) return;
@@ -757,12 +854,14 @@
       delete document.getElementById('creatorNameInput').dataset.touched;
       isEditingCreator = false;
       activeTab = 'trail';
+      syncBottomNavTabs();
       refreshAll();
       renderRewardsDialog();
       showToast('Progresso reiniciado.');
     });
   }
 
+  renderBackgroundStars();
   bindEvents();
   refreshAll();
 })();

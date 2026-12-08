@@ -136,12 +136,15 @@
                 <button type="button" id="traceLowerBtn" class="btn-3d" aria-pressed="false">${lower}</button>
               </div>
               <div class="trace-colors" aria-label="Escolha uma cor">
-                <button type="button" data-brush-color="#E11D48" aria-label="Vermelho"></button>
-                <button type="button" data-brush-color="#0284C7" aria-label="Azul"></button>
-                <button type="button" data-brush-color="#16A34A" aria-label="Verde"></button>
-                <button type="button" data-brush-color="#9333EA" aria-label="Roxo"></button>
+                <button type="button" data-brush-color="#E11D48" aria-label="Vermelho" aria-pressed="true"></button>
+                <button type="button" data-brush-color="#0284C7" aria-label="Azul" aria-pressed="false"></button>
+                <button type="button" data-brush-color="#16A34A" aria-label="Verde" aria-pressed="false"></button>
+                <button type="button" data-brush-color="#9333EA" aria-label="Roxo" aria-pressed="false"></button>
               </div>
-              <button type="button" id="clearTracingBtn" class="btn-3d">🧽 Limpar</button>
+              <div class="trace-actions-pair">
+                <button type="button" id="undoTracingBtn" class="btn-3d">↩️ Desfazer</button>
+                <button type="button" id="clearTracingBtn" class="btn-3d">🧽 Limpar</button>
+              </div>
               <button type="button" id="finishTracingBtn" class="btn-3d">🌟 Terminei!</button>
             </div>
           </div>
@@ -201,6 +204,7 @@
     </div>
     <dialog id="trailLetterDialog" class="letter-story-dialog" aria-labelledby="trailLetterTitle">
       <article class="letter-story-panel">
+        <button type="button" id="closeTrailLetterBtn" class="story-dialog-close btn-3d" aria-label="Fechar janela">✕</button>
         <div class="letter-story-art" aria-hidden="true">🏆</div>
         <h2 id="trailLetterTitle">Etapa da Letra ${letter} Concluída!</h2>
         <div id="trailLetterMount"></div>
@@ -308,6 +312,8 @@
   let brushColor = '#E11D48';
   let traceChar = letter;
   let isDrawing = false;
+  let strokes = [];
+  let activeStroke = null;
 
   function showToast(message) {
     const toast = document.getElementById('toastBox');
@@ -322,12 +328,9 @@
       playAudio(recordedUrl, text);
       return;
     }
-    if (config.letterAudio) {
-      if (audioEnabled) showToast(text);
-      return;
-    }
-    if (!audioEnabled || !('speechSynthesis' in window)) {
-      if (audioEnabled) showToast('A narração não está disponível neste dispositivo.');
+    if (!audioEnabled) return;
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      showToast(text || 'A narração não está disponível neste dispositivo.');
       return;
     }
 
@@ -336,7 +339,7 @@
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'pt-BR';
     utterance.rate = 0.93;
-    const voices = window.speechSynthesis.getVoices();
+    const voices = window.speechSynthesis.getVoices() || [];
     const portugueseVoice = voices.find(voice => voice.lang.toLowerCase() === 'pt-br') ||
       voices.find(voice => voice.lang.toLowerCase().startsWith('pt'));
     if (portugueseVoice) utterance.voice = portugueseVoice;
@@ -346,8 +349,7 @@
   function playAudio(url, phrase) {
     if (!audioEnabled) return;
     if (!url) {
-      if (config.letterAudio) showToast(phrase);
-      else speakText(phrase);
+      speakText(phrase);
       return;
     }
 
@@ -357,11 +359,7 @@
     narrationAudio.currentTime = 0;
     narrationAudio.play().catch(error => {
       console.error(`Falha ao reproduzir o áudio "${url}".`, error);
-      if (config.letterAudio) showToast('Áudio gravado indisponível.');
-      else {
-        showToast('Áudio gravado indisponível; tentando a narração do dispositivo.');
-        speakText(phrase);
-      }
+      speakText(phrase);
     });
   }
 
@@ -378,22 +376,26 @@
     playAudio(url, phrase);
   }
 
+  let sharedChimeCtx = null;
   function playChime(isCorrect = true) {
-    if (!audioEnabled || !window.AudioContext) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!audioEnabled || !AudioCtx) return;
     try {
-      const audioContext = new AudioContext();
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
+      if (!sharedChimeCtx) sharedChimeCtx = new AudioCtx();
+      if (sharedChimeCtx.state === 'suspended') {
+        sharedChimeCtx.resume().catch(() => {});
+      }
+      const oscillator = sharedChimeCtx.createOscillator();
+      const gain = sharedChimeCtx.createGain();
       oscillator.connect(gain);
-      gain.connect(audioContext.destination);
+      gain.connect(sharedChimeCtx.destination);
       oscillator.type = isCorrect ? 'sine' : 'triangle';
-      oscillator.frequency.setValueAtTime(isCorrect ? 523 : 240, audioContext.currentTime);
-      oscillator.frequency.exponentialRampToValueAtTime(isCorrect ? 784 : 180, audioContext.currentTime + 0.18);
-      gain.gain.setValueAtTime(0.12, audioContext.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.22);
+      oscillator.frequency.setValueAtTime(isCorrect ? 523 : 240, sharedChimeCtx.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(isCorrect ? 784 : 180, sharedChimeCtx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.12, sharedChimeCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, sharedChimeCtx.currentTime + 0.22);
       oscillator.start();
-      oscillator.stop(audioContext.currentTime + 0.22);
-      oscillator.addEventListener('ended', () => audioContext.close(), { once: true });
+      oscillator.stop(sharedChimeCtx.currentTime + 0.22);
     } catch (error) {
       console.warn('Efeito sonoro indisponível neste dispositivo.', error);
     }
@@ -574,7 +576,34 @@
     if (!rect.width || !rect.height) return;
     canvas.width = rect.width;
     canvas.height = rect.height;
+    redrawCanvas();
+  }
+
+  function redrawCanvas() {
     drawGuide();
+    strokes.forEach(stroke => {
+      if (!stroke.points.length) return;
+      context.save();
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      context.lineWidth = 14;
+      context.strokeStyle = stroke.color;
+      context.setLineDash([]);
+      context.beginPath();
+      stroke.points.forEach((pt, idx) => {
+        const x = pt.x * canvas.width;
+        const y = pt.y * canvas.height;
+        if (idx === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      if (stroke.points.length === 1) {
+        const x = stroke.points[0].x * canvas.width;
+        const y = stroke.points[0].y * canvas.height;
+        context.lineTo(x + 0.1, y + 0.1);
+      }
+      context.stroke();
+      context.restore();
+    });
   }
 
   function drawGuide() {
@@ -619,7 +648,8 @@
     lowerButton.setAttribute('aria-pressed', String(!isUpper));
     upperButton.classList.toggle('selected', isUpper);
     lowerButton.classList.toggle('selected', !isUpper);
-    drawGuide();
+    strokes = [];
+    redrawCanvas();
     playLetter(isUpper ? 'upper' : 'lower');
   }
 
@@ -730,14 +760,28 @@
   });
   document.getElementById('traceUpperBtn').addEventListener('click', () => setTraceMode(letter));
   document.getElementById('traceLowerBtn').addEventListener('click', () => setTraceMode(lower));
-  document.querySelectorAll('[data-brush-color]').forEach(button => {
+  const colorButtons = Array.from(document.querySelectorAll('[data-brush-color]'));
+  colorButtons.forEach(button => {
     button.addEventListener('click', () => {
       brushColor = button.dataset.brushColor;
+      colorButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
       showToast('🎨 Nova cor escolhida!');
     });
   });
+  document.getElementById('closeTrailLetterBtn')?.addEventListener('click', () => {
+    document.getElementById('trailLetterDialog')?.close();
+  });
+  document.getElementById('undoTracingBtn').addEventListener('click', () => {
+    if (!strokes.length) {
+      showToast('Nada para desfazer.');
+      return;
+    }
+    strokes.pop();
+    redrawCanvas();
+  });
   document.getElementById('clearTracingBtn').addEventListener('click', () => {
-    drawGuide();
+    strokes = [];
+    redrawCanvas();
     showToast('🧽 Quadro limpo! Pode desenhar de novo.');
   });
   document.getElementById('finishTracingBtn').addEventListener('click', () => {
@@ -753,12 +797,18 @@
     isDrawing = true;
     canvas.setPointerCapture(event.pointerId);
     const position = pointerPosition(event);
+    activeStroke = {
+      color: brushColor,
+      points: [{ x: position.x / Math.max(1, canvas.width), y: position.y / Math.max(1, canvas.height) }]
+    };
+    strokes.push(activeStroke);
     context.beginPath();
     context.moveTo(position.x, position.y);
   });
   canvas.addEventListener('pointermove', event => {
-    if (!isDrawing) return;
+    if (!isDrawing || !activeStroke) return;
     const position = pointerPosition(event);
+    activeStroke.points.push({ x: position.x / Math.max(1, canvas.width), y: position.y / Math.max(1, canvas.height) });
     context.lineCap = 'round';
     context.lineJoin = 'round';
     context.lineWidth = 14;
@@ -767,8 +817,8 @@
     context.lineTo(position.x, position.y);
     context.stroke();
   });
-  canvas.addEventListener('pointerup', () => { isDrawing = false; });
-  canvas.addEventListener('pointercancel', () => { isDrawing = false; });
+  canvas.addEventListener('pointerup', () => { isDrawing = false; activeStroke = null; });
+  canvas.addEventListener('pointercancel', () => { isDrawing = false; activeStroke = null; });
   window.addEventListener('resize', () => {
     if (currentPage === 2) resizeCanvas();
   });

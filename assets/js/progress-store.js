@@ -9,27 +9,30 @@
     { id: 'rew-4', title: 'Brinquedo ou livro novo', cost: 100, icon: '🎁' }
   ];
 
+  let memoryFallback = null;
   const localAdapter = {
     name: 'localStorage',
     read() {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
+        return raw ? JSON.parse(raw) : memoryFallback;
       } catch (err) {
         console.warn('Não foi possível ler o progresso salvo:', err);
-        return null;
+        return memoryFallback;
       }
     },
     write(state) {
+      memoryFallback = state;
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         return true;
       } catch (err) {
-        console.warn('Não foi possível salvar o progresso:', err);
+        console.warn('Não foi possível salvar no localStorage; mantendo em memória:', err);
         return false;
       }
     },
     clear() {
+      memoryFallback = null;
       try {
         window.localStorage.removeItem(STORAGE_KEY);
       } catch (err) {
@@ -133,9 +136,21 @@
       ? Math.max(0, Number(raw.trophiesBalance) || 0)
       : earnedTrophyCount;
 
+    const ownedItems = Array.isArray(raw.ownedItems) ? Array.from(new Set(raw.ownedItems.map(String))) : [];
+    const ownedSet = new Set(ownedItems);
+    const normalizedProfile = normalizeProfile(raw.profile);
+    if (normalizedProfile?.equipped) {
+      ['hat', 'outfit', 'instrument'].forEach(slot => {
+        const equippedId = normalizedProfile.equipped[slot];
+        if (equippedId && !ownedSet.has(equippedId)) {
+          normalizedProfile.equipped[slot] = null;
+        }
+      });
+    }
+
     return {
       version: 2,
-      profile: normalizeProfile(raw.profile),
+      profile: normalizedProfile,
       xp: Math.max(0, Number(raw.xp) || 0),
       starsBalance: Math.max(0, Number(raw.starsBalance) || 0),
       starsTotalEarned: Math.max(0, Number(raw.starsTotalEarned) || 0),
@@ -149,7 +164,7 @@
       stages: raw.stages && typeof raw.stages === 'object' ? { ...raw.stages } : {},
       trophies,
       unlockedPets,
-      ownedItems: Array.isArray(raw.ownedItems) ? Array.from(new Set(raw.ownedItems.map(String))) : [],
+      ownedItems,
       rewardsCatalog: Array.isArray(raw.rewardsCatalog)
         ? raw.rewardsCatalog.map(item => ({
             id: String(item.id || `rew-${Date.now()}`),

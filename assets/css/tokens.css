@@ -1,0 +1,194 @@
+/* ==========================================================================
+   KhanLike — Design System Tokens & Shared Base Components
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Comic Neue', 'Nunito', cursive, sans-serif;
+
+  /* Brand & Semantic Colors */
+  --brand-navy: #143d7a;
+  --brand-navy-deep: #0f2d5c;
+  --brand-blue: #1cb0f6;
+  --brand-blue-dark: #0e86c7;
+  --brand-sky-top: #dff3ff;
+  --brand-sky-mid: #9adbfb;
+  --brand-sky-deep: #3ea8e8;
+
+  /* Surfaces & Neutrals */
+  --surface-white: #ffffff;
+  --surface-cream: #fffcf5;
+  --surface-soft: #f1f7fe;
+  --surface-muted: #f8fafc;
+  --ink-primary: #0f2d5c;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --border-subtle: #dbeafe;
+  --border-default: #cbd5e1;
+
+  /* Interactive & Feedback States */
+  --yellow: #ffd740;
+  --yellow-dark: #d9a400;
+  --theme-green: #58cc02;
+  --theme-green-dark: #439e00;
+  --theme-blue: #1cb0f6;
+  --theme-blue-dark: #0e86c7;
+  --theme-purple: #a855f7;
+  --theme-purple-dark: #7e22ce;
+  --theme-orange: #ff9600;
+  --theme-orange-dark: #cc7700;
+  --theme-pink: #ff5ca8;
+  --theme-pink-dark: #c93279;
+  --theme-red: #ff4b4b;
+  --theme-red-dark: #c82333;
+
+  --state-success: #16a34a;
+  --state-success-bg: #dcfce7;
+  --state-error: #dc2626;
+  --state-error-bg: #fee2e2;
+
+  /* Spacing & Radii */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-xs: 0 2px 6px rgba(15, 45, 92, 0.08);
+  --shadow-card: 0 8px 24px rgba(15, 45, 92, 0.12);
+  --shadow-elevated: 0 18px 42px rgba(15, 45, 92, 0.22);
+
+  /* Touch Targets & Transitions */
+  --touch-min: 44px;
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── SHARED INTERACTION & ACCESSIBILITY DEFAULTS ── */
+[hidden] {
+  display: none !important;
+}
+
+button,
+a,
+select,
+input {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+select {
+  touch-action: manipulation;
+}
+
+:is(button, a, select, input, [role="button"]):focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* ── SHARED TACTILE BUTTONS ── */
+.khan-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch-min);
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: 900;
+  font-size: 0.95rem;
+  line-height: 1.15;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.12s ease;
+}
+
+.khan-btn:hover:not(:disabled) {
+  filter: brightness(1.03);
+}
+
+.khan-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.khan-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.khan-btn-primary {
+  background: linear-gradient(180deg, var(--theme-green) 0%, var(--theme-green-dark) 100%);
+  color: var(--surface-white);
+  box-shadow: 0 4px 0 #347a00;
+}
+
+.khan-btn-secondary {
+  background: #e0f2fe;
+  color: var(--brand-navy);
+  box-shadow: 0 4px 0 #bae6fd;
+}
+
+.khan-btn-gold {
+  background: linear-gradient(180deg, #ffe066 0%, var(--yellow) 100%);
+  color: var(--brand-navy-deep);
+  box-shadow: 0 4px 0 var(--yellow-dark);
+}
+
+/* ── SHARED TOPBAR SHELL ── */
+.khan-topbar {
+  background: linear-gradient(135deg, var(--brand-navy-deep) 0%, var(--brand-navy) 100%);
+  color: var(--surface-white);
+  box-shadow: 0 4px 18px rgba(15, 45, 92, 0.22);
+}
+
+/* ── SHARED SOUND / REPLAY MINI-CONTROLS ── */
+.speak-prompt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--surface-white);
+  color: var(--brand-navy);
+  font-weight: 900;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--border-subtle);
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.speak-prompt-btn:hover {
+  background: var(--surface-soft);
+}
+
+.speak-prompt-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--border-subtle);
+}
+
+/* ── REDUCED MOTION ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
