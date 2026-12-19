@@ -72,9 +72,23 @@ test('Curriculum: 6 units, 39 stages, valid paths and balanced trophy economy', 
     assert.ok(fs.existsSync(path.join(ROOT, pet.image)), `Missing pet image: ${pet.image}`);
   }
 
-  const totalTrophies = curriculum.UNITS.length;
-  const trophyCostSum = curriculum.SHOP_ITEMS.reduce((sum, item) => sum + item.costTrophies, 0);
-  assert.ok(trophyCostSum <= totalTrophies, 'Trophy costs must not exceed total earned trophies');
+  // Biblioteca: 28 Alfabeto + 7 Matemática + 3 Lógica; Turma fora das categorias
+  assert.deepEqual([...curriculum.LIBRARY_CATEGORIES.map(c => c.id)], ['alfabeto', 'matematica', 'logica']);
+  assert.equal(curriculum.LIBRARY_STAGES.length, 38);
+  for (const [category, count] of [['alfabeto', 28], ['matematica', 7], ['logica', 3]]) {
+    assert.equal(curriculum.LIBRARY_STAGES.filter(st => st.category === category).length, count, category);
+  }
+  assert.equal(curriculum.STAGE_BY_ID['u6-4'].category, null);
+  assert.match(curriculum.buildLibraryHref('u2-6'), /from=library/);
+  assert.match(curriculum.buildLibraryHref('u2-6'), /category=logica/);
+  // Loja em moedinhas; troféus são requisito de medalha, nunca gastos
+  for (const item of curriculum.SHOP_ITEMS) {
+    assert.ok(item.costCoins > 0, `${item.id} must cost moedinhas`);
+    assert.ok((item.requiredTrophies || 0) <= curriculum.UNITS.length);
+  }
+  // Turma desbloqueia por total de estrelas alcançável (39 etapas x 3)
+  const maxStars = curriculum.ALL_STAGES.length * 3;
+  for (const pet of curriculum.PET_UNLOCK_ORDER) assert.ok(pet.starsRequired <= maxStars, pet.name);
 });
 
 test('GameUtils: alphabet catalog, webp paths, shuffle and escapeHtml', () => {
@@ -104,7 +118,11 @@ test('ProgressStore: profile, progression, unit chest, shop, rewards and JSON im
 
   const initial = store.getState();
   assert.equal(initial.profile, null);
-  assert.equal(initial.starsBalance, 0);
+  assert.equal(initial.version, 3);
+  assert.equal(initial.starsTotal, 0);
+  assert.equal(initial.coinsBalance, 0);
+  assert.equal(initial.xp, undefined);
+  assert.equal(initial.streak, undefined);
   assert.deepEqual([...initial.unlockedPets], ['Rubble']);
   assert.equal(store.isStageUnlocked('u1-1', initial), true);
   assert.equal(store.isStageUnlocked('u1-2', initial), false);
@@ -121,7 +139,8 @@ test('ProgressStore: profile, progression, unit chest, shop, rewards and JSON im
     assert.equal(store.isStageUnlocked(st.id), true);
     const res = store.completeStage({ stageId: st.id, starsEarned: 3, accuracy: 100 });
     assert.equal(res.newlyCompleted, true);
-    assert.equal(res.starsAdded, 10);
+    assert.equal(res.starsAdded, 3);
+    assert.equal(res.coinsAdded, 10);
   }
 
   assert.equal(store.isUnitChestReady('unit-1'), true);
@@ -129,7 +148,8 @@ test('ProgressStore: profile, progression, unit chest, shop, rewards and JSON im
 
   const chestRes = store.claimUnitChest('unit-1');
   assert.equal(chestRes.ok, true);
-  assert.equal(chestRes.unlockedPet, 'Rocky');
+  assert.equal(chestRes.bonusCoins, 10);
+  assert.ok(store.getState().unlockedPets.includes('Rocky'), '21 estrelas desbloqueiam Rocky');
   assert.equal(store.isStageUnlocked('u2-1'), true);
 
   const buyOutfitRes = store.buyItem('camiseta-aventura');
@@ -149,15 +169,10 @@ test('ProgressStore: profile, progression, unit chest, shop, rewards and JSON im
   const redeemRes = store.redeemReward(addRew.reward.id);
   assert.equal(redeemRes.ok, true);
 
-  assert.equal(store.isFreeModeActive(), false);
-  store.setFreeMode(true, 60);
-  assert.equal(store.isFreeModeActive(), true);
-  store.setFreeMode(false);
-  assert.equal(store.isFreeModeActive(), false);
 
   const exported = store.exportStateJson();
   store.resetAllProgress();
-  assert.equal(store.getState().starsBalance, 0);
+  assert.equal(store.getState().coinsBalance, 0);
 
   const imported = store.importStateJson(exported);
   assert.equal(imported.profile.name, 'Harry');
@@ -266,4 +281,86 @@ test('All HTML pages and JS scripts parse cleanly and local asset links resolve'
   }
   const tokensCss = fs.readFileSync(path.join(ROOT, 'assets/css/tokens.css'), 'utf8');
   assert.ok(/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/.test(tokensCss), 'tokens.css must enforce [hidden] { display: none !important }');
+});
+
+test('Economy: stars never spent, moedinhas wallet, trophies are badges', () => {
+  const { store } = loadProgressStore();
+  store.saveProfile({ name: 'Harry', avatarId: 'raposa', colorHex: '#58CC02' });
+  for (const id of ['u1-1', 'u1-2', 'u1-3']) store.completeStage({ stageId: id, starsEarned: 3 });
+  let state = store.getState();
+  assert.equal(state.starsTotal, 9);
+  assert.equal(state.coinsBalance, 30);
+  const buy = store.buyItem('camiseta-aventura'); // 10 moedinhas
+  assert.equal(buy.ok, true);
+  state = store.getState();
+  assert.equal(state.coinsBalance, 20);
+  assert.equal(state.starsTotal, 9, 'comprar não gasta estrelas');
+  const redeem = store.redeemReward('rew-1'); // 20 moedinhas
+  assert.equal(redeem.ok, true);
+  assert.equal(store.getState().coinsBalance, 0);
+  assert.equal(store.getState().starsTotal, 9);
+  // Item raro exige medalhas e não as consome
+  const rare = store.buyItem('coroa');
+  assert.equal(rare.ok, false);
+  assert.match(rare.reason, /🏆/);
+});
+
+test('Library: practice only — zero rewards, no trail completion, favorites persist', () => {
+  const { store } = loadProgressStore();
+  store.saveProfile({ name: 'Harry', avatarId: 'raposa', colorHex: '#58CC02' });
+  const before = store.getState();
+  const res = store.completeStage({ stageId: 'u6-2', starsEarned: 3, accuracy: 90, source: 'library' });
+  assert.equal(res.starsAdded, 0);
+  assert.equal(res.coinsAdded, 0);
+  const after = store.getState();
+  assert.equal(after.starsTotal, before.starsTotal);
+  assert.equal(after.coinsBalance, before.coinsBalance);
+  assert.deepEqual(Object.keys(after.trophies), []);
+  assert.equal(after.stages['u6-2'], undefined, 'Biblioteca não conclui etapa da trilha');
+  assert.deepEqual([...after.unlockedPets], [...before.unlockedPets]);
+  assert.equal(after.library.activities['u6-2'].plays, 1);
+  assert.equal(after.history[0].source, 'library');
+  const fav = store.toggleLibraryFavorite('u6-2');
+  assert.equal(fav.isFavorite, true);
+  assert.ok(store.getState().library.favorites.includes('u6-2'));
+  assert.equal(store.toggleLibraryFavorite('u6-2').isFavorite, false);
+});
+
+test('Migration v2 -> v3 preserves progress, converts star balance to moedinhas', () => {
+  const { store, localStorage } = loadProgressStore();
+  const v2 = {
+    version: 2,
+    profile: { name: 'Sofia', avatarId: 'coelho', colorHex: '#FF4B8A', equipped: { hat: 'bone', outfit: null, instrument: null }, createdAt: '2026-12-01T00:00:00.000Z' },
+    xp: 450,
+    starsBalance: 37,
+    starsTotalEarned: 120,
+    trophiesBalance: 1,
+    streak: { current: 5, best: 9, lastActiveDate: '2026-12-18', activeDates: ['2026-12-18'] },
+    stages: { 'u1-1': { completed: true, completions: 2, bestStars: 3 } },
+    trophies: { 'trophy-u1': { title: 'Explorador das Vogais' } },
+    unlockedPets: ['Rubble', 'Rocky'],
+    ownedItems: ['bone'],
+    rewardsCatalog: [{ id: 'rew-x', title: 'Cinema', cost: 15, icon: '🍿' }],
+    history: [{ id: 'evt-1', title: 'Letra A', starsDelta: 10 }],
+    freeModeUnlockedUntil: 9999999999999
+  };
+  localStorage.setItem(store.STORAGE_KEY, JSON.stringify(v2));
+  const migrated = store.getState();
+  assert.equal(migrated.version, 3);
+  assert.equal(migrated.profile.name, 'Sofia');
+  assert.equal(migrated.profile.equipped.hat, 'bone');
+  assert.equal(migrated.starsTotal, 120);
+  assert.equal(migrated.coinsBalance, 37);
+  assert.equal(migrated.xp, undefined);
+  assert.equal(migrated.streak, undefined);
+  assert.equal(migrated.stages['u1-1'].completed, true);
+  assert.ok(migrated.trophies['trophy-u1']);
+  assert.ok(migrated.ownedItems.includes('bone'));
+  assert.ok(migrated.unlockedPets.includes('Marshall'), '120 estrelas desbloqueiam toda a Turma');
+  assert.deepEqual(JSON.parse(JSON.stringify(migrated.library)), { favorites: [], activities: {}, lastPlayed: [] });
+  const exported = store.exportStateJson();
+  store.resetAllProgress();
+  const reimported = store.importStateJson(exported);
+  assert.equal(reimported.starsTotal, 120);
+  assert.equal(reimported.coinsBalance, 37);
 });

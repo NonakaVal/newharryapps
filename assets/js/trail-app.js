@@ -5,6 +5,7 @@
 
   const CURVE_PATTERN = [0, 1, 2, 1, 0, -1, -2, -1];
   let activeTab = 'trail';
+  let activeLibraryCategory = null;
   let isEditingCreator = false;
   let draftAvatarId = 'raposa';
   let draftColorHex = '#58CC02';
@@ -42,14 +43,13 @@
   }
 
   function renderHud(state) {
-    const lvl = store.getLevelInfo(state.xp);
     const profile = state.profile;
     document.getElementById('hudAvatarMount').innerHTML = store.renderCharacterHtml(profile, 44, '');
     document.getElementById('hudPlayerName').textContent = profile ? profile.name : 'KhanLike';
-    document.getElementById('hudPlayerLevel').textContent = `Nível ${lvl.level} · ${lvl.xp} XP`;
-    document.getElementById('hudStreak').textContent = String(state.streak.current);
-    document.getElementById('hudStars').textContent = String(state.starsBalance);
-    document.getElementById('hudTrophies').textContent = `${state.trophiesBalance} (${Object.keys(state.trophies).length}/${curriculum.UNITS.length})`;
+    document.getElementById('hudPlayerMeta').textContent = `⭐ ${state.starsTotal} estrelas conquistadas`;
+    document.getElementById('hudStars').textContent = String(state.starsTotal);
+    document.getElementById('hudCoins').textContent = String(state.coinsBalance);
+    document.getElementById('hudTrophies').textContent = `${Object.keys(state.trophies).length}/${curriculum.UNITS.length}`;
   }
 
   function updateCreatorPreview(state = store.getState()) {
@@ -74,6 +74,7 @@
     creatorView.hidden = !showCreator;
     bottomNav.hidden = showCreator;
     document.getElementById('tabTrail').hidden = showCreator || activeTab !== 'trail';
+    document.getElementById('tabLibrary').hidden = showCreator || activeTab !== 'library';
     document.getElementById('tabShop').hidden = showCreator || activeTab !== 'shop';
     document.getElementById('tabProfile').hidden = showCreator || activeTab !== 'profile';
 
@@ -133,7 +134,7 @@
       `;
       btn.addEventListener('click', () => {
         if (!unlocked) {
-          showToast(`Desbloqueie ${pet.name} no baú da ${pet.unitLabel}!`);
+          showToast(`Conquiste ${pet.starsRequired} ⭐ nos Desafios para desbloquear ${pet.name}!`);
           return;
         }
         draftAvatarId = pet.id;
@@ -180,14 +181,14 @@
     if (target.kind === 'stage') {
       kickerEl.textContent = `Unidade ${target.unit.number} · Próxima Etapa`;
       titleEl.textContent = `${target.stage.displayIcon || target.stage.icon || '🎯'} ${target.stage.title}`;
-      subEl.textContent = `${target.stage.subtitle} · Ganhe até 10 ⭐ e XP`;
+      subEl.textContent = `${target.stage.subtitle} · Ganhe estrelas e até 10 🪙`;
       btnEl.textContent = '▶ Continuar Jornada';
       btnEl.setAttribute('href', curriculum.buildStageHref(target.stage.id, ''));
       btnEl.onclick = null;
     } else if (target.kind === 'chest') {
       kickerEl.textContent = `Unidade ${target.unit.number} concluída!`;
       titleEl.textContent = `🎁 Baú: ${target.trophy.title}`;
-      subEl.textContent = `Ganhe +${target.trophy.bonusStars} ⭐ e +1 🏆${target.trophy.unlockPet ? ` + ${target.trophy.unlockPet}!` : '!'}`;
+      subEl.textContent = `Ganhe +${target.trophy.bonusCoins} 🪙 e a medalha 🏆!`;
       btnEl.textContent = '🎁 Abrir Baú';
       btnEl.setAttribute('href', `#unit-${target.unit.number}`);
       btnEl.onclick = event => {
@@ -326,7 +327,7 @@
       chestMeta.className = 'node-meta';
       chestMeta.innerHTML = `
         <div class="node-title">${escapeHtml(unit.trophy.title)}</div>
-        <div class="node-sub">+${unit.trophy.bonusStars} ⭐ · +1 🏆${unit.trophy.unlockPet ? ` · ${escapeHtml(unit.trophy.unlockPet)}` : ''}</div>
+        <div class="node-sub">+${unit.trophy.bonusCoins} 🪙 · medalha 🏆</div>
       `;
 
       chestWrap.append(chestBtn, chestMeta);
@@ -335,10 +336,154 @@
     });
   }
 
+  function speakLibraryPrompt(text) {
+    try {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'pt-BR';
+      utterance.rate = 0.95;
+      window.speechSynthesis?.cancel();
+      window.speechSynthesis?.speak(utterance);
+    } catch (err) { /* narração é opcional */ }
+  }
+
+  function libraryCardHtml(stage, state, category) {
+    const isFavorite = state.library.favorites.includes(stage.id);
+    const record = state.library.activities[stage.id];
+    const trailRecord = state.stages[stage.id];
+    const thumb = stage.type === 'letter'
+      ? `<img class="library-card-img" src="assets/Icons/webp/letra-${stage.displayIcon.toLowerCase()}.webp" alt="" loading="lazy">`
+      : `<span aria-hidden="true">${escapeHtml(stage.icon || '🎲')}</span>`;
+    const badges = [
+      `<span class="chip">${escapeHtml(stage.difficultyLabel)}</span>`,
+      trailRecord?.completed ? `<span class="chip chip-stars">${'⭐'.repeat(trailRecord.bestStars || 1)}</span>` : '',
+      record?.plays ? `<span class="chip">▶ ${record.plays}x</span>` : ''
+    ].join('');
+    return `
+      <div class="library-card-wrap">
+        <a class="library-card theme-${category.theme}" href="${curriculum.buildLibraryHref(stage.id, '')}" aria-label="Brincar: ${escapeHtml(stage.title)}">
+          <div class="library-card-thumb">${thumb}</div>
+          <div class="library-card-body">
+            <div class="card-title">${escapeHtml(stage.title)}</div>
+            <div class="library-card-sub">${escapeHtml(stage.subtitle.replace(/\s*⭐/g, ''))}</div>
+            <div class="library-card-badges">${badges}</div>
+          </div>
+        </a>
+        <button type="button" class="library-fav-btn${isFavorite ? ' is-favorite' : ''}" data-library-fav="${escapeHtml(stage.id)}"
+          aria-pressed="${isFavorite}" aria-label="${isFavorite ? 'Tirar dos favoritos' : 'Marcar como favorito'}: ${escapeHtml(stage.title)}">${isFavorite ? '❤️' : '🤍'}</button>
+      </div>
+    `;
+  }
+
+  function renderLibrary(state) {
+    const shelvesMount = document.getElementById('libraryShelvesMount');
+    const categoryMount = document.getElementById('libraryCategoryMount');
+    const favoritesMount = document.getElementById('libraryFavoritesMount');
+    if (!shelvesMount || !categoryMount) return;
+
+    const categoryById = Object.fromEntries(curriculum.LIBRARY_CATEGORIES.map(c => [c.id, c]));
+
+    // Favoritos + última brincadeira
+    const favoriteStages = state.library.favorites
+      .map(id => curriculum.STAGE_BY_ID[id])
+      .filter(stage => stage?.category);
+    const lastStage = state.library.lastPlayed
+      .map(entry => curriculum.STAGE_BY_ID[entry.activityId])
+      .find(stage => stage?.category);
+    if (favoritesMount) {
+      const favHtml = favoriteStages.length ? `
+        <h3 class="shop-category-title">❤️ Favoritos</h3>
+        <div class="library-grid">${favoriteStages.map(st => libraryCardHtml(st, state, categoryById[st.category])).join('')}</div>` : '';
+      const lastHtml = lastStage && !favoriteStages.includes(lastStage) ? `
+        <h3 class="shop-category-title">🕐 Última brincadeira</h3>
+        <div class="library-grid">${libraryCardHtml(lastStage, state, categoryById[lastStage.category])}</div>` : '';
+      favoritesMount.innerHTML = favHtml + lastHtml;
+    }
+
+    if (activeLibraryCategory && categoryById[activeLibraryCategory]) {
+      const category = categoryById[activeLibraryCategory];
+      const stages = curriculum.LIBRARY_STAGES.filter(stage => stage.category === category.id);
+      shelvesMount.hidden = true;
+      categoryMount.hidden = false;
+      categoryMount.innerHTML = `
+        <div class="library-category-head theme-${category.theme}">
+          <button type="button" class="btn-small btn-blue library-back-btn" id="libraryBackBtn">⬅️ Biblioteca</button>
+          <h3>${category.icon} ${escapeHtml(category.title)}</h3>
+          <span class="chip">${stages.length} atividades</span>
+        </div>
+        <div class="library-grid">${stages.map(st => libraryCardHtml(st, state, category)).join('')}</div>
+      `;
+      document.getElementById('libraryBackBtn')?.addEventListener('click', () => openLibraryCategory(null));
+    } else {
+      categoryMount.hidden = true;
+      categoryMount.innerHTML = '';
+      shelvesMount.hidden = false;
+      shelvesMount.innerHTML = `
+        <div class="library-shelves">
+          ${curriculum.LIBRARY_CATEGORIES.map(category => {
+            const count = curriculum.LIBRARY_STAGES.filter(stage => stage.category === category.id).length;
+            return `
+              <button type="button" class="library-shelf theme-${category.theme}" data-library-category="${category.id}"
+                aria-label="Abrir ${escapeHtml(category.title)}: ${count} atividades">
+                <span class="library-shelf-icon" aria-hidden="true">${category.icon}</span>
+                <span class="library-shelf-title">${escapeHtml(category.title)}</span>
+                <span class="library-shelf-sub">${escapeHtml(category.subtitle)}</span>
+                <span class="chip">${count} atividades</span>
+              </button>`;
+          }).join('')}
+        </div>
+      `;
+      shelvesMount.querySelectorAll('[data-library-category]').forEach(btn => {
+        btn.addEventListener('click', () => openLibraryCategory(btn.dataset.libraryCategory));
+      });
+    }
+
+    document.querySelectorAll('[data-library-fav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        store.toggleLibraryFavorite(btn.dataset.libraryFav);
+        refreshAll();
+      });
+    });
+  }
+
+  function openLibraryCategory(categoryId) {
+    activeLibraryCategory = categoryId;
+    activeTab = 'library';
+    syncBottomNavTabs();
+    const hash = categoryId ? `#biblioteca/${categoryId}` : '#biblioteca';
+    history.replaceState(null, '', hash);
+    refreshAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderTurmaRewards(state) {
+    const mount = document.getElementById('shopTurmaMount');
+    if (!mount) return;
+    const unlocked = new Set(state.unlockedPets || ['Rubble']);
+    mount.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <h3 class="shop-category-title" style="margin:0;">🐾 Turma Animada · desbloqueie com ⭐</h3>
+        <a href="games/turma.html" class="btn-small btn-blue" style="text-decoration:none;">Brincar com a Turma ➡️</a>
+      </div>
+      <div class="pets-showcase-grid">
+        ${curriculum.PET_UNLOCK_ORDER.map(pet => {
+          const isUnlocked = unlocked.has(pet.name);
+          return `
+            <div class="pet-showcase-card ${isUnlocked ? '' : 'locked'}">
+              <img src="${escapeHtml(pet.image)}" alt="${escapeHtml(pet.name)}">
+              <div style="font-weight:900;font-size:0.88rem;">${isUnlocked ? escapeHtml(pet.name) : `🔒 ${escapeHtml(pet.name)}`}</div>
+              <div style="font-size:0.72rem;font-weight:700;color:#64748b;">${isUnlocked ? escapeHtml(pet.role) : `${pet.starsRequired} ⭐ para desbloquear`}</div>
+            </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
   function renderShop(state) {
     document.getElementById('shopAvatarMount').innerHTML = store.renderCharacterHtml(state.profile, 96, '');
-    document.getElementById('shopStarsBalance').textContent = String(state.starsBalance);
-    document.getElementById('shopTrophiesBalance').textContent = String(state.trophiesBalance);
+    document.getElementById('shopStarsTotal').textContent = String(state.starsTotal);
+    document.getElementById('shopCoinsBalance').textContent = String(state.coinsBalance);
+    document.getElementById('shopTrophiesCount').textContent = `${Object.keys(state.trophies).length}/${curriculum.UNITS.length}`;
+    renderTurmaRewards(state);
 
     const mount = document.getElementById('shopCategoriesMount');
     mount.innerHTML = '';
@@ -361,8 +506,9 @@
       items.forEach(item => {
         const isOwned = ownedSet.has(item.id);
         const isEquipped = equipped[item.slot] === item.id;
-        const canAfford = state.starsBalance >= item.costStars && state.trophiesBalance >= item.costTrophies;
-        const costText = item.costTrophies > 0 ? `${item.costTrophies} 🏆` : `${item.costStars} ⭐`;
+        const trophyCount = Object.keys(state.trophies).length;
+        const canAfford = state.coinsBalance >= item.costCoins && trophyCount >= (item.requiredTrophies || 0);
+        const costText = item.requiredTrophies > 0 ? `${item.costCoins} 🪙 · ${item.requiredTrophies} 🏆` : `${item.costCoins} 🪙`;
 
         const card = document.createElement('div');
         card.className = `shop-item-card${isEquipped ? ' is-equipped' : ''}`;
@@ -425,16 +571,16 @@
       const rewardsHtml = state.rewardsCatalog.length === 0
         ? '<p style="font-weight:700;color:#64748b;">Nenhum prêmio real cadastrado.</p>'
         : state.rewardsCatalog.map(reward => {
-            const pct = Math.min(100, Math.round((state.starsBalance / reward.cost) * 100));
-            const canAfford = state.starsBalance >= reward.cost;
+            const pct = Math.min(100, Math.round((state.coinsBalance / reward.cost) * 100));
+            const canAfford = state.coinsBalance >= reward.cost;
             return `
               <div class="reward-row">
                 <div class="reward-info">
                   <div style="font-weight:900;">${escapeHtml(reward.icon)} ${escapeHtml(reward.title)}</div>
-                  <div style="font-size:0.8rem;font-weight:800;color:#475569;">Meta: ${reward.cost} ⭐ (${Math.min(state.starsBalance, reward.cost)}/${reward.cost})</div>
+                  <div style="font-size:0.8rem;font-weight:800;color:#475569;">Meta: ${reward.cost} 🪙 (${Math.min(state.coinsBalance, reward.cost)}/${reward.cost})</div>
                   <div class="reward-bar-track"><div class="reward-bar-fill" style="width:${pct}%"></div></div>
                 </div>
-                <span style="font-size:0.82rem;font-weight:900;color:${canAfford ? '#15803d' : '#64748b'};">${canAfford ? '✅ Pronto p/ resgate!' : `Faltam ${reward.cost - state.starsBalance}⭐`}</span>
+                <span style="font-size:0.82rem;font-weight:900;color:${canAfford ? '#15803d' : '#64748b'};">${canAfford ? '✅ Pronto p/ resgate!' : `Faltam ${reward.cost - state.coinsBalance}🪙`}</span>
               </div>
             `;
           }).join('');
@@ -451,7 +597,6 @@
   }
 
   function renderProfileTab(state) {
-    const lvl = store.getLevelInfo(state.xp);
     const completedStages = Object.values(state.stages).filter(s => s.completed).length;
     const trophyCount = Object.keys(state.trophies).length;
     const profile = state.profile;
@@ -462,18 +607,17 @@
           ${store.renderCharacterHtml(profile, 136, '')}
           <div style="min-width:200px;flex:1;">
             <h2 style="font-size:1.5rem;font-weight:900;">${escapeHtml(profile?.name || 'Explorador')}</h2>
-            <div style="font-weight:900;color:#2a7fd4;margin-top:2px;">Nível ${lvl.level} · ${lvl.xp} XP</div>
-            <div class="xp-track"><div class="xp-fill" style="width:${lvl.xpInLevel}%"></div></div>
-            <div style="font-size:0.78rem;font-weight:700;color:#64748b;margin-top:4px;">${lvl.xpInLevel} / ${lvl.xpForNext} XP para o Nível ${lvl.level + 1}</div>
+            <div style="font-weight:900;color:#2a7fd4;margin-top:2px;">⭐ ${state.starsTotal} estrelas · 🪙 ${state.coinsBalance} moedinhas</div>
+            <div style="font-size:0.78rem;font-weight:700;color:#64748b;margin-top:4px;">Estrelas desbloqueiam a Turma Animada; moedinhas trocam por recompensas.</div>
             <button type="button" id="editProfileBtn" class="btn-small btn-blue" style="margin-top:10px;">✏️ Editar Nome, Amiguinho ou Cor</button>
           </div>
         </div>
       </div>
       <div class="summary-grid" style="margin-top:14px;">
         <div class="summary-box"><div class="summary-val">${completedStages}/${curriculum.ALL_STAGES.length}</div><div class="summary-lbl">Desafios Feitos</div></div>
-        <div class="summary-box"><div class="summary-val">${state.starsTotalEarned} ⭐</div><div class="summary-lbl">Estrelas Ganhas</div></div>
+        <div class="summary-box"><div class="summary-val">${state.starsTotal} ⭐</div><div class="summary-lbl">Estrelas Conquistadas</div></div>
         <div class="summary-box"><div class="summary-val">${trophyCount}/${curriculum.UNITS.length} 🏆</div><div class="summary-lbl">Troféus</div></div>
-        <div class="summary-box"><div class="summary-val">${state.streak.current}d 🔥</div><div class="summary-lbl">Constância</div></div>
+        <div class="summary-box"><div class="summary-val">${state.coinsBalance} 🪙</div><div class="summary-lbl">Moedinhas</div></div>
       </div>
     `;
 
@@ -488,7 +632,7 @@
     if (ownedItems.length === 0) {
       collMount.innerHTML = `
         <div class="shop-item-card" style="grid-column:1/-1;align-items:flex-start;">
-          <p style="font-weight:800;color:#475569;">Seu guarda-roupa ainda está vazio. Ganhe estrelas nos Desafios e troque por roupas!</p>
+          <p style="font-weight:800;color:#475569;">Seu guarda-roupa ainda está vazio. Ganhe moedinhas nos Desafios e troque por roupas!</p>
           <button type="button" id="profileGoRewardsBtn" class="btn-small btn-green">🎁 Ir para Recompensas</button>
         </div>
       `;
@@ -524,17 +668,12 @@
         <div class="pet-showcase-card ${unlocked ? '' : 'locked'}">
           <img src="${escapeHtml(pet.image)}" alt="${escapeHtml(pet.name)}">
           <div style="font-weight:900;font-size:0.88rem;">${unlocked ? escapeHtml(pet.name) : `🔒 ${escapeHtml(pet.name)}`}</div>
-          <div style="font-size:0.72rem;font-weight:700;color:#64748b;">${unlocked ? escapeHtml(pet.role) : escapeHtml(pet.unitLabel)}</div>
+          <div style="font-size:0.72rem;font-weight:700;color:#64748b;">${unlocked ? escapeHtml(pet.role) : `${pet.starsRequired} ⭐ para desbloquear`}</div>
         </div>
       `;
     }).join('');
   }
 
-  function renderFreeModeSection() {
-    const section = document.getElementById('freeModeSection');
-    if (!section) return;
-    section.hidden = !store.isFreeModeActive();
-  }
 
   function syncBottomNavTabs() {
     document.querySelectorAll('.bottom-tab-btn').forEach(btn => {
@@ -546,6 +685,8 @@
 
   function switchTab(tabName) {
     activeTab = tabName;
+    if (tabName !== 'library') activeLibraryCategory = null;
+    history.replaceState(null, '', tabName === 'library' ? '#biblioteca' : `#${tabName}`);
     syncBottomNavTabs();
     refreshAll();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -560,21 +701,12 @@
 
     const dialog = document.getElementById('chestDialog');
     const body = document.getElementById('chestDialogBody');
-    const petInfo = res.unlockedPet
-      ? curriculum.PET_UNLOCK_ORDER.find(p => p.name === res.unlockedPet)
-      : null;
 
     body.innerHTML = `
       <div style="text-align:center;">
         <div style="font-size:3.5rem;">${res.trophy.icon}</div>
         <h3 style="font-size:1.4rem;font-weight:900;margin:6px 0;">${escapeHtml(res.trophy.title)}</h3>
-        <p style="font-weight:700;color:#475569;">Você ganhou <strong>+${res.bonusStars} ⭐</strong> e <strong>+1 🏆</strong> para gastar nos Colecionáveis!</p>
-        ${petInfo ? `
-          <div style="margin:14px auto;padding:12px;border-radius:18px;background:#fefce8;border:2px solid #facc15;max-width:260px;">
-            <img src="${escapeHtml(petInfo.image)}" alt="${escapeHtml(petInfo.name)}" style="width:76px;height:76px;object-fit:contain;">
-            <div style="font-weight:900;">🐾 ${escapeHtml(petInfo.name)} entrou na sua Turma!</div>
-          </div>
-        ` : ''}
+        <p style="font-weight:700;color:#475569;">Você ganhou <strong>+${res.bonusCoins} 🪙</strong> e a medalha <strong>${res.trophy.icon} ${escapeHtml(res.trophy.title)}</strong>!</p>
         <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px;">
           <button type="button" id="chestGoShopBtn" class="continue-btn">🎁 Ver Recompensas</button>
           <button type="button" id="closeChestBtnAction" class="btn-small btn-blue" style="padding:12px 18px;font-size:0.95rem;">Continuar Desafios ➡️</button>
@@ -594,9 +726,9 @@
     const state = store.getState();
     const completedStages = Object.values(state.stages).filter(s => s.completed).length;
 
-    document.getElementById('panelBalance').textContent = `${state.starsBalance} ⭐`;
-    document.getElementById('panelTotalStars').textContent = `${state.starsTotalEarned} ⭐`;
-    document.getElementById('panelStreak').textContent = `${state.streak.current}d (max ${state.streak.best}d)`;
+    document.getElementById('panelBalance').textContent = `${state.coinsBalance} 🪙`;
+    document.getElementById('panelTotalStars').textContent = `${state.starsTotal} ⭐`;
+    document.getElementById('panelLibraryPlays').textContent = String(Object.values(state.library.activities).reduce((sum, rec) => sum + (rec.plays || 0), 0));
     document.getElementById('panelProgress').textContent = `${completedStages}/${curriculum.ALL_STAGES.length}`;
 
     const trophiesEl = document.getElementById('panelTrophies');
@@ -617,21 +749,21 @@
       rewardsEl.innerHTML = '<p style="font-weight:700;color:#64748b;">Nenhuma recompensa cadastrada.</p>';
     } else {
       state.rewardsCatalog.forEach(reward => {
-        const pct = Math.min(100, Math.round((state.starsBalance / reward.cost) * 100));
-        const canAfford = state.starsBalance >= reward.cost;
+        const pct = Math.min(100, Math.round((state.coinsBalance / reward.cost) * 100));
+        const canAfford = state.coinsBalance >= reward.cost;
         const row = document.createElement('div');
         row.className = 'reward-row';
         row.innerHTML = `
           <div class="reward-info">
             <div style="font-weight:900;">${escapeHtml(reward.icon)} ${escapeHtml(reward.title)}</div>
-            <div style="font-size:0.8rem;font-weight:800;color:#475569;">Meta: ${reward.cost} ⭐ (${Math.min(state.starsBalance, reward.cost)}/${reward.cost})</div>
+            <div style="font-size:0.8rem;font-weight:800;color:#475569;">Meta: ${reward.cost} 🪙 (${Math.min(state.coinsBalance, reward.cost)}/${reward.cost})</div>
             <div class="reward-bar-track"><div class="reward-bar-fill" style="width:${pct}%"></div></div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             ${parentUnlocked ? `
-              <button type="button" class="btn-small btn-green" data-redeem="${escapeHtml(reward.id)}" ${canAfford ? '' : 'disabled'}>Resgatar (${reward.cost}⭐)</button>
+              <button type="button" class="btn-small btn-green" data-redeem="${escapeHtml(reward.id)}" ${canAfford ? '' : 'disabled'}>Resgatar (${reward.cost}🪙)</button>
               <button type="button" class="btn-small btn-red" data-remove-reward="${escapeHtml(reward.id)}" title="Remover prêmio">🗑️</button>
-            ` : `<span style="font-size:0.8rem;font-weight:900;color:${canAfford ? '#15803d' : '#64748b'};">${canAfford ? '✅ Pronto!' : `Faltam ${reward.cost - state.starsBalance}⭐`}</span>`}
+            ` : `<span style="font-size:0.8rem;font-weight:900;color:${canAfford ? '#15803d' : '#64748b'};">${canAfford ? '✅ Pronto!' : `Faltam ${reward.cost - state.coinsBalance}🪙`}</span>`}
           </div>
         `;
         rewardsEl.appendChild(row);
@@ -660,14 +792,16 @@
       historyEl.innerHTML = '<p style="font-weight:700;color:#64748b;">Nenhuma etapa concluída ainda. Comece pela Unidade 1!</p>';
     } else {
       historyEl.innerHTML = state.history.slice(0, 25).map(evt => {
-        const sign = evt.starsDelta > 0 ? `+${evt.starsDelta}⭐` : `${evt.starsDelta}⭐`;
+        const delta = evt.coinsDelta ?? evt.starsDelta ?? 0;
+        const unit = evt.coinsDelta === undefined ? '⭐' : '🪙';
+        const sign = evt.source === 'library' ? '📚' : `${delta > 0 ? '+' : ''}${delta}${unit}`;
         return `
           <div class="history-row">
             <div>
               <strong>${escapeHtml(evt.title)}</strong>
               <div style="font-size:0.76rem;color:#64748b;">${escapeHtml(evt.date)} · ${escapeHtml(evt.detail || '')}</div>
             </div>
-            <strong style="color:${evt.starsDelta >= 0 ? '#15803d' : '#b91c1c'};">${sign}</strong>
+            <strong style="color:${delta >= 0 ? '#15803d' : '#b91c1c'};">${sign}</strong>
           </div>
         `;
       }).join('');
@@ -675,11 +809,6 @@
 
     document.getElementById('parentGateBox').hidden = parentUnlocked;
     document.getElementById('parentControlsBox').hidden = !parentUnlocked;
-    const freeModeBtn = document.getElementById('toggleFreeModeBtn');
-    if (freeModeBtn) {
-      const active = store.isFreeModeActive();
-      freeModeBtn.textContent = active ? '🔒 Desativar Modo Livre' : '🎮 Ativar Modo Livre (1h)';
-    }
   }
 
   function openRewardsDialog() {
@@ -695,9 +824,9 @@
     renderCreator(state);
     renderContinueBanner(state);
     renderTrail(state);
+    renderLibrary(state);
     renderShop(state);
     renderProfileTab(state);
-    renderFreeModeSection();
   }
 
   function renderBackgroundStars() {
@@ -769,6 +898,8 @@
 
     document.getElementById('openRewardsBtn')?.addEventListener('click', openRewardsDialog);
     document.getElementById('hudStarsBtn')?.addEventListener('click', () => switchTab('shop'));
+    document.getElementById('hudCoinsBtn')?.addEventListener('click', () => switchTab('shop'));
+    document.getElementById('librarySpeakBtn')?.addEventListener('click', () => speakLibraryPrompt('O que você quer brincar hoje? Escolha Alfabeto, Matemática ou Lógica!'));
     document.getElementById('hudTrophiesBtn')?.addEventListener('click', openRewardsDialog);
     document.getElementById('closeRewardsDialog')?.addEventListener('click', () => {
       document.getElementById('rewardsDialog').close();
@@ -799,19 +930,7 @@
       renderRewardsDialog();
     });
 
-    document.getElementById('toggleFreeModeBtn')?.addEventListener('click', () => {
-      const next = !store.isFreeModeActive();
-      store.setFreeMode(next, 60);
-      renderFreeModeSection();
-      renderRewardsDialog();
-      showToast(next ? 'Modo Livre liberado no final da trilha!' : 'Modo Livre desativado.');
-    });
 
-    document.getElementById('lockFreeModeBtn')?.addEventListener('click', () => {
-      store.setFreeMode(false);
-      renderFreeModeSection();
-      showToast('Modo Livre fechado.');
-    });
 
     document.getElementById('exportProgressBtn')?.addEventListener('click', () => {
       const blob = new Blob([store.exportStateJson()], { type: 'application/json' });
@@ -849,7 +968,7 @@
     bindEnterAction('newRewardCost', 'addRewardBtn');
 
     document.getElementById('resetProgressBtn')?.addEventListener('click', () => {
-      if (!window.confirm('Tem certeza que deseja zerar todo o avanço e as estrelas?')) return;
+      if (!window.confirm('Tem certeza que deseja zerar todo o avanço, estrelas e moedinhas?')) return;
       store.resetAllProgress();
       delete document.getElementById('creatorNameInput').dataset.touched;
       isEditingCreator = false;
@@ -861,6 +980,14 @@
     });
   }
 
+  const initialHash = window.location.hash.replace('#', '');
+  if (initialHash === 'biblioteca' || initialHash.startsWith('biblioteca/')) {
+    activeTab = 'library';
+    activeLibraryCategory = initialHash.split('/')[1] || null;
+  } else if (['shop', 'profile'].includes(initialHash)) {
+    activeTab = initialHash;
+  }
+  syncBottomNavTabs();
   renderBackgroundStars();
   bindEvents();
   refreshAll();

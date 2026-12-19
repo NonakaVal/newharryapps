@@ -6,11 +6,11 @@
   <meta name="description" content="Trilha educativa infantil com jogos de alfabeto, iniciais, contagem, matemática e memória.">
   <title>KhanLike — Trilha de Aprendizado</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261207-6">
-  <link rel="stylesheet" href="assets/css/index-style.css?v=20261207-6">
-  <script src="assets/js/trail-curriculum.js?v=20261207-6" defer></script>
-  <script src="assets/js/progress-store.js?v=20261207-6" defer></script>
-  <script src="assets/js/trail-app.js?v=20261207-6" defer></script>
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261219-1">
+  <link rel="stylesheet" href="assets/css/index-style.css?v=20261219-1">
+  <script src="assets/js/trail-curriculum.js?v=20261219-1" defer></script>
+  <script src="assets/js/progress-store.js?v=20261219-1" defer></script>
+  <script src="assets/js/trail-app.js?v=20261219-1" defer></script>
 </head>
 <body>
 <div class="stars-bg" id="starsBg" aria-hidden="true"></div>
@@ -21,13 +21,13 @@
       <div id="hudAvatarMount"></div>
       <div>
         <div class="hud-brand-logo" id="hudPlayerName">KhanLike</div>
-        <div class="hud-player-meta" id="hudPlayerLevel">Nível 1 · 0 XP</div>
+        <div class="hud-player-meta" id="hudPlayerMeta">⭐ 0 estrelas</div>
       </div>
     </div>
     <div class="hud-stats">
-      <span class="hud-pill" title="Constância (dias seguidos)">🔥 <span id="hudStreak">0</span></span>
-      <button type="button" class="hud-pill" id="hudStarsBtn" title="Trocar estrelas por roupas e recompensas">⭐ <span id="hudStars">0</span></button>
-      <button type="button" class="hud-pill" id="hudTrophiesBtn" title="Troféus disponíveis / conquistados">🏆 <span id="hudTrophies">0</span></button>
+      <button type="button" class="hud-pill" id="hudStarsBtn" title="Estrelas conquistadas (desbloqueiam a Turma Animada)">⭐ <span id="hudStars">0</span></button>
+      <button type="button" class="hud-pill" id="hudCoinsBtn" title="Moedinhas para trocar por roupas e recompensas">🪙 <span id="hudCoins">0</span></button>
+      <button type="button" class="hud-pill" id="hudTrophiesBtn" title="Troféus conquistados nas unidades">🏆 <span id="hudTrophies">0</span></button>
       <button type="button" class="hud-pill hud-cta" id="openRewardsBtn">🎁 Pais &amp; Prêmios</button>
     </div>
   </div>
@@ -74,7 +74,7 @@
         <div>
           <div class="continue-kicker" id="continueKicker">Sua Jornada</div>
           <h1 class="continue-title" id="continueTitle">Carregando trilha...</h1>
-          <p class="continue-sub" id="continueSub">Avance etapa por etapa para ganhar estrelas, XP e troféus.</p>
+          <p class="continue-sub" id="continueSub">Avance etapa por etapa para ganhar estrelas, moedinhas e troféus.</p>
           <div class="journey-progress-row" aria-label="Progresso total da jornada">
             <div class="journey-progress-track"><div class="journey-progress-fill" id="journeyProgressFill"></div></div>
             <span class="journey-progress-label" id="journeyProgressLabel">0 / 39 etapas</span>
@@ -86,81 +86,44 @@
 
     <main class="trail-units" id="trailContainer" aria-label="Trilha de atividades educativas"></main>
 
-    <section class="free-mode-section" id="freeModeSection" hidden aria-label="Modo Livre de jogos">
-      <div class="free-mode-header">
-        <div>
-          <h2 style="font-size:1.2rem;font-weight:900;">🎮 Modo Livre (Liberado pelos Pais)</h2>
-          <p style="font-size:0.86rem;font-weight:700;color:#475569;">Acesse qualquer jogo diretamente para praticar fora da trilha.</p>
-        </div>
-        <button type="button" class="btn-small btn-red" id="lockFreeModeBtn">🔒 Fechar Modo Livre</button>
-      </div>
-      <div class="activities-grid">
-        <a href="games/letterscase.html" class="activity-card">
-          <div class="card-thumb theme-pink" aria-hidden="true">🍎</div>
-          <div class="card-body">
-            <div class="card-title">Alfabeto A–Z</div>
-            <span class="chip">🔤 Português</span>
-          </div>
-        </a>
-        <a href="games/iniciais.html" class="activity-card">
-          <div class="card-thumb theme-orange" aria-hidden="true">🔗</div>
-          <div class="card-body">
-            <div class="card-title">Jogo das Iniciais</div>
-            <span class="chip">🔤 Português</span>
-          </div>
-        </a>
-        <a href="games/contarnumeros.html" class="activity-card">
-          <div class="card-thumb theme-green" aria-hidden="true">🔢</div>
-          <div class="card-body">
-            <div class="card-title">Conta Números</div>
-            <span class="chip">🧮 Matemática</span>
-          </div>
-        </a>
-        <a href="games/memory-game.html" class="activity-card">
-          <div class="card-thumb theme-blue" aria-hidden="true"><img class="card-thumb-icon" src="assets/cards/chase.svg" alt=""></div>
-          <div class="card-body">
-            <div class="card-title">Encontre os Pares</div>
-            <span class="chip">🧠 Memória</span>
-          </div>
-        </a>
-        <a href="games/turma.html" class="activity-card">
-          <div class="card-thumb theme-orange" aria-hidden="true"><img class="card-thumb-icon" src="assets/pcanina/1.png" alt=""></div>
-          <div class="card-body">
-            <div class="card-title">Turma Animada</div>
-            <span class="chip">🐾 Coleção</span>
-          </div>
-        </a>
-        <a href="games/matematica.html" class="activity-card">
-          <div class="card-thumb theme-green" aria-hidden="true">➕</div>
-          <div class="card-body">
-            <div class="card-title">Matemática Simples</div>
-            <span class="chip">🧮 Matemática</span>
-          </div>
-        </a>
-      </div>
-    </section>
   </div>
 
-  <!-- ABA 2: RECOMPENSAS -->
+  <!-- ABA 2: BIBLIOTECA -->
+  <section id="tabLibrary" class="tab-panel-card" hidden aria-label="Biblioteca de atividades">
+    <div class="library-hero">
+      <div>
+        <h2 style="font-size:1.35rem;font-weight:900;">📚 Biblioteca</h2>
+        <p style="font-size:0.9rem;font-weight:700;color:#475569;" id="libraryPrompt">O que você quer brincar hoje? Escolha qualquer atividade!</p>
+      </div>
+      <button type="button" id="librarySpeakBtn" class="btn-small btn-blue library-speak-btn" aria-label="Ouvir a pergunta">🔊 Ouvir</button>
+    </div>
+    <div id="libraryFavoritesMount"></div>
+    <div id="libraryShelvesMount"></div>
+    <div id="libraryCategoryMount" hidden></div>
+  </section>
+
+  <!-- ABA 3: RECOMPENSAS -->
   <section id="tabShop" class="tab-panel-card" hidden aria-label="Recompensas e Roupas">
     <div class="shop-hero">
       <div style="display:flex;align-items:center;gap:14px;">
         <div id="shopAvatarMount"></div>
         <div>
           <h2 style="font-size:1.3rem;font-weight:900;">🎁 Troca de Recompensas</h2>
-          <p style="font-size:0.86rem;font-weight:700;color:#475569;">Troque suas estrelas e troféus por roupas para seu personagem, acessórios, instrumentos e prêmios!</p>
+          <p style="font-size:0.86rem;font-weight:700;color:#475569;">Troque suas moedinhas por roupas, acessórios, instrumentos e prêmios! Suas estrelas desbloqueiam a Turma Animada.</p>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <span class="hud-pill" style="background:#fefce8;color:#854d0e;border-color:#fde047;">⭐ <strong id="shopStarsBalance">0</strong></span>
-        <span class="hud-pill" style="background:#fef3c7;color:#92400e;border-color:#fbbf24;">🏆 <strong id="shopTrophiesBalance">0</strong></span>
+        <span class="hud-pill" style="background:#fefce8;color:#854d0e;border-color:#fde047;">⭐ <strong id="shopStarsTotal">0</strong></span>
+        <span class="hud-pill" style="background:#fff7ed;color:#9a3412;border-color:#fdba74;">🪙 <strong id="shopCoinsBalance">0</strong></span>
+        <span class="hud-pill" style="background:#fef3c7;color:#92400e;border-color:#fbbf24;">🏆 <strong id="shopTrophiesCount">0</strong></span>
       </div>
     </div>
+    <div id="shopTurmaMount"></div>
     <div id="shopCategoriesMount"></div>
     <div id="shopRealRewardsMount"></div>
   </section>
 
-  <!-- ABA 3: PERSONAGEM -->
+  <!-- ABA 4: PERSONAGEM -->
   <section id="tabProfile" class="tab-panel-card" hidden aria-label="Meu Personagem">
     <div id="profileSummaryMount"></div>
     <div>
@@ -170,7 +133,7 @@
     <div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
         <h3 class="shop-category-title" style="margin:0;">🐾 Turma Animada Desbloqueada</h3>
-        <a href="games/turma.html" class="btn-small btn-blue" style="text-decoration:none;">Abrir Widget Interativo ➡️</a>
+        <a href="games/turma.html" class="btn-small btn-blue" style="text-decoration:none;">Brincar com a Turma ➡️</a>
       </div>
       <div id="profilePetsMount" class="pets-showcase-grid"></div>
     </div>
@@ -181,6 +144,7 @@
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Navegação principal" role="tablist">
   <button type="button" class="bottom-tab-btn is-active" data-tab="trail" role="tab" aria-selected="true">🎯 Desafios</button>
+  <button type="button" class="bottom-tab-btn" data-tab="library" role="tab" aria-selected="false">📚 Biblioteca</button>
   <button type="button" class="bottom-tab-btn" data-tab="shop" role="tab" aria-selected="false">🎁 Recompensas</button>
   <button type="button" class="bottom-tab-btn" data-tab="profile" role="tab" aria-selected="false">🧸 Personagem</button>
 </nav>
@@ -201,16 +165,16 @@
   <div class="dialog-body">
     <div class="summary-grid">
       <div class="summary-box">
-        <div class="summary-val" id="panelBalance">0 ⭐</div>
-        <div class="summary-lbl">Saldo p/ Resgate</div>
+        <div class="summary-val" id="panelBalance">0 🪙</div>
+        <div class="summary-lbl">Moedinhas p/ Resgate</div>
       </div>
       <div class="summary-box">
         <div class="summary-val" id="panelTotalStars">0 ⭐</div>
-        <div class="summary-lbl">Total Acumulado</div>
+        <div class="summary-lbl">Estrelas Conquistadas</div>
       </div>
       <div class="summary-box">
-        <div class="summary-val" id="panelStreak">0d</div>
-        <div class="summary-lbl">Constância</div>
+        <div class="summary-val" id="panelLibraryPlays">0</div>
+        <div class="summary-lbl">Brincadeiras na Biblioteca</div>
       </div>
       <div class="summary-box">
         <div class="summary-val" id="panelProgress">0/0</div>
@@ -230,7 +194,7 @@
 
     <div class="parent-gate-box" id="parentGateBox">
       <div style="font-weight:900;margin-bottom:4px;">🔒 Área dos Pais / Responsáveis</div>
-      <p style="font-size:0.85rem;font-weight:700;color:#475569;">Responda para resgatar prêmios, criar recompensas, ativar Modo Livre ou exportar dados: <strong id="parentGateQuestion"></strong></p>
+      <p style="font-size:0.85rem;font-weight:700;color:#475569;">Responda para resgatar prêmios, criar recompensas ou exportar dados: <strong id="parentGateQuestion"></strong></p>
       <div class="parent-form-row">
         <input type="number" id="parentGateInput" class="parent-input" placeholder="Resposta" style="width:120px;">
         <button type="button" id="parentGateUnlockBtn" class="btn-small btn-blue">Desbloquear</button>
@@ -243,11 +207,10 @@
       <div class="parent-form-row">
         <input type="text" id="newRewardIcon" class="parent-input" value="🎁" style="width:58px;" aria-label="Ícone">
         <input type="text" id="newRewardTitle" class="parent-input" placeholder="Ex: Escolher o filme de sexta" style="flex:1;min-width:160px;">
-        <input type="number" id="newRewardCost" class="parent-input" value="25" min="1" max="999" style="width:86px;" aria-label="Custo em estrelas">
+        <input type="number" id="newRewardCost" class="parent-input" value="25" min="1" max="999" style="width:86px;" aria-label="Custo em moedinhas">
         <button type="button" id="addRewardBtn" class="btn-small btn-green">+ Adicionar</button>
       </div>
       <div class="parent-form-row" style="margin-top:14px;">
-        <button type="button" id="toggleFreeModeBtn" class="btn-small btn-blue">🎮 Ativar Modo Livre (1h)</button>
         <button type="button" id="exportProgressBtn" class="btn-small btn-blue">💾 Exportar JSON</button>
         <label class="btn-small btn-blue" style="display:inline-flex;align-items:center;cursor:pointer;">
           📂 Importar JSON

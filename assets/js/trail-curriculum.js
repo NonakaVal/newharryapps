@@ -11,8 +11,7 @@
         id: 'trophy-u1',
         title: 'Explorador das Vogais',
         icon: '🏆',
-        bonusStars: 10,
-        unlockPet: 'Rocky'
+        bonusCoins: 10
       },
       stages: [
         {
@@ -99,8 +98,7 @@
         id: 'trophy-u2',
         title: 'Detetive das Letras',
         icon: '🎖️',
-        bonusStars: 15,
-        unlockPet: 'Skye'
+        bonusCoins: 15
       },
       stages: [
         {
@@ -186,8 +184,7 @@
         id: 'trophy-u3',
         title: 'Campeão dos Números',
         icon: '🥇',
-        bonusStars: 20,
-        unlockPet: 'Everest'
+        bonusCoins: 20
       },
       stages: [
         {
@@ -274,8 +271,7 @@
         id: 'trophy-u4',
         title: 'Construtor de Palavras',
         icon: '🌟',
-        bonusStars: 25,
-        unlockPet: 'Marshall'
+        bonusCoins: 25
       },
       stages: [
         {
@@ -361,8 +357,7 @@
         id: 'trophy-u5',
         title: 'Guardião do Alfabeto',
         icon: '👑',
-        bonusStars: 30,
-        unlockPet: null
+        bonusCoins: 30
       },
       stages: [
         {
@@ -448,8 +443,7 @@
         id: 'trophy-u6',
         title: 'Lenda do KhanLike',
         icon: '💎',
-        bonusStars: 50,
-        unlockPet: null
+        bonusCoins: 50
       },
       stages: [
         {
@@ -518,29 +512,44 @@
     { id: 'orange', label: 'Laranja', hex: '#FF9600' }
   ];
 
-  // Roupas, chapéus e instrumentos para troca de recompensas
-  // Sem gargalo de troféus: 6 unidades dão 6 troféus; os 3 itens raros somam 2+2+2 = 6 troféus!
+  // Roupas, chapéus e instrumentos: comprados com moedinhas.
+  // Itens raros também exigem troféus conquistados (medalhas, nunca gastos).
   const SHOP_ITEMS = [
-    { id: 'camiseta-aventura', name: 'Camiseta Aventura', emoji: '👕', slot: 'outfit', costStars: 10, costTrophies: 0, desc: 'Sua primeira roupa de explorador!' },
-    { id: 'vestido-estrelas', name: 'Vestido das Estrelas', emoji: '👗', slot: 'outfit', costStars: 15, costTrophies: 0, desc: 'Brilha quando você acerta os desafios.' },
-    { id: 'jaqueta-turma', name: 'Jaqueta da Turma', emoji: '🧥', slot: 'outfit', costStars: 20, costTrophies: 0, desc: 'Para aventuras em qualquer clima.' },
-    { id: 'cachecol', name: 'Cachecol Arco-Íris', emoji: '🧣', slot: 'outfit', costStars: 30, costTrophies: 0, desc: 'Como o arco-íris da Amora (letra A).' },
-    { id: 'foguete', name: 'Mochila de Foguete', emoji: '🚀', slot: 'outfit', costStars: 45, costTrophies: 0, desc: 'Foguete é palavra da letra F.' },
-    { id: 'capa', name: 'Capa de Super-Herói', emoji: '🦸', slot: 'outfit', costStars: 60, costTrophies: 0, desc: 'Para voar entre as unidades.' },
-    { id: 'dinossauro', name: 'Fantasia de Dinossauro', emoji: '🦖', slot: 'outfit', costStars: 0, costTrophies: 2, desc: 'Dinossauro é palavra da letra D.' },
-    { id: 'astronauta', name: 'Traje de Astronauta', emoji: '👩‍🚀', slot: 'outfit', costStars: 0, costTrophies: 2, desc: 'A recompensa máxima da trilha.' },
+    { id: 'camiseta-aventura', name: 'Camiseta Aventura', emoji: '👕', slot: 'outfit', costCoins: 10, requiredTrophies: 0, desc: 'Sua primeira roupa de explorador!' },
+    { id: 'vestido-estrelas', name: 'Vestido das Estrelas', emoji: '👗', slot: 'outfit', costCoins: 15, requiredTrophies: 0, desc: 'Brilha quando você acerta os desafios.' },
+    { id: 'jaqueta-turma', name: 'Jaqueta da Turma', emoji: '🧥', slot: 'outfit', costCoins: 20, requiredTrophies: 0, desc: 'Para aventuras em qualquer clima.' },
+    { id: 'cachecol', name: 'Cachecol Arco-Íris', emoji: '🧣', slot: 'outfit', costCoins: 30, requiredTrophies: 0, desc: 'Como o arco-íris da Amora (letra A).' },
+    { id: 'foguete', name: 'Mochila de Foguete', emoji: '🚀', slot: 'outfit', costCoins: 45, requiredTrophies: 0, desc: 'Foguete é palavra da letra F.' },
+    { id: 'capa', name: 'Capa de Super-Herói', emoji: '🦸', slot: 'outfit', costCoins: 60, requiredTrophies: 0, desc: 'Para voar entre as unidades.' },
+    { id: 'dinossauro', name: 'Fantasia de Dinossauro', emoji: '🦖', slot: 'outfit', costCoins: 10, requiredTrophies: 2, desc: 'Dinossauro é palavra da letra D.' },
+    { id: 'astronauta', name: 'Traje de Astronauta', emoji: '👩‍🚀', slot: 'outfit', costCoins: 10, requiredTrophies: 2, desc: 'A recompensa máxima da trilha.' },
 
-    { id: 'bone', name: 'Boné Vermelho', emoji: '🧢', slot: 'hat', costStars: 20, costTrophies: 0, desc: 'Estilo clássico de explorador!' },
-    { id: 'oculos', name: 'Óculos de Sol', emoji: '🕶️', slot: 'hat', costStars: 25, costTrophies: 0, desc: 'Direto da letra O, de Óculos.' },
-    { id: 'cartola', name: 'Cartola Brilhante', emoji: '🎩', slot: 'hat', costStars: 40, costTrophies: 0, desc: 'Para o grande show final.' },
-    { id: 'coroa', name: 'Coroa de Diamante', emoji: '👑', slot: 'hat', costStars: 0, costTrophies: 2, desc: 'Diamante é palavra da letra D.' },
+    { id: 'bone', name: 'Boné Vermelho', emoji: '🧢', slot: 'hat', costCoins: 20, requiredTrophies: 0, desc: 'Estilo clássico de explorador!' },
+    { id: 'oculos', name: 'Óculos de Sol', emoji: '🕶️', slot: 'hat', costCoins: 25, requiredTrophies: 0, desc: 'Direto da letra O, de Óculos.' },
+    { id: 'cartola', name: 'Cartola Brilhante', emoji: '🎩', slot: 'hat', costCoins: 40, requiredTrophies: 0, desc: 'Para o grande show final.' },
+    { id: 'coroa', name: 'Coroa de Diamante', emoji: '👑', slot: 'hat', costCoins: 10, requiredTrophies: 2, desc: 'Diamante é palavra da letra D.' },
 
-    { id: 'violao', name: 'Violão da Vivi', emoji: '🎸', slot: 'instrument', costStars: 30, costTrophies: 0, desc: 'Da historinha da letra V.' },
-    { id: 'microfone', name: 'Microfone de Karaokê', emoji: '🎤', slot: 'instrument', costStars: 35, costTrophies: 0, desc: 'Karaokê é palavra da letra K.' },
-    { id: 'guitarra', name: 'Guitarra do Guto', emoji: '🎶', slot: 'instrument', costStars: 40, costTrophies: 0, desc: 'Do show de Guto e Gigi, letra G.' },
-    { id: 'xilofone', name: 'Xilofone do Xandi', emoji: '🎼', slot: 'instrument', costStars: 50, costTrophies: 0, desc: 'Xilofone é palavra da letra X.' },
-    { id: 'tambor', name: 'Tambor da Turma', emoji: '🥁', slot: 'instrument', costStars: 55, costTrophies: 0, desc: 'Para marcar o ritmo da turma.' }
+    { id: 'violao', name: 'Violão da Vivi', emoji: '🎸', slot: 'instrument', costCoins: 30, requiredTrophies: 0, desc: 'Da historinha da letra V.' },
+    { id: 'microfone', name: 'Microfone de Karaokê', emoji: '🎤', slot: 'instrument', costCoins: 35, requiredTrophies: 0, desc: 'Karaokê é palavra da letra K.' },
+    { id: 'guitarra', name: 'Guitarra do Guto', emoji: '🎶', slot: 'instrument', costCoins: 40, requiredTrophies: 0, desc: 'Do show de Guto e Gigi, letra G.' },
+    { id: 'xilofone', name: 'Xilofone do Xandi', emoji: '🎼', slot: 'instrument', costCoins: 50, requiredTrophies: 0, desc: 'Xilofone é palavra da letra X.' },
+    { id: 'tambor', name: 'Tambor da Turma', emoji: '🥁', slot: 'instrument', costCoins: 55, requiredTrophies: 0, desc: 'Para marcar o ritmo da turma.' }
   ];
+
+  const LIBRARY_CATEGORIES = [
+    { id: 'alfabeto', title: 'Alfabeto', subtitle: 'Livros mágicos e letras', icon: '🔤', theme: 'pink' },
+    { id: 'matematica', title: 'Matemática', subtitle: 'Contar e somar', icon: '🔢', theme: 'green' },
+    { id: 'logica', title: 'Lógica', subtitle: 'Memória e desafios', icon: '🧩', theme: 'blue' }
+  ];
+
+  const CATEGORY_BY_STAGE_TYPE = {
+    letter: 'alfabeto',
+    initials: 'alfabeto',
+    counting: 'matematica',
+    math: 'matematica',
+    memory: 'logica'
+    // turma_quiz fica fora da Biblioteca: Turma Animada vive em Recompensas.
+  };
 
   const ALL_STAGES = [];
   const STAGE_BY_ID = {};
@@ -555,6 +564,7 @@
         unitNumber: unit.number,
         unitTitle: unit.title,
         theme: unit.theme,
+        category: CATEGORY_BY_STAGE_TYPE[stage.type] || null,
         indexInUnit,
         globalIndex: ALL_STAGES.length
       };
@@ -575,8 +585,18 @@
     return `${depthPrefix}${stage.path}?${search.toString()}`;
   }
 
-  function buildHomeHref(depthPrefix = '') {
-    return `${depthPrefix}index.html`;
+  function buildLibraryHref(stageId, depthPrefix = '') {
+    const stage = STAGE_BY_ID[stageId];
+    if (!stage || !stage.category) return `${depthPrefix}index.html#biblioteca`;
+    const search = new URLSearchParams({ stage: stage.id, from: 'library', category: stage.category });
+    if (stage.params) {
+      Object.entries(stage.params).forEach(([key, value]) => search.set(key, String(value)));
+    }
+    return `${depthPrefix}${stage.path}?${search.toString()}`;
+  }
+
+  function buildHomeHref(depthPrefix = '', hash = '') {
+    return `${depthPrefix}index.html${hash}`;
   }
 
   window.KHANLIKE_CURRICULUM = {
@@ -587,14 +607,17 @@
     AVATARS,
     AVATAR_COLORS,
     SHOP_ITEMS,
+    LIBRARY_CATEGORIES,
+    LIBRARY_STAGES: ALL_STAGES.filter(stage => stage.category),
     PET_UNLOCK_ORDER: [
-      { id: 'pet-rubble', name: 'Rubble', role: 'Construção', unitLabel: 'Inicial (liberado!)', image: 'assets/pcanina/1.png' },
-      { id: 'pet-rocky', name: 'Rocky', role: 'Reciclagem e ferramentas', unitLabel: 'Unidade 1', image: 'assets/pcanina/2.png' },
-      { id: 'pet-skye', name: 'Skye', role: 'Voo e helicóptero', unitLabel: 'Unidade 2', image: 'assets/pcanina/3.png' },
-      { id: 'pet-everest', name: 'Everest', role: 'Resgate na neve', unitLabel: 'Unidade 3', image: 'assets/pcanina/4.png' },
-      { id: 'pet-marshall', name: 'Marshall', role: 'Bombeiro e água', unitLabel: 'Unidade 4', image: 'assets/pcanina/5.png' }
+      { id: 'pet-rubble', name: 'Rubble', role: 'Construção', starsRequired: 0, image: 'assets/pcanina/1.png' },
+      { id: 'pet-rocky', name: 'Rocky', role: 'Reciclagem e ferramentas', starsRequired: 20, image: 'assets/pcanina/2.png' },
+      { id: 'pet-skye', name: 'Skye', role: 'Voo e helicóptero', starsRequired: 45, image: 'assets/pcanina/3.png' },
+      { id: 'pet-everest', name: 'Everest', role: 'Resgate na neve', starsRequired: 70, image: 'assets/pcanina/4.png' },
+      { id: 'pet-marshall', name: 'Marshall', role: 'Bombeiro e água', starsRequired: 95, image: 'assets/pcanina/5.png' }
     ],
     buildStageHref,
+    buildLibraryHref,
     buildHomeHref
   };
 })();

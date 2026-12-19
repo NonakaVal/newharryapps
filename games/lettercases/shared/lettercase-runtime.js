@@ -219,11 +219,13 @@
   let stepStoryDone = false;
 
   if (trailCtx.isTrail) {
-    document.getElementById('activityMenuTitle').textContent = `Desafios (Meta da etapa: ${stageGoal} ⭐)`;
+    document.getElementById('activityMenuTitle').textContent = trailCtx.isLibrary
+      ? 'Biblioteca · prática livre 📚'
+      : `Desafios (Meta da etapa: ${stageGoal} ⭐)`;
     const footerLink = document.querySelector('.lettercase-footer a');
     if (footerLink) {
-      footerLink.href = '../../index.html';
-      footerLink.textContent = 'Trilha';
+      footerLink.href = trailCtx.isLibrary ? '../../index.html#biblioteca/alfabeto' : '../../index.html';
+      footerLink.textContent = trailCtx.isLibrary ? 'Biblioteca' : 'Trilha';
     }
   }
 

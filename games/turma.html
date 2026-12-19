@@ -7,16 +7,16 @@
   <title>Turma Animada — KhanLike</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sakana-widget@2.7.1/lib/sakana.min.css">
-  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261207-4">
-  <link rel="stylesheet" href="../assets/css/games-style.css?v=20261207-4">
-  <script src="../assets/js/game-utils.js?v=20261207-4" defer></script>
-  <script src="../assets/js/trail-curriculum.js?v=20261207-4" defer></script>
-  <script src="../assets/js/progress-store.js?v=20261207-4" defer></script>
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261219-1">
+  <link rel="stylesheet" href="../assets/css/games-style.css?v=20261219-1">
+  <script src="../assets/js/game-utils.js?v=20261219-1" defer></script>
+  <script src="../assets/js/trail-curriculum.js?v=20261219-1" defer></script>
+  <script src="../assets/js/progress-store.js?v=20261219-1" defer></script>
 </head>
 <body class="page-turma">
 
 <header class="topbar">
-  <a href="../index.html" class="back-link">⬅ Trilha</a>
+  <a href="../index.html#shop" class="back-link">⬅ Recompensas</a>
   <span id="petUnlockSummary" style="color:#fff;font-weight:900;font-size:0.9rem;">🐾 Coleção</span>
   <div class="topbar-spacer"></div>
   <button class="sound-toggle" id="soundToggle" type="button" aria-label="Desligar narração" aria-pressed="true" title="Desligar narração">🔊</button>
@@ -55,11 +55,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const isQuizMode = trailCtx.mode === 'quiz';
 
   const CHARACTERS = [
-    { name: 'Rubble',   image: '../assets/pcanina/1.png', unlockUnit: 'Inicial' },
-    { name: 'Rocky',    image: '../assets/pcanina/2.png', unlockUnit: 'Unidade 1' },
-    { name: 'Skye',     image: '../assets/pcanina/3.png', unlockUnit: 'Unidade 2' },
-    { name: 'Everest',  image: '../assets/pcanina/4.png', unlockUnit: 'Unidade 3' },
-    { name: 'Marshall', image: '../assets/pcanina/5.png', unlockUnit: 'Unidade 4' }
+    { name: 'Rubble',   image: '../assets/pcanina/1.png', starsRequired: 0 },
+    { name: 'Rocky',    image: '../assets/pcanina/2.png', starsRequired: 20 },
+    { name: 'Skye',     image: '../assets/pcanina/3.png', starsRequired: 45 },
+    { name: 'Everest',  image: '../assets/pcanina/4.png', starsRequired: 70 },
+    { name: 'Marshall', image: '../assets/pcanina/5.png', starsRequired: 95 }
   ];
 
   const QUIZ_QUESTIONS = [
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getUnlockedSet() {
     const store = window.KhanProgressStore;
-    if (!store || store.isFreeModeActive()) return new Set(CHARACTERS.map(c => c.name));
+    if (!store) return new Set(['Rubble']);
     return new Set(store.getState().unlockedPets || ['Rubble']);
   }
 
@@ -102,11 +102,11 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.innerHTML = `
         <img src="${char.image}" alt="${char.name}">
         <span>${isUnlocked ? char.name : '🔒 ' + char.name}</span>
-        <span class="pet-chip-hint">${isUnlocked ? 'Liberado' : char.unlockUnit}</span>
+        <span class="pet-chip-hint">${isUnlocked ? 'Liberado' : char.starsRequired + ' ⭐'}</span>
       `;
       btn.addEventListener('click', () => {
         if (!isUnlocked) {
-          const msg = `Conclua a ${char.unlockUnit} na trilha para desbloquear ${char.name}!`;
+          const msg = `Conquiste ${char.starsRequired} estrelas nos Desafios para desbloquear ${char.name}!`;
           const status = document.getElementById('widgetStatus');
           status.hidden = false;
           status.textContent = msg;
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .map((c, idx) => (unlocked.has(c.name) ? idx + 1 : null))
       .filter(Boolean);
     if (availableIndices.length <= 1) {
-      const msg = 'Conclua unidades na trilha para desbloquear mais personagens!';
+      const msg = 'Conquiste mais estrelas nos Desafios para desbloquear mais personagens!';
       const status = document.getElementById('widgetStatus');
       status.hidden = false;
       status.textContent = msg;

@@ -54,6 +54,8 @@
       SHOP_ITEMS: [],
       PET_UNLOCK_ORDER: [],
       buildStageHref: () => 'index.html',
+      buildLibraryHref: () => 'index.html#biblioteca',
+      LIBRARY_CATEGORIES: [],
       buildHomeHref: (p = '') => `${p}index.html`
     };
   }
@@ -65,10 +67,6 @@
     return `${year}-${month}-${day}`;
   }
 
-  function getYesterdayKey(date = new Date()) {
-    const prev = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
-    return getTodayKey(prev);
-  }
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, ch => ({
@@ -82,25 +80,18 @@
 
   function createDefaultState() {
     return {
-      version: 2,
+      version: 3,
       profile: null,
-      xp: 0,
-      starsBalance: 0,
-      starsTotalEarned: 0,
-      trophiesBalance: 0,
-      streak: {
-        current: 0,
-        best: 0,
-        lastActiveDate: null,
-        activeDates: []
-      },
+      starsTotal: 0,
+      coinsBalance: 0,
+      coinsTotalEarned: 0,
       stages: {},
       trophies: {},
       unlockedPets: ['Rubble'],
       ownedItems: [],
       rewardsCatalog: DEFAULT_REWARDS.map(item => ({ ...item })),
-      history: [],
-      freeModeUnlockedUntil: 0
+      library: { favorites: [], activities: {}, lastPlayed: [] },
+      history: []
     };
   }
 
@@ -122,19 +113,49 @@
     };
   }
 
+  function normalizeLibrary(rawLibrary) {
+    const raw = rawLibrary && typeof rawLibrary === 'object' ? rawLibrary : {};
+    const activities = {};
+    if (raw.activities && typeof raw.activities === 'object') {
+      Object.entries(raw.activities).forEach(([id, rec]) => {
+        if (!rec || typeof rec !== 'object') return;
+        activities[String(id)] = {
+          plays: Math.max(0, Number(rec.plays) || 0),
+          bestStars: Math.max(0, Math.min(3, Number(rec.bestStars) || 0)),
+          lastAccuracy: rec.lastAccuracy === undefined ? null : Math.max(0, Math.min(100, Number(rec.lastAccuracy) || 0)),
+          lastPlayedAt: rec.lastPlayedAt || null
+        };
+      });
+    }
+    return {
+      favorites: Array.isArray(raw.favorites) ? Array.from(new Set(raw.favorites.map(String))) : [],
+      activities,
+      lastPlayed: Array.isArray(raw.lastPlayed)
+        ? raw.lastPlayed.filter(e => e && e.activityId).slice(0, 12).map(e => ({ activityId: String(e.activityId), at: e.at || null }))
+        : []
+    };
+  }
+
   function normalizeState(raw) {
     const base = createDefaultState();
     if (!raw || typeof raw !== 'object') return base;
 
-    const unlockedPets = Array.isArray(raw.unlockedPets) && raw.unlockedPets.length > 0
-      ? Array.from(new Set(['Rubble', ...raw.unlockedPets]))
-      : ['Rubble'];
+    // Migração v2 -> v3: estrelas viram conquista permanente (total),
+    // o saldo antigo de estrelas vira saldo de moedinhas (nada se perde).
+    const legacyStarsTotal = Math.max(Number(raw.starsTotalEarned) || 0, Number(raw.starsBalance) || 0);
+    const starsTotal = Math.max(0, Number(raw.starsTotal ?? legacyStarsTotal) || 0);
+    const coinsBalance = Math.max(0, Number(raw.coinsBalance ?? raw.starsBalance ?? 0) || 0);
+    const coinsTotalEarned = Math.max(coinsBalance, Number(raw.coinsTotalEarned ?? raw.starsTotalEarned ?? 0) || 0);
 
-    const trophies = raw.trophies && typeof raw.trophies === 'object' ? { ...raw.trophies } : {};
-    const earnedTrophyCount = Object.keys(trophies).length;
-    const trophiesBalance = raw.trophiesBalance !== undefined
-      ? Math.max(0, Number(raw.trophiesBalance) || 0)
-      : earnedTrophyCount;
+    const { PET_UNLOCK_ORDER } = getCurriculum();
+    const unlockedByStars = (PET_UNLOCK_ORDER || [])
+      .filter(pet => starsTotal >= (pet.starsRequired || 0))
+      .map(pet => pet.name);
+    const unlockedPets = Array.from(new Set([
+      'Rubble',
+      ...(Array.isArray(raw.unlockedPets) ? raw.unlockedPets : []),
+      ...unlockedByStars
+    ]));
 
     const ownedItems = Array.isArray(raw.ownedItems) ? Array.from(new Set(raw.ownedItems.map(String))) : [];
     const ownedSet = new Set(ownedItems);
@@ -149,20 +170,13 @@
     }
 
     return {
-      version: 2,
+      version: 3,
       profile: normalizedProfile,
-      xp: Math.max(0, Number(raw.xp) || 0),
-      starsBalance: Math.max(0, Number(raw.starsBalance) || 0),
-      starsTotalEarned: Math.max(0, Number(raw.starsTotalEarned) || 0),
-      trophiesBalance,
-      streak: {
-        current: Math.max(0, Number(raw.streak?.current) || 0),
-        best: Math.max(0, Number(raw.streak?.best) || 0),
-        lastActiveDate: raw.streak?.lastActiveDate || null,
-        activeDates: Array.isArray(raw.streak?.activeDates) ? raw.streak.activeDates.slice(-60) : []
-      },
+      starsTotal,
+      coinsBalance,
+      coinsTotalEarned,
       stages: raw.stages && typeof raw.stages === 'object' ? { ...raw.stages } : {},
-      trophies,
+      trophies: raw.trophies && typeof raw.trophies === 'object' ? { ...raw.trophies } : {},
       unlockedPets,
       ownedItems,
       rewardsCatalog: Array.isArray(raw.rewardsCatalog)
@@ -173,8 +187,8 @@
             icon: String(item.icon || '🎁')
           }))
         : DEFAULT_REWARDS.map(item => ({ ...item })),
-      history: Array.isArray(raw.history) ? raw.history.slice(0, MAX_HISTORY_ITEMS) : [],
-      freeModeUnlockedUntil: Number(raw.freeModeUnlockedUntil) || 0
+      library: normalizeLibrary(raw.library),
+      history: Array.isArray(raw.history) ? raw.history.slice(0, MAX_HISTORY_ITEMS) : []
     };
   }
 
@@ -189,12 +203,6 @@
     return normalized;
   }
 
-  function getLevelInfo(xp = getState().xp) {
-    const cleanXp = Math.max(0, Number(xp) || 0);
-    const level = Math.floor(cleanXp / 100) + 1;
-    const xpInLevel = cleanXp % 100;
-    return { level, xp: cleanXp, xpInLevel, xpForNext: 100 };
-  }
 
   function saveProfile({ name, avatarId, colorHex }) {
     const cleanName = String(name || '').trim().slice(0, 24);
@@ -213,28 +221,6 @@
     return { ok: true, profile: saved.profile, state: saved };
   }
 
-  function recordActivityStreak(state) {
-    const today = getTodayKey();
-    const yesterday = getYesterdayKey();
-    const last = state.streak.lastActiveDate;
-
-    if (last !== today) {
-      state.streak.current = last === yesterday ? state.streak.current + 1 : 1;
-      state.streak.lastActiveDate = today;
-      if (!state.streak.activeDates.includes(today)) {
-        state.streak.activeDates.push(today);
-        if (state.streak.activeDates.length > 60) {
-          state.streak.activeDates = state.streak.activeDates.slice(-60);
-        }
-      }
-    } else if (state.streak.current === 0) {
-      state.streak.current = 1;
-    }
-
-    if (state.streak.current > state.streak.best) {
-      state.streak.best = state.streak.current;
-    }
-  }
 
   function pushHistory(state, entry) {
     const now = new Date();
@@ -297,58 +283,136 @@
     return { kind: 'completed_all' };
   }
 
-  function completeStage({ stageId, starsEarned = 3, accuracy = 100, detail = '', difficulty = '' }) {
+  function unlockPetsByStars(state) {
+    const { PET_UNLOCK_ORDER } = getCurriculum();
+    const newlyUnlocked = [];
+    (PET_UNLOCK_ORDER || []).forEach(pet => {
+      if (state.starsTotal >= (pet.starsRequired || 0) && !state.unlockedPets.includes(pet.name)) {
+        state.unlockedPets.push(pet.name);
+        newlyUnlocked.push(pet.name);
+      }
+    });
+    return newlyUnlocked;
+  }
+
+  function recordLibraryPlay({ activityId, title = '', category = '', starsEarned = 0, accuracy = null }) {
+    const state = getState();
+    const id = String(activityId || '');
+    if (!id) return { ok: false, reason: 'Atividade inválida.', state };
+    const clampedStars = Math.max(0, Math.min(3, Math.round(Number(starsEarned) || 0)));
+    const prev = state.library.activities[id] || { plays: 0, bestStars: 0, lastAccuracy: null, lastPlayedAt: null };
+    const now = new Date().toISOString();
+    state.library.activities[id] = {
+      plays: (prev.plays || 0) + 1,
+      bestStars: Math.max(prev.bestStars || 0, clampedStars),
+      lastAccuracy: accuracy === null || accuracy === undefined
+        ? prev.lastAccuracy
+        : Math.max(0, Math.min(100, Math.round(Number(accuracy) || 0))),
+      lastPlayedAt: now
+    };
+    state.library.lastPlayed = [
+      { activityId: id, at: now },
+      ...state.library.lastPlayed.filter(entry => entry.activityId !== id)
+    ].slice(0, 12);
+    pushHistory(state, {
+      type: 'library',
+      source: 'library',
+      stageId: id,
+      category,
+      title: title || id,
+      detail: 'Biblioteca · prática livre (sem recompensas)',
+      starsDelta: 0,
+      coinsDelta: 0
+    });
+    const saved = saveState(state);
+    return { ok: true, state: saved };
+  }
+
+  function toggleLibraryFavorite(activityId) {
+    const state = getState();
+    const id = String(activityId || '');
+    const isFavorite = state.library.favorites.includes(id);
+    state.library.favorites = isFavorite
+      ? state.library.favorites.filter(fav => fav !== id)
+      : [...state.library.favorites, id];
+    const saved = saveState(state);
+    return { ok: true, isFavorite: !isFavorite, state: saved };
+  }
+
+  function completeStage({ stageId, starsEarned = 3, accuracy = 100, detail = '', difficulty = '', source = 'trail' }) {
     const { STAGE_BY_ID, UNIT_BY_ID, ALL_STAGES } = getCurriculum();
     const stage = STAGE_BY_ID[stageId];
-    const state = getState();
     const clampedStars = Math.max(1, Math.min(3, Math.round(Number(starsEarned) || 1)));
-    const today = getTodayKey();
 
+    // Biblioteca é prática: registra só plays/favoritos/última vez.
+    // Zero estrelas, moedinhas, troféus, desbloqueios e conclusão de trilha.
+    if (source === 'library') {
+      const recorded = recordLibraryPlay({
+        activityId: stageId,
+        title: stage ? stage.title : stageId,
+        category: stage?.category || '',
+        starsEarned: clampedStars,
+        accuracy
+      });
+      return {
+        source: 'library',
+        newlyCompleted: false,
+        starsEarned: clampedStars,
+        starsAdded: 0,
+        coinsAdded: 0,
+        newlyUnlockedPets: [],
+        nextAction: { kind: 'library', category: stage?.category || '' },
+        state: recorded.state
+      };
+    }
+
+    const state = getState();
+    const today = getTodayKey();
     const prevRecord = state.stages[stageId] || {
       completed: false,
       completions: 0,
       bestStars: 0,
-      totalStarsFromStage: 0,
       lastPracticeDate: null
     };
 
     const newlyCompleted = !prevRecord.completed;
     let starsAdded = 0;
-    let xpAdded = 0;
+    let coinsAdded = 0;
 
     if (newlyCompleted) {
-      starsAdded = clampedStars === 3 ? 10 : clampedStars === 2 ? 7 : 5;
-      xpAdded = clampedStars * 15 + 10;
+      starsAdded = clampedStars;
+      coinsAdded = clampedStars === 3 ? 10 : clampedStars === 2 ? 7 : 5;
     } else {
       const starDiff = Math.max(0, clampedStars - (prevRecord.bestStars || 0));
       const practiceBonus = prevRecord.lastPracticeDate !== today ? 2 : (clampedStars === 3 ? 1 : 0);
-      starsAdded = starDiff * 2 + practiceBonus;
-      xpAdded = starDiff * 15;
+      starsAdded = starDiff;
+      coinsAdded = starDiff * 2 + practiceBonus;
     }
 
     state.stages[stageId] = {
       completed: true,
       completions: (prevRecord.completions || 0) + 1,
       bestStars: Math.max(prevRecord.bestStars || 0, clampedStars),
-      totalStarsFromStage: (prevRecord.totalStarsFromStage || 0) + starsAdded,
       lastPracticeDate: today,
       lastDifficulty: difficulty || stage?.difficultyLabel || '',
       lastAccuracy: Math.max(0, Math.min(100, Math.round(Number(accuracy) || 100))),
       lastPlayedAt: new Date().toISOString()
     };
 
-    state.starsBalance += starsAdded;
-    state.starsTotalEarned += starsAdded;
-    state.xp += xpAdded;
-    recordActivityStreak(state);
+    state.starsTotal += starsAdded;
+    state.coinsBalance += coinsAdded;
+    state.coinsTotalEarned += coinsAdded;
+    const newlyUnlockedPets = unlockPetsByStars(state);
 
     pushHistory(state, {
       type: 'stage',
+      source: 'trail',
       stageId,
+      category: stage?.category || '',
       title: stage ? stage.title : stageId,
       detail: detail || `${clampedStars}⭐ · ${difficulty || stage?.difficultyLabel || 'Etapa'}`,
       starsDelta: starsAdded,
-      xpDelta: xpAdded,
+      coinsDelta: coinsAdded,
       starsEarned: clampedStars,
       accuracy: Math.max(0, Math.min(100, Math.round(Number(accuracy) || 100)))
     });
@@ -369,11 +433,12 @@
     }
 
     return {
+      source: 'trail',
       newlyCompleted,
       starsEarned: clampedStars,
       starsAdded,
-      xpAdded,
-      streak: saved.streak.current,
+      coinsAdded,
+      newlyUnlockedPets,
       nextAction,
       state: saved
     };
@@ -391,44 +456,29 @@
       return { ok: false, reason: 'Baú já resgatado.' };
     }
 
-    const bonus = unit.trophy.bonusStars || 10;
+    const bonusCoins = unit.trophy.bonusCoins || 10;
     state.trophies[unit.trophy.id] = {
       unlockedAt: new Date().toISOString(),
       title: unit.trophy.title,
       icon: unit.trophy.icon,
-      bonusStars: bonus,
+      bonusCoins,
       unitId
     };
-
-    if (unit.trophy.unlockPet && !state.unlockedPets.includes(unit.trophy.unlockPet)) {
-      state.unlockedPets.push(unit.trophy.unlockPet);
-    }
-
-    state.starsBalance += bonus;
-    state.starsTotalEarned += bonus;
-    state.trophiesBalance += 1;
-    state.xp += 30;
-    recordActivityStreak(state);
+    state.coinsBalance += bonusCoins;
+    state.coinsTotalEarned += bonusCoins;
 
     pushHistory(state, {
       type: 'trophy',
+      source: 'trail',
       unitId,
       title: `Troféu: ${unit.trophy.title}`,
-      detail: unit.trophy.unlockPet
-        ? `Baú da Unidade ${unit.number} (+${bonus}⭐, +1🏆 e ${unit.trophy.unlockPet} desbloqueado!)`
-        : `Baú da Unidade ${unit.number} (+${bonus}⭐, +1🏆)`,
-      starsDelta: bonus,
-      xpDelta: 30
+      detail: `Baú da Unidade ${unit.number} (+${bonusCoins}🪙 e medalha 🏆)`,
+      starsDelta: 0,
+      coinsDelta: bonusCoins
     });
 
     const saved = saveState(state);
-    return {
-      ok: true,
-      trophy: unit.trophy,
-      bonusStars: bonus,
-      unlockedPet: unit.trophy.unlockPet || null,
-      state: saved
-    };
+    return { ok: true, trophy: unit.trophy, bonusCoins, state: saved };
   }
 
   function buyItem(itemId) {
@@ -440,30 +490,29 @@
     if (state.ownedItems.includes(item.id)) {
       return { ok: false, reason: 'Você já possui este item!' };
     }
-    if (state.starsBalance < item.costStars) {
-      return { ok: false, reason: `Faltam ${item.costStars - state.starsBalance} ⭐.` };
+    const trophyCount = Object.keys(state.trophies).length;
+    if (trophyCount < (item.requiredTrophies || 0)) {
+      return { ok: false, reason: `Conquiste ${item.requiredTrophies} 🏆 na trilha para liberar este item raro.` };
     }
-    if (state.trophiesBalance < item.costTrophies) {
-      return { ok: false, reason: `Faltam ${item.costTrophies - state.trophiesBalance} 🏆.` };
+    if (state.coinsBalance < item.costCoins) {
+      return { ok: false, reason: `Faltam ${item.costCoins - state.coinsBalance} 🪙.` };
     }
 
-    state.starsBalance -= item.costStars;
-    state.trophiesBalance -= item.costTrophies;
+    state.coinsBalance -= item.costCoins;
     state.ownedItems.push(item.id);
     if (!state.profile) {
       state.profile = normalizeProfile({ name: 'Explorador', avatarId: 'raposa', colorHex: '#58CC02' });
     }
     state.profile.equipped[item.slot] = item.id;
 
-    const costDesc = item.costTrophies > 0
-      ? `-${item.costTrophies}🏆`
-      : `-${item.costStars}⭐`;
     pushHistory(state, {
       type: 'shop',
+      source: 'rewards',
       itemId: item.id,
       title: `Colecionável: ${item.emoji} ${item.name}`,
-      detail: `Comprado e equipado no personagem (${costDesc})`,
-      starsDelta: -item.costStars
+      detail: `Comprado e equipado no personagem (-${item.costCoins}🪙)`,
+      starsDelta: 0,
+      coinsDelta: -item.costCoins
     });
 
     const saved = saveState(state);
@@ -498,17 +547,19 @@
     const state = getState();
     const reward = state.rewardsCatalog.find(item => item.id === rewardId);
     if (!reward) return { ok: false, reason: 'Recompensa não encontrada.' };
-    if (state.starsBalance < reward.cost) {
-      return { ok: false, reason: `Faltam ${reward.cost - state.starsBalance} ⭐.` };
+    if (state.coinsBalance < reward.cost) {
+      return { ok: false, reason: `Faltam ${reward.cost - state.coinsBalance} 🪙.` };
     }
 
-    state.starsBalance -= reward.cost;
+    state.coinsBalance -= reward.cost;
     pushHistory(state, {
       type: 'redeem',
+      source: 'rewards',
       rewardId: reward.id,
       title: `Resgate: ${reward.icon} ${reward.title}`,
-      detail: `Prêmio entregue pelos responsáveis (-${reward.cost}⭐)`,
-      starsDelta: -reward.cost
+      detail: `Prêmio entregue pelos responsáveis (-${reward.cost}🪙)`,
+      starsDelta: 0,
+      coinsDelta: -reward.cost
     });
 
     const saved = saveState(state);
@@ -539,16 +590,6 @@
     return { ok: true, state: saved };
   }
 
-  function isFreeModeActive() {
-    const state = getState();
-    return state.freeModeUnlockedUntil > Date.now();
-  }
-
-  function setFreeMode(enabled, minutes = 60) {
-    const state = getState();
-    state.freeModeUnlockedUntil = enabled ? Date.now() + minutes * 60 * 1000 : 0;
-    return saveState(state);
-  }
 
   function exportStateJson() {
     return JSON.stringify(getState(), null, 2);
@@ -619,16 +660,23 @@
     const stageId = params.get('stage');
     const { STAGE_BY_ID } = getCurriculum();
     const stage = stageId ? STAGE_BY_ID[stageId] || null : null;
+    const from = params.get('from') || '';
+    const isLibrary = from === 'library';
     return {
+      // isTrail = sessão estruturada de etapa (trilha ou Biblioteca);
+      // source decide recompensas: só 'trail' paga.
       isTrail: Boolean(stageId && stage),
+      isLibrary,
+      source: isLibrary ? 'library' : 'trail',
       stageId: stage ? stage.id : null,
       stage,
+      category: params.get('category') || stage?.category || '',
       diff: params.get('diff'),
       mode: params.get('mode'),
       rounds: params.get('rounds') ? Number(params.get('rounds')) : null,
       goal: params.get('goal') ? Number(params.get('goal')) : null,
       guided: params.get('guided') === '1',
-      from: params.get('from') || ''
+      from
     };
   }
 
@@ -785,12 +833,21 @@
 
     const backLink = document.querySelector(backSelector);
     if (backLink) {
-      backLink.setAttribute('href', getCurriculum().buildHomeHref(depthPrefix));
-      backLink.innerHTML = '⬅️ <span>Trilha</span>';
-      backLink.setAttribute('aria-label', 'Voltar para a trilha');
+      if (ctx.isLibrary) {
+        const hash = ctx.category ? `#biblioteca/${ctx.category}` : '#biblioteca';
+        backLink.setAttribute('href', getCurriculum().buildHomeHref(depthPrefix, hash));
+        backLink.innerHTML = '⬅️ <span>Biblioteca</span>';
+        backLink.setAttribute('aria-label', 'Voltar para a Biblioteca');
+      } else {
+        backLink.setAttribute('href', getCurriculum().buildHomeHref(depthPrefix));
+        backLink.innerHTML = '⬅️ <span>Trilha</span>';
+        backLink.setAttribute('aria-label', 'Voltar para a trilha');
+      }
       const pill = document.createElement('span');
       pill.className = 'trail-topbar-pill';
-      pill.textContent = `🗺️ ${ctx.stage.title} · ${ctx.stage.difficultyLabel}`;
+      pill.textContent = ctx.isLibrary
+        ? `📚 ${ctx.stage.title} · prática livre`
+        : `🗺️ ${ctx.stage.title} · ${ctx.stage.difficultyLabel}`;
       backLink.insertAdjacentElement('afterend', pill);
     }
     return ctx;
@@ -808,18 +865,39 @@
   }) {
     if (!container || !stageId) return null;
     injectTrailStyles();
+    const ctx = getTrailContext();
 
-    const result = completeStage({ stageId, starsEarned, accuracy, detail, difficulty });
+    const result = completeStage({ stageId, starsEarned, accuracy, detail, difficulty, source: ctx.source });
     const existing = container.querySelector('.trail-win-summary');
     if (existing) existing.remove();
 
     const box = document.createElement('div');
     box.className = 'trail-win-summary';
 
+    if (result.source === 'library') {
+      const hash = ctx.category ? `#biblioteca/${ctx.category}` : '#biblioteca';
+      box.innerHTML = `
+        ${result.state.profile ? `<div class="trail-win-char">${renderCharacterHtml(result.state.profile, 76, depthPrefix)}</div>` : ''}
+        <div class="trail-win-badges">
+          <span class="trail-win-badge">📚 Prática da Biblioteca</span>
+          <span class="trail-win-badge">Muito bem! 🎉</span>
+        </div>
+        <div class="trail-win-actions">
+          ${onReplay ? '<button type="button" class="trail-btn-primary" data-trail-replay>🔄 Jogar de Novo</button>' : ''}
+          <a class="trail-btn-secondary" href="${getCurriculum().buildHomeHref(depthPrefix, hash)}">📚 Voltar à Biblioteca</a>
+        </div>
+      `;
+      if (onReplay) box.querySelector('[data-trail-replay]')?.addEventListener('click', onReplay);
+      container.appendChild(box);
+      return result;
+    }
+
     const starsText = '⭐'.repeat(result.starsEarned);
-    const addedText = result.starsAdded > 0 ? `+${result.starsAdded} ⭐` : 'Prática concluída!';
-    const xpText = result.xpAdded > 0 ? `+${result.xpAdded} XP` : 'XP máx';
-    const lvlInfo = getLevelInfo(result.state.xp);
+    const addedText = result.starsAdded > 0 ? `+${result.starsAdded} ⭐` : 'Estrelas já conquistadas';
+    const coinsText = result.coinsAdded > 0 ? `+${result.coinsAdded} 🪙` : 'Sem moedinhas desta vez';
+    const petText = result.newlyUnlockedPets.length
+      ? `<span class="trail-win-badge">🐾 Novo na Turma: ${result.newlyUnlockedPets.map(escapeHtml).join(', ')}!</span>`
+      : '';
 
     let nextHtml = '';
     if (result.nextAction.kind === 'stage') {
@@ -835,9 +913,10 @@
       ${result.state.profile ? `<div class="trail-win-char">${renderCharacterHtml(result.state.profile, 76, depthPrefix)}</div>` : ''}
       <div class="trail-win-badges">
         <span class="trail-win-badge">${starsText} (${addedText})</span>
-        <span class="trail-win-badge">⚡ ${xpText} · Nível ${lvlInfo.level}</span>
-        <span class="trail-win-badge">🔥 ${result.streak} ${result.streak === 1 ? 'dia' : 'dias'}</span>
-        <span class="trail-win-badge">💰 Saldo: ${result.state.starsBalance} ⭐</span>
+        <span class="trail-win-badge">🪙 ${coinsText}</span>
+        <span class="trail-win-badge">⭐ Total: ${result.state.starsTotal}</span>
+        <span class="trail-win-badge">🪙 Saldo: ${result.state.coinsBalance}</span>
+        ${petText}
       </div>
       <div class="trail-win-actions">
         ${nextHtml}
@@ -859,7 +938,6 @@
     DEFAULT_REWARDS,
     getState,
     saveState,
-    getLevelInfo,
     saveProfile,
     isStageUnlocked,
     isUnitStagesComplete,
@@ -872,8 +950,8 @@
     redeemReward,
     addCustomReward,
     removeReward,
-    isFreeModeActive,
-    setFreeMode,
+    recordLibraryPlay,
+    toggleLibraryFavorite,
     exportStateJson,
     importStateJson,
     resetAllProgress,
