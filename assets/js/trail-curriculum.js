@@ -529,11 +529,17 @@
     { id: 'cartola', name: 'Cartola Brilhante', emoji: '🎩', slot: 'hat', costCoins: 40, requiredTrophies: 0, desc: 'Para o grande show final.' },
     { id: 'coroa', name: 'Coroa de Diamante', emoji: '👑', slot: 'hat', costCoins: 10, requiredTrophies: 2, desc: 'Diamante é palavra da letra D.' },
 
-    { id: 'violao', name: 'Violão da Vivi', emoji: '🎸', slot: 'instrument', costCoins: 30, requiredTrophies: 0, desc: 'Da historinha da letra V.' },
-    { id: 'microfone', name: 'Microfone de Karaokê', emoji: '🎤', slot: 'instrument', costCoins: 35, requiredTrophies: 0, desc: 'Karaokê é palavra da letra K.' },
-    { id: 'guitarra', name: 'Guitarra do Guto', emoji: '🎶', slot: 'instrument', costCoins: 40, requiredTrophies: 0, desc: 'Do show de Guto e Gigi, letra G.' },
-    { id: 'xilofone', name: 'Xilofone do Xandi', emoji: '🎼', slot: 'instrument', costCoins: 50, requiredTrophies: 0, desc: 'Xilofone é palavra da letra X.' },
-    { id: 'tambor', name: 'Tambor da Turma', emoji: '🥁', slot: 'instrument', costCoins: 55, requiredTrophies: 0, desc: 'Para marcar o ritmo da turma.' }
+    { id: 'violao', name: 'Violão da Vivi', emoji: '🎸', slot: 'accessory', costCoins: 30, requiredTrophies: 0, desc: 'Da historinha da letra V.' },
+    { id: 'microfone', name: 'Microfone de Karaokê', emoji: '🎤', slot: 'accessory', costCoins: 35, requiredTrophies: 0, desc: 'Karaokê é palavra da letra K.' },
+    { id: 'guitarra', name: 'Guitarra do Guto', emoji: '🎶', slot: 'accessory', costCoins: 40, requiredTrophies: 0, desc: 'Do show de Guto e Gigi, letra G.' },
+    { id: 'xilofone', name: 'Xilofone do Xandi', emoji: '🎼', slot: 'accessory', costCoins: 50, requiredTrophies: 0, desc: 'Xilofone é palavra da letra X.' },
+    { id: 'tambor', name: 'Tambor da Turma', emoji: '🥁', slot: 'accessory', costCoins: 55, requiredTrophies: 0, desc: 'Para marcar o ritmo da turma.' },
+
+    // Fundos especiais: recompensa comprada com moedinhas (fundo padrão é grátis).
+    { id: 'fundo-floresta', name: 'Fundo Floresta', emoji: '🌲', slot: 'background', costCoins: 20, requiredTrophies: 0, desc: 'Pinheiros e flores para o seu amiguinho.' },
+    { id: 'fundo-praia', name: 'Fundo Praia', emoji: '🏖️', slot: 'background', costCoins: 25, requiredTrophies: 0, desc: 'Mar, areia e sol o ano todo.' },
+    { id: 'fundo-espaco', name: 'Fundo Espaço', emoji: '🚀', slot: 'background', costCoins: 30, requiredTrophies: 0, desc: 'Estrelas e um planeta com anéis.' },
+    { id: 'fundo-arco-iris', name: 'Fundo Arco-Íris', emoji: '🌈', slot: 'background', costCoins: 35, requiredTrophies: 0, desc: 'Um arco-íris gigante atrás do personagem.' }
   ];
 
   const LIBRARY_CATEGORIES = [

@@ -29,13 +29,22 @@ function createMemoryStorage() {
   };
 }
 
+function loadCharacterArt() {
+  const code = fs.readFileSync(path.join(ROOT, 'assets/js/character-art.js'), 'utf8');
+  const ctx = { window: {} };
+  vm.runInNewContext(code, ctx);
+  return ctx.window.KhanCharacterArt;
+}
+
 function loadProgressStore() {
   const curriculum = loadCurriculum();
+  const characterArt = loadCharacterArt();
   const localStorage = createMemoryStorage();
   const code = fs.readFileSync(path.join(ROOT, 'assets/js/progress-store.js'), 'utf8');
   const ctx = {
     window: {
       KHANLIKE_CURRICULUM: curriculum,
+      KhanCharacterArt: characterArt,
       localStorage,
       location: { search: '' }
     },
@@ -49,7 +58,7 @@ function loadProgressStore() {
     console
   };
   vm.runInNewContext(code, ctx);
-  return { curriculum, store: ctx.window.KhanProgressStore, localStorage };
+  return { curriculum, characterArt, store: ctx.window.KhanProgressStore, localStorage };
 }
 
 test('Curriculum: 6 units, 39 stages, valid paths and balanced trophy economy', () => {
@@ -82,6 +91,10 @@ test('Curriculum: 6 units, 39 stages, valid paths and balanced trophy economy', 
   assert.match(curriculum.buildLibraryHref('u2-6'), /from=library/);
   assert.match(curriculum.buildLibraryHref('u2-6'), /category=logica/);
   // Loja em moedinhas; troféus são requisito de medalha, nunca gastos
+  assert.equal(curriculum.SHOP_ITEMS.length, 21, '17 itens + 4 fundos especiais');
+  for (const slot of ['outfit', 'hat', 'accessory', 'background']) {
+    assert.ok(curriculum.SHOP_ITEMS.some(i => i.slot === slot), `slot ${slot} na loja`);
+  }
   for (const item of curriculum.SHOP_ITEMS) {
     assert.ok(item.costCoins > 0, `${item.id} must cost moedinhas`);
     assert.ok((item.requiredTrophies || 0) <= curriculum.UNITS.length);
@@ -118,7 +131,7 @@ test('ProgressStore: profile, progression, unit chest, shop, rewards and JSON im
 
   const initial = store.getState();
   assert.equal(initial.profile, null);
-  assert.equal(initial.version, 3);
+  assert.equal(initial.version, 4);
   assert.equal(initial.starsTotal, 0);
   assert.equal(initial.coinsBalance, 0);
   assert.equal(initial.xp, undefined);
@@ -130,9 +143,12 @@ test('ProgressStore: profile, progression, unit chest, shop, rewards and JSON im
   const badProfile = store.saveProfile({ name: '   ' });
   assert.equal(badProfile.ok, false);
 
-  const savedProfile = store.saveProfile({ name: 'Harry', avatarId: 'raposa', colorHex: '#1CB0F6' });
+  const savedProfile = store.saveProfile({ name: 'Harry', animal: 'raposa' });
   assert.equal(savedProfile.ok, true);
   assert.equal(savedProfile.profile.name, 'Harry');
+  assert.deepEqual(JSON.parse(JSON.stringify(savedProfile.profile.character)),
+    { animal: 'raposa', outfit: 'camiseta-padrao', hat: null, accessory: null, background: 'fundo-padrao' },
+    'criação inicial: só animal + camiseta e fundo padrão');
 
   const unit1 = curriculum.UNITS[0];
   for (const st of unit1.stages) {
@@ -154,15 +170,15 @@ test('ProgressStore: profile, progression, unit chest, shop, rewards and JSON im
 
   const buyOutfitRes = store.buyItem('camiseta-aventura');
   assert.equal(buyOutfitRes.ok, true);
-  assert.equal(buyOutfitRes.state.profile.equipped.outfit, 'camiseta-aventura');
+  assert.equal(buyOutfitRes.state.profile.character.outfit, 'camiseta-aventura');
 
   const buyRes = store.buyItem('bone');
   assert.equal(buyRes.ok, true);
-  assert.equal(buyRes.state.profile.equipped.hat, 'bone');
+  assert.equal(buyRes.state.profile.character.hat, 'bone');
 
   const unequipRes = store.equipItem('hat', null);
   assert.equal(unequipRes.ok, true);
-  assert.equal(unequipRes.state.profile.equipped.hat, null);
+  assert.equal(unequipRes.state.profile.character.hat, null);
 
   const addRew = store.addCustomReward({ title: 'Cinema', cost: 15, icon: '🍿' });
   assert.equal(addRew.ok, true);
@@ -182,9 +198,13 @@ test('ProgressStore: profile, progression, unit chest, shop, rewards and JSON im
   // Import state with unowned equipped item must sanitize equipment
   const tampered = JSON.parse(exported);
   tampered.ownedItems = [];
-  tampered.profile.equipped.hat = 'coroa';
+  tampered.profile.character.hat = 'coroa';
+  tampered.profile.character.outfit = 'capa';
+  tampered.profile.character.background = 'fundo-espaco';
   const sanitized = store.importStateJson(JSON.stringify(tampered));
-  assert.equal(sanitized.profile.equipped.hat, null);
+  assert.equal(sanitized.profile.character.hat, null);
+  assert.equal(sanitized.profile.character.outfit, 'camiseta-padrao', 'sem posse volta à camiseta padrão');
+  assert.equal(sanitized.profile.character.background, 'fundo-padrao');
 });
 
 test('Lettercase data and 26 HTML pages: all referenced assets exist', () => {
@@ -223,6 +243,7 @@ test('All HTML pages and JS scripts parse cleanly and local asset links resolve'
   const jsFiles = [
     'assets/js/game-utils.js',
     'assets/js/trail-curriculum.js',
+    'assets/js/character-art.js',
     'assets/js/progress-store.js',
     'assets/js/trail-app.js',
     'games/lettercases/data/lettercase-data.js',
@@ -285,7 +306,7 @@ test('All HTML pages and JS scripts parse cleanly and local asset links resolve'
 
 test('Economy: stars never spent, moedinhas wallet, trophies are badges', () => {
   const { store } = loadProgressStore();
-  store.saveProfile({ name: 'Harry', avatarId: 'raposa', colorHex: '#58CC02' });
+  store.saveProfile({ name: 'Harry', animal: 'raposa' });
   for (const id of ['u1-1', 'u1-2', 'u1-3']) store.completeStage({ stageId: id, starsEarned: 3 });
   let state = store.getState();
   assert.equal(state.starsTotal, 9);
@@ -307,7 +328,7 @@ test('Economy: stars never spent, moedinhas wallet, trophies are badges', () => 
 
 test('Library: practice only — zero rewards, no trail completion, favorites persist', () => {
   const { store } = loadProgressStore();
-  store.saveProfile({ name: 'Harry', avatarId: 'raposa', colorHex: '#58CC02' });
+  store.saveProfile({ name: 'Harry', animal: 'raposa' });
   const before = store.getState();
   const res = store.completeStage({ stageId: 'u6-2', starsEarned: 3, accuracy: 90, source: 'library' });
   assert.equal(res.starsAdded, 0);
@@ -326,7 +347,7 @@ test('Library: practice only — zero rewards, no trail completion, favorites pe
   assert.equal(store.toggleLibraryFavorite('u6-2').isFavorite, false);
 });
 
-test('Migration v2 -> v3 preserves progress, converts star balance to moedinhas', () => {
+test('Migration v2/v3 -> v4 preserves progress, coins and worn character items', () => {
   const { store, localStorage } = loadProgressStore();
   const v2 = {
     version: 2,
@@ -346,9 +367,10 @@ test('Migration v2 -> v3 preserves progress, converts star balance to moedinhas'
   };
   localStorage.setItem(store.STORAGE_KEY, JSON.stringify(v2));
   const migrated = store.getState();
-  assert.equal(migrated.version, 3);
+  assert.equal(migrated.version, 4);
   assert.equal(migrated.profile.name, 'Sofia');
-  assert.equal(migrated.profile.equipped.hat, 'bone');
+  assert.deepEqual(JSON.parse(JSON.stringify(migrated.profile.character)),
+    { animal: 'coelho', outfit: 'camiseta-padrao', hat: 'bone', accessory: null, background: 'fundo-padrao' });
   assert.equal(migrated.starsTotal, 120);
   assert.equal(migrated.coinsBalance, 37);
   assert.equal(migrated.xp, undefined);
@@ -363,4 +385,72 @@ test('Migration v2 -> v3 preserves progress, converts star balance to moedinhas'
   const reimported = store.importStateJson(exported);
   assert.equal(reimported.starsTotal, 120);
   assert.equal(reimported.coinsBalance, 37);
+});
+
+test('Character creator: 8 animals, layered worn items, locked cannot equip, backgrounds', () => {
+  const { characterArt, store } = loadProgressStore();
+  assert.equal(characterArt.ANIMALS.length, 8);
+  const renders = characterArt.ANIMALS.map(animal =>
+    characterArt.renderCharacterSvg({ animal: animal.id, outfit: 'camiseta-padrao', hat: null, accessory: null, background: 'fundo-padrao' }));
+  assert.equal(new Set(renders).size, 8, 'cada animal tem arte própria');
+  for (const [i, svg] of renders.entries()) {
+    assert.match(svg, new RegExp(`data-animal="${characterArt.ANIMALS[i].id}"`));
+    assert.match(svg, /data-outfit="camiseta-padrao"/);
+  }
+  const dressed = characterArt.renderCharacterSvg({ animal: 'raposa', outfit: 'jaqueta-turma', hat: 'coroa', accessory: 'violao', background: 'fundo-espaco' });
+  for (const part of ['data-outfit="jaqueta-turma"', 'data-hat="coroa"', 'data-accessory="violao"', 'data-background="fundo-espaco"']) {
+    assert.ok(dressed.includes(part), part);
+  }
+  // Animal inválido/pet da Turma volta para raposa
+  assert.equal(characterArt.normalizeCharacter({ animal: 'pet-rubble' }).animal, 'raposa');
+
+  store.saveProfile({ name: 'Harry', animal: 'gato' });
+  // Bloqueado não equipa (sem posse), mesmo conhecendo o id
+  assert.equal(store.equipItem('outfit', 'capa').ok, false);
+  assert.equal(store.equipItem('background', 'fundo-praia').ok, false);
+  assert.equal(store.getState().profile.character.outfit, 'camiseta-padrao');
+  // Ganha moedinhas, compra fundo e acessório: equipa na hora
+  for (const id of ['u1-1', 'u1-2', 'u1-3', 'u1-4']) store.completeStage({ stageId: id, starsEarned: 3 });
+  assert.equal(store.getState().coinsBalance, 40);
+  const buyBg = store.buyItem('fundo-floresta'); // 20
+  assert.equal(buyBg.ok, true);
+  assert.equal(buyBg.state.profile.character.background, 'fundo-floresta');
+  const buyHat = store.buyItem('bone'); // 20
+  assert.equal(buyHat.ok, true);
+  assert.equal(buyHat.state.profile.character.hat, 'bone');
+  // Tirar volta ao padrão; editar animal preserva itens vestidos
+  assert.equal(store.equipItem('background', null).state.profile.character.background, 'fundo-padrao');
+  const edited = store.saveProfile({ name: 'Harry', animal: 'panda' });
+  assert.equal(edited.profile.character.animal, 'panda');
+  assert.equal(edited.profile.character.hat, 'bone', 'trocar animal mantém chapéu comprado');
+  // Prévia da loja veste o item sem alterar o personagem salvo
+  const preview = store.renderCharacterPreviewHtml(edited.profile, 'outfit', 'capa', 84);
+  assert.match(preview, /data-outfit="capa"/);
+  assert.equal(store.getState().profile.character.outfit, 'camiseta-padrao');
+  // Renderer único consistente
+  assert.match(store.renderCharacterHtml(edited.profile, 44, ''), /data-animal="panda"/);
+});
+
+test('Migration v3 -> v4: equipped.instrument vira accessory, pet avatar vira raposa', () => {
+  const { store, localStorage } = loadProgressStore();
+  const v3 = {
+    version: 3,
+    profile: { name: 'Lucas', avatarId: 'pet-rocky', colorHex: '#1CB0F6',
+      equipped: { hat: 'cartola', outfit: 'jaqueta-turma', instrument: 'violao' }, createdAt: '2026-12-10T00:00:00.000Z' },
+    starsTotal: 50, coinsBalance: 33, coinsTotalEarned: 200,
+    stages: { 'u1-1': { completed: true, completions: 1, bestStars: 3 } },
+    trophies: {}, unlockedPets: ['Rubble', 'Rocky', 'Skye'],
+    ownedItems: ['cartola', 'jaqueta-turma', 'violao'],
+    rewardsCatalog: [], library: { favorites: [], activities: {}, lastPlayed: [] }, history: []
+  };
+  localStorage.setItem(store.STORAGE_KEY, JSON.stringify(v3));
+  const migrated = store.getState();
+  assert.equal(migrated.version, 4);
+  assert.deepEqual(JSON.parse(JSON.stringify(migrated.profile.character)),
+    { animal: 'raposa', outfit: 'jaqueta-turma', hat: 'cartola', accessory: 'violao', background: 'fundo-padrao' });
+  assert.equal(migrated.coinsBalance, 33);
+  assert.equal(migrated.starsTotal, 50);
+  const exported = store.exportStateJson();
+  store.resetAllProgress();
+  assert.equal(store.importStateJson(exported).profile.character.accessory, 'violao');
 });

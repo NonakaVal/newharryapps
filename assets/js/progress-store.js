@@ -80,7 +80,7 @@
 
   function createDefaultState() {
     return {
-      version: 3,
+      version: 4,
       profile: null,
       starsTotal: 0,
       coinsBalance: 0,
@@ -95,20 +95,35 @@
     };
   }
 
+  const CHARACTER_SLOTS = ['outfit', 'hat', 'accessory', 'background'];
+  const DEFAULT_OUTFIT = 'camiseta-padrao';
+  const DEFAULT_BACKGROUND = 'fundo-padrao';
+
+  function normalizeCharacter(rawProfile) {
+    const art = window.KhanCharacterArt;
+    const rawChar = rawProfile.character && typeof rawProfile.character === 'object' ? rawProfile.character : {};
+    const equipped = rawProfile.equipped && typeof rawProfile.equipped === 'object' ? rawProfile.equipped : {};
+    // Migração v3: avatarId -> animal (Turma/pet-* volta para raposa),
+    // equipped.instrument -> accessory, colorHex -> fundo padrão.
+    const legacyAnimal = rawChar.animal || rawProfile.avatarId || 'raposa';
+    const character = {
+      animal: legacyAnimal,
+      outfit: rawChar.outfit || equipped.outfit || DEFAULT_OUTFIT,
+      hat: rawChar.hat || equipped.hat || null,
+      accessory: rawChar.accessory || equipped.accessory || equipped.instrument || null,
+      background: rawChar.background || DEFAULT_BACKGROUND
+    };
+    return art ? art.normalizeCharacter(character) : {
+      ...character,
+      animal: ['raposa','coelho','panda','leao','sapo','unicornio','cachorro','gato'].includes(character.animal) ? character.animal : 'raposa'
+    };
+  }
+
   function normalizeProfile(rawProfile) {
     if (!rawProfile || typeof rawProfile !== 'object' || !rawProfile.name) return null;
-    const { AVATARS, AVATAR_COLORS } = getCurriculum();
-    const fallbackAvatar = AVATARS[0]?.id || 'raposa';
-    const fallbackColor = AVATAR_COLORS[0]?.hex || '#58CC02';
     return {
       name: String(rawProfile.name).trim().slice(0, 24) || 'Explorador',
-      avatarId: String(rawProfile.avatarId || fallbackAvatar),
-      colorHex: String(rawProfile.colorHex || fallbackColor),
-      equipped: {
-        hat: rawProfile.equipped?.hat || null,
-        outfit: rawProfile.equipped?.outfit || null,
-        instrument: rawProfile.equipped?.instrument || null
-      },
+      character: normalizeCharacter(rawProfile),
       createdAt: rawProfile.createdAt || new Date().toISOString()
     };
   }
@@ -160,17 +175,20 @@
     const ownedItems = Array.isArray(raw.ownedItems) ? Array.from(new Set(raw.ownedItems.map(String))) : [];
     const ownedSet = new Set(ownedItems);
     const normalizedProfile = normalizeProfile(raw.profile);
-    if (normalizedProfile?.equipped) {
-      ['hat', 'outfit', 'instrument'].forEach(slot => {
-        const equippedId = normalizedProfile.equipped[slot];
-        if (equippedId && !ownedSet.has(equippedId)) {
-          normalizedProfile.equipped[slot] = null;
+    if (normalizedProfile?.character) {
+      // Item equipado sem posse volta ao padrão; camiseta/fundo padrão são grátis.
+      CHARACTER_SLOTS.forEach(slot => {
+        const itemId = normalizedProfile.character[slot];
+        const isDefault = itemId === DEFAULT_OUTFIT || itemId === DEFAULT_BACKGROUND;
+        if (itemId && !isDefault && !ownedSet.has(itemId)) {
+          normalizedProfile.character[slot] = slot === 'outfit' ? DEFAULT_OUTFIT
+            : slot === 'background' ? DEFAULT_BACKGROUND : null;
         }
       });
     }
 
     return {
-      version: 3,
+      version: 4,
       profile: normalizedProfile,
       starsTotal,
       coinsBalance,
@@ -204,23 +222,24 @@
   }
 
 
-  function saveProfile({ name, avatarId, colorHex }) {
+  function saveProfile({ name, animal, avatarId }) {
     const cleanName = String(name || '').trim().slice(0, 24);
     if (!cleanName) return { ok: false, reason: 'Escolha um nome para o personagem!' };
 
     const state = getState();
     const existing = state.profile;
+    const character = existing?.character
+      ? { ...existing.character }
+      : { animal: 'raposa', outfit: DEFAULT_OUTFIT, hat: null, accessory: null, background: DEFAULT_BACKGROUND };
+    character.animal = animal || avatarId || character.animal;
     state.profile = normalizeProfile({
       name: cleanName,
-      avatarId: avatarId || existing?.avatarId || 'raposa',
-      colorHex: colorHex || existing?.colorHex || '#58CC02',
-      equipped: existing?.equipped || { hat: null, outfit: null, instrument: null },
+      character,
       createdAt: existing?.createdAt || new Date().toISOString()
     });
     const saved = saveState(state);
     return { ok: true, profile: saved.profile, state: saved };
   }
-
 
   function pushHistory(state, entry) {
     const now = new Date();
@@ -501,9 +520,9 @@
     state.coinsBalance -= item.costCoins;
     state.ownedItems.push(item.id);
     if (!state.profile) {
-      state.profile = normalizeProfile({ name: 'Explorador', avatarId: 'raposa', colorHex: '#58CC02' });
+      state.profile = normalizeProfile({ name: 'Explorador' });
     }
-    state.profile.equipped[item.slot] = item.id;
+    state.profile.character[item.slot] = item.id;
 
     pushHistory(state, {
       type: 'shop',
@@ -521,25 +540,28 @@
 
   function equipItem(slot, itemIdOrNull) {
     const { SHOP_ITEMS } = getCurriculum();
-    if (!['hat', 'outfit', 'instrument'].includes(slot)) {
+    const normalizedSlot = slot === 'instrument' ? 'accessory' : slot;
+    if (!CHARACTER_SLOTS.includes(normalizedSlot)) {
       return { ok: false, reason: 'Slot inválido.' };
     }
     const state = getState();
     if (!state.profile) {
-      state.profile = normalizeProfile({ name: 'Explorador', avatarId: 'raposa', colorHex: '#58CC02' });
+      state.profile = normalizeProfile({ name: 'Explorador' });
     }
 
     if (itemIdOrNull === null) {
-      state.profile.equipped[slot] = null;
+      state.profile.character[normalizedSlot] = normalizedSlot === 'outfit' ? DEFAULT_OUTFIT
+        : normalizedSlot === 'background' ? DEFAULT_BACKGROUND : null;
       return { ok: true, state: saveState(state) };
     }
 
-    const item = SHOP_ITEMS.find(entry => entry.id === itemIdOrNull && entry.slot === slot);
-    if (!item || !state.ownedItems.includes(item.id)) {
-      return { ok: false, reason: 'Item não desbloqueado.' };
+    const isDefault = itemIdOrNull === DEFAULT_OUTFIT || itemIdOrNull === DEFAULT_BACKGROUND;
+    const item = SHOP_ITEMS.find(entry => entry.id === itemIdOrNull && entry.slot === normalizedSlot);
+    if (!isDefault && (!item || !state.ownedItems.includes(item.id))) {
+      return { ok: false, reason: 'Item não desbloqueado. Ganhe moedinhas e troque em Recompensas!' };
     }
 
-    state.profile.equipped[slot] = item.id;
+    state.profile.character[normalizedSlot] = itemIdOrNull;
     return { ok: true, state: saveState(state) };
   }
 
@@ -616,43 +638,27 @@
     activeAdapter = adapter;
   }
 
-  function resolveAvatarVisual(avatarId, depthPrefix = '') {
-    const { AVATARS, PET_UNLOCK_ORDER } = getCurriculum();
-    const emojiAvatar = AVATARS.find(a => a.id === avatarId);
-    if (emojiAvatar) {
-      return { kind: 'emoji', emoji: emojiAvatar.emoji, label: emojiAvatar.label };
-    }
-    const petAvatar = PET_UNLOCK_ORDER.find(p => p.id === avatarId || p.name === avatarId);
-    if (petAvatar) {
-      return { kind: 'image', src: `${depthPrefix}${petAvatar.image}`, label: petAvatar.name };
-    }
-    return { kind: 'emoji', emoji: '🦊', label: 'Raposa' };
+  function characterOf(profile) {
+    if (!profile) return normalizeCharacter({});
+    return profile.character ? normalizeCharacter(profile) : normalizeCharacter(profile);
   }
 
   function renderCharacterHtml(profile, sizePx = 56, depthPrefix = '') {
-    const { SHOP_ITEMS } = getCurriculum();
-    const safeProfile = profile || normalizeProfile({ name: 'Explorador', avatarId: 'raposa', colorHex: '#58CC02' });
-    const visual = resolveAvatarVisual(safeProfile.avatarId, depthPrefix);
-    const hatItem = SHOP_ITEMS.find(i => i.id === safeProfile.equipped?.hat);
-    const outfitItem = SHOP_ITEMS.find(i => i.id === safeProfile.equipped?.outfit);
-    const instrItem = SHOP_ITEMS.find(i => i.id === safeProfile.equipped?.instrument);
+    const safeProfile = profile || normalizeProfile({ name: 'Explorador' });
+    const character = characterOf(safeProfile);
+    const art = window.KhanCharacterArt;
+    const label = `Personagem ${safeProfile.name || 'Explorador'}`;
+    const inner = art
+      ? art.renderCharacterSvg(character, { label })
+      : `<span aria-hidden="true" style="font-size:${Math.round(sizePx * 0.7)}px;">🦊</span>`;
+    return `<div class="khan-char-view" style="--char-size:${sizePx}px;" role="img" aria-label="${escapeHtml(label)}">${inner}</div>`;
+  }
 
-    const fontPx = Math.round(sizePx * 0.56);
-    const badgePx = Math.max(22, Math.round(sizePx * 0.38));
-    const hatPx = Math.max(20, Math.round(sizePx * 0.42));
-
-    const centerContent = visual.kind === 'image'
-      ? `<img src="${escapeHtml(visual.src)}" alt="${escapeHtml(visual.label)}" style="width:78%;height:78%;object-fit:contain;pointer-events:none;">`
-      : `<span aria-hidden="true">${escapeHtml(visual.emoji)}</span>`;
-
-    return `
-      <div class="khan-char-view" style="--char-size:${sizePx}px;--char-font:${fontPx}px;--char-badge:${badgePx}px;--char-hat:${hatPx}px;--char-bg:${escapeHtml(safeProfile.colorHex || '#58CC02')};" aria-label="Personagem ${escapeHtml(safeProfile.name)}">
-        <div class="khan-char-circle">${centerContent}</div>
-        ${hatItem ? `<span class="khan-char-hat" title="${escapeHtml(hatItem.name)}">${escapeHtml(hatItem.emoji)}</span>` : ''}
-        ${outfitItem ? `<span class="khan-char-badge is-left" title="${escapeHtml(outfitItem.name)}">${escapeHtml(outfitItem.emoji)}</span>` : ''}
-        ${instrItem ? `<span class="khan-char-badge is-right" title="${escapeHtml(instrItem.name)}">${escapeHtml(instrItem.emoji)}</span>` : ''}
-      </div>
-    `;
+  // Prévia de um item vestido no personagem atual (loja/guarda-roupa).
+  function renderCharacterPreviewHtml(profile, slot, itemId, sizePx = 84) {
+    const base = profile || normalizeProfile({ name: 'Explorador' });
+    const character = { ...characterOf(base), [slot]: itemId };
+    return renderCharacterHtml({ ...base, character }, sizePx, '');
   }
 
   function getTrailContext() {
@@ -686,56 +692,18 @@
     style.id = 'khanTrailInjectedStyles';
     style.textContent = `
       .khan-char-view {
-        position: relative;
         width: var(--char-size);
-        height: var(--char-size);
         display: inline-flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
+        line-height: 0;
       }
-      .khan-char-circle {
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        background: var(--char-bg);
-        border: 3px solid #ffffff;
-        box-shadow: 0 5px 14px rgba(0,0,0,0.18);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: var(--char-font);
-        line-height: 1;
-        overflow: hidden;
+      .khan-char-svg { width: 100%; height: auto; display: block; }
+      @media (prefers-reduced-motion: no-preference) {
+        .trail-win-char .khan-char-view { animation: khan-char-bounce 0.9s ease-in-out infinite alternate; }
+        @keyframes khan-char-bounce { from { transform: translateY(0); } to { transform: translateY(-6px); } }
       }
-      .khan-char-hat {
-        position: absolute;
-        top: calc(var(--char-hat) * -0.45);
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: var(--char-hat);
-        line-height: 1;
-        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.22));
-        pointer-events: none;
-      }
-      .khan-char-badge {
-        position: absolute;
-        bottom: -4px;
-        width: var(--char-badge);
-        height: var(--char-badge);
-        border-radius: 50%;
-        background: #ffffff;
-        border: 2px solid #e2e8f0;
-        box-shadow: 0 3px 8px rgba(0,0,0,0.16);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: calc(var(--char-badge) * 0.62);
-        line-height: 1;
-        pointer-events: none;
-      }
-      .khan-char-badge.is-left { left: -4px; }
-      .khan-char-badge.is-right { right: -4px; }
       .trail-topbar-pill {
         display: inline-flex;
         align-items: center;
@@ -956,8 +924,9 @@
     importStateJson,
     resetAllProgress,
     registerStorageAdapter,
-    resolveAvatarVisual,
+    characterOf,
     renderCharacterHtml,
+    renderCharacterPreviewHtml,
     getTrailContext,
     injectTrailStyles,
     setupTrailTopbar,

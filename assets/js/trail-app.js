@@ -7,8 +7,7 @@
   let activeTab = 'trail';
   let activeLibraryCategory = null;
   let isEditingCreator = false;
-  let draftAvatarId = 'raposa';
-  let draftColorHex = '#58CC02';
+  let draftAnimal = 'raposa';
   let parentUnlocked = false;
   let gateChallenge = { a: 7, b: 8, answer: 15 };
   let toastTimer = null;
@@ -44,7 +43,7 @@
 
   function renderHud(state) {
     const profile = state.profile;
-    document.getElementById('hudAvatarMount').innerHTML = store.renderCharacterHtml(profile, 44, '');
+    document.getElementById('hudAvatarMount').innerHTML = store.renderCharacterHtml(profile, 42, '');
     document.getElementById('hudPlayerName').textContent = profile ? profile.name : 'KhanLike';
     document.getElementById('hudPlayerMeta').textContent = `⭐ ${state.starsTotal} estrelas conquistadas`;
     document.getElementById('hudStars').textContent = String(state.starsTotal);
@@ -56,13 +55,18 @@
     const nameInput = document.getElementById('creatorNameInput');
     const previewMount = document.getElementById('creatorPreviewAvatar');
     if (!nameInput || !previewMount) return;
+    const current = state.profile?.character || {};
     const previewProfile = {
       name: nameInput.value.trim() || 'Explorador',
-      avatarId: draftAvatarId,
-      colorHex: draftColorHex,
-      equipped: state.profile?.equipped || { hat: null, outfit: null, instrument: null }
+      character: {
+        animal: draftAnimal,
+        outfit: current.outfit || 'camiseta-padrao',
+        hat: current.hat || null,
+        accessory: current.accessory || null,
+        background: current.background || 'fundo-padrao'
+      }
     };
-    previewMount.innerHTML = store.renderCharacterHtml(previewProfile, 118, '');
+    previewMount.innerHTML = store.renderCharacterHtml(previewProfile, 168, '');
   }
 
   function renderCreator(state) {
@@ -100,64 +104,28 @@
 
     if (!nameInput.dataset.touched) {
       nameInput.value = state.profile?.name || '';
-      draftAvatarId = state.profile?.avatarId || 'raposa';
-      draftColorHex = state.profile?.colorHex || '#58CC02';
+      draftAnimal = state.profile?.character?.animal || 'raposa';
     }
 
     updateCreatorPreview(state);
 
-    const avatarGrid = document.getElementById('creatorAvatarGrid');
-    avatarGrid.innerHTML = '';
-
-    curriculum.AVATARS.forEach(av => {
+    const animalGrid = document.getElementById('creatorAvatarGrid');
+    animalGrid.innerHTML = '';
+    (window.KhanCharacterArt?.ANIMALS || curriculum.AVATARS).forEach(animal => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `avatar-choice-btn${draftAvatarId === av.id ? ' is-selected' : ''}`;
-      btn.innerHTML = `<span class="choice-emoji">${av.emoji}</span><span>${escapeHtml(av.label)}</span>`;
-      btn.addEventListener('click', () => {
-        draftAvatarId = av.id;
-        nameInput.dataset.touched = '1';
-        renderCreator(store.getState());
-      });
-      avatarGrid.appendChild(btn);
-    });
-
-    const unlockedPets = new Set(state.unlockedPets || ['Rubble']);
-    curriculum.PET_UNLOCK_ORDER.forEach(pet => {
-      const unlocked = unlockedPets.has(pet.name);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `avatar-choice-btn${draftAvatarId === pet.id ? ' is-selected' : ''}${unlocked ? '' : ' is-locked'}`;
+      btn.className = `avatar-choice-btn${draftAnimal === animal.id ? ' is-selected' : ''}`;
+      btn.setAttribute('aria-pressed', String(draftAnimal === animal.id));
+      btn.setAttribute('aria-label', `Escolher ${animal.label}`);
       btn.innerHTML = `
-        <img src="${escapeHtml(pet.image)}" alt="${escapeHtml(pet.name)}">
-        <span>${unlocked ? escapeHtml(pet.name) : `🔒 ${escapeHtml(pet.name)}`}</span>
-      `;
+        <span class="choice-character">${store.renderCharacterHtml({ name: animal.label, character: { animal: animal.id, outfit: 'camiseta-padrao', hat: null, accessory: null, background: 'fundo-padrao' } }, 64, '')}</span>
+        <span>${escapeHtml(animal.label)}</span>`;
       btn.addEventListener('click', () => {
-        if (!unlocked) {
-          showToast(`Conquiste ${pet.starsRequired} ⭐ nos Desafios para desbloquear ${pet.name}!`);
-          return;
-        }
-        draftAvatarId = pet.id;
+        draftAnimal = animal.id;
         nameInput.dataset.touched = '1';
         renderCreator(store.getState());
       });
-      avatarGrid.appendChild(btn);
-    });
-
-    const colorRow = document.getElementById('creatorColorRow');
-    colorRow.innerHTML = '';
-    curriculum.AVATAR_COLORS.forEach(col => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `color-swatch-btn${draftColorHex === col.hex ? ' is-selected' : ''}`;
-      btn.style.background = col.hex;
-      btn.setAttribute('aria-label', `Cor ${col.label}`);
-      btn.addEventListener('click', () => {
-        draftColorHex = col.hex;
-        nameInput.dataset.touched = '1';
-        renderCreator(store.getState());
-      });
-      colorRow.appendChild(btn);
+      animalGrid.appendChild(btn);
     });
   }
 
@@ -168,7 +136,7 @@
     const subEl = document.getElementById('continueSub');
     const btnEl = document.getElementById('continueBtn');
     const avatarMount = document.getElementById('continueAvatarMount');
-    if (avatarMount) avatarMount.innerHTML = store.renderCharacterHtml(state.profile, 72, '');
+    if (avatarMount) avatarMount.innerHTML = store.renderCharacterHtml(state.profile, 66, '');
 
     const totalStages = curriculum.ALL_STAGES.length;
     const completedCount = Object.values(state.stages).filter(s => s.completed).length;
@@ -479,7 +447,7 @@
   }
 
   function renderShop(state) {
-    document.getElementById('shopAvatarMount').innerHTML = store.renderCharacterHtml(state.profile, 96, '');
+    document.getElementById('shopAvatarMount').innerHTML = store.renderCharacterHtml(state.profile, 92, '');
     document.getElementById('shopStarsTotal').textContent = String(state.starsTotal);
     document.getElementById('shopCoinsBalance').textContent = String(state.coinsBalance);
     document.getElementById('shopTrophiesCount').textContent = `${Object.keys(state.trophies).length}/${curriculum.UNITS.length}`;
@@ -489,13 +457,14 @@
     mount.innerHTML = '';
 
     const categories = [
-      { slot: 'outfit', title: '👕 Roupas e Trajes para o Personagem' },
-      { slot: 'hat', title: '🧢 Chapéus e Acessórios' },
-      { slot: 'instrument', title: '🎸 Instrumentos Musicais' }
+      { slot: 'outfit', title: '👕 Camisas e Roupas' },
+      { slot: 'hat', title: '🧢 Chapéus' },
+      { slot: 'accessory', title: '🎸 Acessórios e Instrumentos' },
+      { slot: 'background', title: '🌈 Fundos Especiais' }
     ];
 
     const ownedSet = new Set(state.ownedItems || []);
-    const equipped = state.profile?.equipped || {};
+    const equipped = state.profile?.character || {};
 
     categories.forEach(cat => {
       const items = curriculum.SHOP_ITEMS.filter(i => i.slot === cat.slot);
@@ -524,9 +493,9 @@
 
         card.innerHTML = `
           <div class="shop-item-head">
-            <div class="shop-item-emoji">${escapeHtml(item.emoji)}</div>
+            <div class="shop-item-preview" aria-hidden="true">${store.renderCharacterPreviewHtml(state.profile, item.slot, item.id, 76)}</div>
             <div>
-              <div class="shop-item-name">${escapeHtml(item.name)}</div>
+              <div class="shop-item-name">${escapeHtml(item.emoji)} ${escapeHtml(item.name)}</div>
               <div class="shop-item-desc">${escapeHtml(item.desc)}</div>
             </div>
           </div>
@@ -545,8 +514,8 @@
       btn.addEventListener('click', () => {
         const res = store.buyItem(btn.dataset.buy);
         if (!res.ok) return showToast(res.reason);
-        showToast(`${res.item.emoji} ${res.item.name} comprado e equipado!`);
         refreshAll();
+        showBuyCelebration(res);
       });
     });
 
@@ -596,6 +565,25 @@
     }
   }
 
+
+  function showBuyCelebration(res) {
+    const dialog = document.getElementById('buyDialog');
+    const body = document.getElementById('buyDialogBody');
+    if (!dialog || !body) {
+      showToast(`${res.item.emoji} ${res.item.name} comprado e equipado!`);
+      return;
+    }
+    body.innerHTML = `
+      <div style="text-align:center;">
+        <div class="buy-celebration-char">${store.renderCharacterHtml(res.state.profile, 190, '')}</div>
+        <h3 style="font-size:1.35rem;font-weight:900;margin:8px 0 4px;">🎉 ${escapeHtml(res.item.name)}!</h3>
+        <p style="font-weight:700;color:#475569;">Olha só: já está vestido no seu personagem!</p>
+        <button type="button" id="closeBuyBtnAction" class="continue-btn" style="margin-top:14px;">Continuar ➡️</button>
+      </div>`;
+    document.getElementById('closeBuyBtnAction')?.addEventListener('click', () => dialog.close());
+    dialog.showModal();
+  }
+
   function renderProfileTab(state) {
     const completedStages = Object.values(state.stages).filter(s => s.completed).length;
     const trophyCount = Object.keys(state.trophies).length;
@@ -604,12 +592,12 @@
     document.getElementById('profileSummaryMount').innerHTML = `
       <div class="shop-hero">
         <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
-          ${store.renderCharacterHtml(profile, 136, '')}
+          ${store.renderCharacterHtml(profile, 150, '')}
           <div style="min-width:200px;flex:1;">
             <h2 style="font-size:1.5rem;font-weight:900;">${escapeHtml(profile?.name || 'Explorador')}</h2>
             <div style="font-weight:900;color:#2a7fd4;margin-top:2px;">⭐ ${state.starsTotal} estrelas · 🪙 ${state.coinsBalance} moedinhas</div>
             <div style="font-size:0.78rem;font-weight:700;color:#64748b;margin-top:4px;">Estrelas desbloqueiam a Turma Animada; moedinhas trocam por recompensas.</div>
-            <button type="button" id="editProfileBtn" class="btn-small btn-blue" style="margin-top:10px;">✏️ Editar Nome, Amiguinho ou Cor</button>
+            <button type="button" id="editProfileBtn" class="btn-small btn-blue" style="margin-top:10px;">✏️ Editar Nome ou Animal</button>
           </div>
         </div>
       </div>
@@ -632,7 +620,7 @@
     if (ownedItems.length === 0) {
       collMount.innerHTML = `
         <div class="shop-item-card" style="grid-column:1/-1;align-items:flex-start;">
-          <p style="font-weight:800;color:#475569;">Seu guarda-roupa ainda está vazio. Ganhe moedinhas nos Desafios e troque por roupas!</p>
+          <p style="font-weight:800;color:#475569;">Por enquanto só a camiseta padrão. Ganhe moedinhas nos Desafios e troque por camisas, chapéus, acessórios e fundos!</p>
           <button type="button" id="profileGoRewardsBtn" class="btn-small btn-green">🎁 Ir para Recompensas</button>
         </div>
       `;
@@ -640,14 +628,14 @@
     } else {
       collMount.innerHTML = '';
       ownedItems.forEach(item => {
-        const isEquipped = profile?.equipped?.[item.slot] === item.id;
+        const isEquipped = profile?.character?.[item.slot] === item.id;
         const card = document.createElement('div');
         card.className = `shop-item-card${isEquipped ? ' is-equipped' : ''}`;
         card.innerHTML = `
           <div class="shop-item-head">
-            <div class="shop-item-emoji">${escapeHtml(item.emoji)}</div>
+            <div class="shop-item-preview" aria-hidden="true">${store.renderCharacterPreviewHtml(state.profile, item.slot, item.id, 76)}</div>
             <div>
-              <div class="shop-item-name">${escapeHtml(item.name)}</div>
+              <div class="shop-item-name">${escapeHtml(item.emoji)} ${escapeHtml(item.name)}</div>
               <div class="shop-item-desc">${escapeHtml(item.desc)}</div>
             </div>
           </div>
@@ -870,8 +858,7 @@
       const isFirstCreation = !store.getState().profile;
       const res = store.saveProfile({
         name: nameInput.value,
-        avatarId: draftAvatarId,
-        colorHex: draftColorHex
+        animal: draftAnimal
       });
       if (!res.ok) {
         showToast(res.reason);
@@ -906,6 +893,9 @@
     });
     document.getElementById('closeChestDialog')?.addEventListener('click', () => {
       document.getElementById('chestDialog').close();
+    });
+    document.getElementById('closeBuyDialog')?.addEventListener('click', () => {
+      document.getElementById('buyDialog').close();
     });
 
     document.getElementById('parentGateUnlockBtn')?.addEventListener('click', () => {

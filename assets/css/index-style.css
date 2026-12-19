@@ -1426,3 +1426,25 @@ footer {
 .tab-panel-card { gap: 14px; }
 .library-hero { margin-bottom: 0; }
 .summary-box { padding: 10px 8px; border-width: 1px; }
+
+/* Personagem antropomórfico em camadas (criador real) */
+.khan-char-view { width: var(--char-size, 56px); display: inline-flex; line-height: 0; flex-shrink: 0; }
+.khan-char-svg { width: 100%; height: auto; display: block; }
+.creator-preview-row { justify-content: center; }
+#creatorPreviewAvatar .khan-char-view { filter: drop-shadow(0 8px 16px rgba(15,45,92,.16)); }
+.avatar-picker-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.avatar-choice-btn { min-height: 118px; padding: 8px 6px 10px; }
+.avatar-choice-btn .choice-character { line-height: 0; }
+.shop-item-preview {
+  width: 84px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--surface-soft); border-radius: 14px; padding: 4px;
+}
+.buy-celebration-char { display: flex; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .buy-celebration-char .khan-char-view { animation: khan-char-celebrate .55s ease-in-out infinite alternate; }
+  @keyframes khan-char-celebrate { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-10px) rotate(1.5deg); } }
+}
+@media (max-width: 640px) {
+  .avatar-picker-grid { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); }
+  .shop-item-preview { width: 72px; }
+}

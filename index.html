@@ -7,10 +7,11 @@
   <title>KhanLike — Trilha de Aprendizado</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/tokens.css?v=20261219-1">
-  <link rel="stylesheet" href="assets/css/index-style.css?v=20261219-1">
-  <script src="assets/js/trail-curriculum.js?v=20261219-1" defer></script>
-  <script src="assets/js/progress-store.js?v=20261219-1" defer></script>
-  <script src="assets/js/trail-app.js?v=20261219-1" defer></script>
+  <link rel="stylesheet" href="assets/css/index-style.css?v=20261219-2">
+  <script src="assets/js/trail-curriculum.js?v=20261219-2" defer></script>
+  <script src="assets/js/character-art.js?v=20261219-2" defer></script>
+  <script src="assets/js/progress-store.js?v=20261219-2" defer></script>
+  <script src="assets/js/trail-app.js?v=20261219-2" defer></script>
 </head>
 <body>
 <div class="stars-bg" id="starsBg" aria-hidden="true"></div>
@@ -39,7 +40,7 @@
     <div>
       <div class="continue-kicker" id="creatorKicker">Bem-vindo ao KhanLike!</div>
       <h1 id="creatorHeading" style="font-size:1.5rem;font-weight:900;margin-top:4px;">Crie seu Amiguinho da Aventura</h1>
-      <p style="font-weight:700;color:#475569;margin-top:4px;">Escolha um nome, seu amiguinho (ou um herói da Turma Animada!) e sua cor favorita.</p>
+      <p style="font-weight:700;color:#475569;margin-top:4px;">Escolha seu nome e seu animal favorito. Ele já vem com camiseta padrão — camisas, chapéus, acessórios e fundos especiais você conquista com moedinhas nas Recompensas!</p>
     </div>
 
     <div class="creator-preview-row">
@@ -51,14 +52,10 @@
     </div>
 
     <div>
-      <div class="creator-grid-label">Escolha seu Amiguinho</div>
+      <div class="creator-grid-label">Qual é o seu animal favorito?</div>
       <div class="avatar-picker-grid" id="creatorAvatarGrid"></div>
     </div>
 
-    <div>
-      <div class="creator-grid-label">Cor do Círculo</div>
-      <div class="color-picker-row" id="creatorColorRow"></div>
-    </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;">
       <button type="button" id="cancelCreatorBtn" class="btn-small btn-blue" style="padding:12px 18px;" hidden>Cancelar</button>
@@ -109,7 +106,7 @@
         <div id="shopAvatarMount"></div>
         <div>
           <h2 style="font-size:1.3rem;font-weight:900;">🎁 Troca de Recompensas</h2>
-          <p style="font-size:0.86rem;font-weight:700;color:#475569;">Troque suas moedinhas por roupas, acessórios, instrumentos e prêmios! Suas estrelas desbloqueiam a Turma Animada.</p>
+          <p style="font-size:0.86rem;font-weight:700;color:#475569;">Troque suas moedinhas por camisas, chapéus, acessórios e fundos — tudo vestido no seu personagem! Suas estrelas desbloqueiam a Turma Animada.</p>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -155,6 +152,15 @@
     <button type="button" class="dialog-close" id="closeChestDialog" aria-label="Fechar">✕</button>
   </div>
   <div class="dialog-body" id="chestDialogBody"></div>
+</dialog>
+
+
+<dialog id="buyDialog" class="trail-dialog" aria-labelledby="buyDialogTitle">
+  <div class="dialog-head">
+    <h2 id="buyDialogTitle">🎁 Nova recompensa!</h2>
+    <button type="button" class="dialog-close" id="closeBuyDialog" aria-label="Fechar">✕</button>
+  </div>
+  <div class="dialog-body" id="buyDialogBody"></div>
 </dialog>
 
 <dialog id="rewardsDialog" class="trail-dialog" aria-labelledby="rewardsDialogTitle">
